@@ -1,0 +1,310 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { parseDesign } from "../design";
+import type { Medicine, MedicineInput, Pharmacy, StockStatus } from "../types";
+
+interface PharmacyRow {
+  id: string;
+  owner_id: string | null;
+  slug: string;
+  name: string;
+  licence_type: string;
+  licence_number: string;
+  licence_holder: string;
+  licence_valid_until: string | null;
+  issuing_authority: string;
+  address_line1: string;
+  address_line2: string;
+  city: string;
+  state: string;
+  pincode: string;
+  phone: string;
+  pharmacist_name: string;
+  pharmacist_registration_number: string;
+  pharmacist_qualification: string;
+  pharmacist_photo_url: string;
+  is_published: boolean;
+  is_demo: boolean;
+  paused: boolean;
+  design: unknown;
+  stock_updated_at: string;
+}
+
+interface MedicineRow {
+  id: string;
+  pharmacy_id: string;
+  name: string;
+  generic_name: string;
+  manufacturer: string;
+  pack_size: string;
+  category: string;
+  status: StockStatus;
+  prescription_required: boolean;
+  sort_order: number;
+}
+
+const VALID_STATUSES: StockStatus[] = [
+  "in_stock",
+  "low_stock",
+  "out_of_stock",
+];
+
+function mapMedicine(row: MedicineRow): Medicine {
+  return {
+    id: row.id,
+    name: row.name,
+    genericName: row.generic_name ?? "",
+    manufacturer: row.manufacturer ?? "",
+    packSize: row.pack_size ?? "",
+    category: row.category ?? "Fever & Pain",
+    status: VALID_STATUSES.includes(row.status) ? row.status : "in_stock",
+    prescriptionRequired: Boolean(row.prescription_required),
+  };
+}
+
+function mapPharmacy(row: PharmacyRow, medicines: Medicine[]): Pharmacy {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    licenceType: row.licence_type ?? "",
+    licenceNumber: row.licence_number ?? "",
+    licenceHolder: row.licence_holder ?? "",
+    licenceValidUntil: row.licence_valid_until ?? "",
+    issuingAuthority: row.issuing_authority ?? "",
+    addressLine1: row.address_line1 ?? "",
+    addressLine2: row.address_line2 ?? "",
+    city: row.city ?? "",
+    state: row.state ?? "Uttar Pradesh",
+    pincode: row.pincode ?? "",
+    phone: row.phone ?? "",
+    pharmacistName: row.pharmacist_name ?? "",
+    pharmacistRegistrationNumber: row.pharmacist_registration_number ?? "",
+    pharmacistQualification: row.pharmacist_qualification ?? "",
+    pharmacistPhotoUrl: row.pharmacist_photo_url ?? "",
+    isPublished: Boolean(row.is_published),
+    isDemo: Boolean(row.is_demo),
+    paused: Boolean(row.paused),
+    design: parseDesign(row.design),
+    stockUpdatedAt: row.stock_updated_at,
+    medicines,
+  };
+}
+
+async function hydratePharmacy(
+  supabase: SupabaseClient,
+  row: PharmacyRow,
+): Promise<Pharmacy> {
+  const { data, error } = await supabase
+    .from("medicines")
+    .select(
+      "id, pharmacy_id, name, generic_name, manufacturer, pack_size, category, status, prescription_required, sort_order",
+    )
+    .eq("pharmacy_id", row.id)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (error) throw new Error(error.message);
+
+  return mapPharmacy(row, ((data ?? []) as MedicineRow[]).map(mapMedicine));
+}
+
+// Row level security hides unpublished sites from everyone but their owner,
+// who gets them back here as a preview.
+export async function fetchSupabasePublicPharmacy(
+  supabase: SupabaseClient,
+  slug: string,
+): Promise<Pharmacy | null> {
+  const { data, error } = await supabase
+    .from("pharmacies")
+    .select("*")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+
+  return hydratePharmacy(supabase, data as PharmacyRow);
+}
+
+export async function fetchSupabaseAdminPharmacy(
+  supabase: SupabaseClient,
+  ownerId: string,
+): Promise<Pharmacy | null> {
+  const { data, error } = await supabase
+    .from("pharmacies")
+    .select("*")
+    .eq("owner_id", ownerId)
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  return hydratePharmacy(supabase, data as PharmacyRow);
+}
+
+/** Hands over the approved site that was requested with this user's email. */
+export async function claimSupabaseSite(supabase: SupabaseClient) {
+  const { error } = await supabase.rpc("claim_site");
+  if (error) throw new Error(error.message);
+}
+
+function profilePatchToRow(patch: Partial<Pharmacy>) {
+  const row: Record<string, unknown> = {};
+
+  const map: Array<[keyof Pharmacy, string]> = [
+    ["name", "name"],
+    ["licenceType", "licence_type"],
+    ["licenceNumber", "licence_number"],
+    ["licenceHolder", "licence_holder"],
+    ["issuingAuthority", "issuing_authority"],
+    ["addressLine1", "address_line1"],
+    ["addressLine2", "address_line2"],
+    ["city", "city"],
+    ["state", "state"],
+    ["pincode", "pincode"],
+    ["phone", "phone"],
+    ["pharmacistName", "pharmacist_name"],
+    ["pharmacistRegistrationNumber", "pharmacist_registration_number"],
+    ["pharmacistQualification", "pharmacist_qualification"],
+    ["pharmacistPhotoUrl", "pharmacist_photo_url"],
+    ["isPublished", "is_published"],
+    ["design", "design"],
+  ];
+
+  for (const [key, column] of map) {
+    if (patch[key] !== undefined) row[column] = patch[key];
+  }
+
+  if (patch.licenceValidUntil !== undefined) {
+    row.licence_valid_until = patch.licenceValidUntil || null;
+  }
+
+  return row;
+}
+
+export async function updateSupabaseProfile(
+  supabase: SupabaseClient,
+  pharmacyId: string,
+  patch: Partial<Pharmacy>,
+) {
+  const { error } = await supabase
+    .from("pharmacies")
+    .update(profilePatchToRow(patch))
+    .eq("id", pharmacyId);
+
+  if (error) throw new Error(error.message);
+}
+
+function medicineFieldsToRow(input: MedicineInput) {
+  return {
+    name: input.name.trim(),
+    generic_name: input.genericName.trim(),
+    manufacturer: input.manufacturer.trim(),
+    pack_size: input.packSize.trim(),
+    category: input.category,
+    status: input.status,
+    prescription_required: input.prescriptionRequired,
+  };
+}
+
+function medicineToRow(
+  pharmacyId: string,
+  input: MedicineInput,
+  sortOrder: number,
+) {
+  return {
+    pharmacy_id: pharmacyId,
+    ...medicineFieldsToRow(input),
+    sort_order: sortOrder,
+  };
+}
+
+export async function getNextMedicineSortOrder(
+  supabase: SupabaseClient,
+  pharmacyId: string,
+) {
+  const { data, error } = await supabase
+    .from("medicines")
+    .select("sort_order")
+    .eq("pharmacy_id", pharmacyId)
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  const current = (data as { sort_order?: number } | null)?.sort_order ?? 0;
+  return current + 1;
+}
+
+export async function insertSupabaseMedicine(
+  supabase: SupabaseClient,
+  pharmacyId: string,
+  input: MedicineInput,
+  sortOrder: number,
+) {
+  const { error } = await supabase
+    .from("medicines")
+    .insert(medicineToRow(pharmacyId, input, sortOrder));
+
+  if (error) throw new Error(error.message);
+}
+
+export async function updateSupabaseMedicine(
+  supabase: SupabaseClient,
+  pharmacyId: string,
+  medicineId: string,
+  input: MedicineInput,
+) {
+  const { error } = await supabase
+    .from("medicines")
+    .update(medicineFieldsToRow(input))
+    .eq("id", medicineId)
+    .eq("pharmacy_id", pharmacyId);
+
+  if (error) throw new Error(error.message);
+}
+
+export async function deleteSupabaseMedicine(
+  supabase: SupabaseClient,
+  pharmacyId: string,
+  medicineId: string,
+) {
+  const { error } = await supabase
+    .from("medicines")
+    .delete()
+    .eq("id", medicineId)
+    .eq("pharmacy_id", pharmacyId);
+
+  if (error) throw new Error(error.message);
+}
+
+export async function insertSupabaseMedicines(
+  supabase: SupabaseClient,
+  pharmacyId: string,
+  inputs: MedicineInput[],
+  firstSortOrder: number,
+) {
+  const rows = inputs.map((input, index) =>
+    medicineToRow(pharmacyId, input, firstSortOrder + index),
+  );
+  const { error } = await supabase.from("medicines").insert(rows);
+  if (error) throw new Error(error.message);
+}
+
+export async function uploadSupabaseImage(
+  supabase: SupabaseClient,
+  ownerId: string,
+  kind: "pharmacist" | "logo",
+  blob: Blob,
+) {
+  const extension = blob.type === "image/png" ? "png" : "jpg";
+  const path = `${ownerId}/${kind}-${Date.now()}.${extension}`;
+  const { error } = await supabase.storage
+    .from("pharmacy-media")
+    .upload(path, blob, { contentType: blob.type, upsert: true });
+
+  if (error) throw new Error(error.message);
+
+  const { data } = supabase.storage.from("pharmacy-media").getPublicUrl(path);
+  return data.publicUrl;
+}

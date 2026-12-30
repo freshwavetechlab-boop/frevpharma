@@ -1,26 +1,220 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Frevo Technologies palette: navy, blue and cyan on cool paper, square corners. */
+@theme {
+  --font-sans:
+    "Inter Variable", "Noto Sans Devanagari Variable", ui-sans-serif,
+    system-ui, -apple-system, "Segoe UI", sans-serif;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-paper-50: #f7f8fa;
+  --color-paper-100: #eff2f6;
+  --color-paper-200: #dfe3e8;
+  --color-paper-300: #cbd2db;
+  --color-paper-400: #aab4c1;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --color-brand-50: #f1f4fd;
+  --color-brand-100: #e2e8fb;
+  --color-brand-200: #c5d1f6;
+  --color-brand-300: #98adee;
+  --color-brand-400: #6583e2;
+  --color-brand-500: #3157d5;
+  --color-brand-600: #2a4bbd;
+  --color-brand-700: #223c97;
+  --color-brand-800: #101c46;
+  --color-brand-900: #0c1638;
+  --color-brand-950: #0b1433;
+
+  --color-accent: #16a6b6;
+
+  --radius-lg: 4px;
+  --radius-xl: 5px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
+
+  --shadow-soft:
+    0 1px 2px rgba(16, 28, 70, 0.04),
+    0 18px 44px -26px rgba(16, 28, 70, 0.22);
+  --shadow-lift:
+    0 2px 4px rgba(16, 28, 70, 0.05),
+    0 30px 64px -30px rgba(16, 28, 70, 0.3);
+
+  --animate-fade-in: fade-in 0.2s ease-out both;
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-sheet-in: sheet-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pop-in: pop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-paper-50 font-sans text-brand-950 antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: #c5d1f6;
+    color: #0b1433;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline-color: #3157d5;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+@layer utilities {
+  .container-page {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  .bg-dot-grid {
+    background-image: radial-gradient(
+      rgba(16, 28, 70, 0.13) 1px,
+      transparent 1px
+    );
+    background-size: 18px 18px;
+  }
+
+  /* Owner-chosen brand colour: only the hue varies, so text contrast stays the
+     same whichever colour they pick. */
+  .site-hue {
+    --color-brand-50: oklch(0.973 0.012 var(--site-hue));
+    --color-brand-100: oklch(0.937 0.027 var(--site-hue));
+    --color-brand-200: oklch(0.872 0.055 var(--site-hue));
+    --color-brand-300: oklch(0.775 0.09 var(--site-hue));
+    --color-brand-400: oklch(0.67 0.12 var(--site-hue));
+    --color-brand-500: oklch(0.565 0.13 var(--site-hue));
+    --color-brand-600: oklch(0.48 0.12 var(--site-hue));
+    --color-brand-700: oklch(0.415 0.105 var(--site-hue));
+    --color-brand-800: oklch(0.36 0.088 var(--site-hue));
+    --color-brand-900: oklch(0.31 0.073 var(--site-hue));
+    --color-brand-950: oklch(0.225 0.05 var(--site-hue));
+  }
+
+  .site-tone-white {
+    --color-paper-50: #ffffff;
+    --color-paper-100: #f6f6f5;
+    --color-paper-200: #ededeb;
+  }
+
+  .site-tone-tint {
+    --color-paper-50: color-mix(in oklab, var(--color-brand-50), white 25%);
+    --color-paper-100: var(--color-brand-50);
+    --color-paper-200: var(--color-brand-100);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* Only the QR poster should appear when printing from the QR page. */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #qr-poster-print,
+  #qr-poster-print * {
+    visibility: visible !important;
+  }
+
+  #qr-poster-print {
+    position: fixed !important;
+    top: 10mm !important;
+    left: 50% !important;
+    width: 180mm !important;
+    max-width: none !important;
+    margin: 0 !important;
+    transform: translateX(-50%) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }

@@ -1,0 +1,178 @@
+import clsx, { type ClassValue } from "clsx";
+import type { Medicine, Pharmacy, StockStatus } from "./types";
+
+export function cn(...inputs: ClassValue[]) {
+  return clsx(inputs);
+}
+
+const IST = "Asia/Kolkata";
+
+export type DateLocale = "en-IN" | "hi-IN" | "hi-IN-u-nu-latn";
+
+export function formatDate(value: string | Date, locale: DateLocale = "en-IN") {
+  const date = typeof value === "string" ? new Date(value) : value;
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: IST,
+  }).format(date);
+}
+
+export function formatLongDate(
+  value: string | Date,
+  locale: DateLocale = "en-IN",
+) {
+  const date = typeof value === "string" ? new Date(value) : value;
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: IST,
+  }).format(date);
+}
+
+export function formatDateTime(
+  value: string | Date,
+  locale: DateLocale = "en-IN",
+) {
+  const date = typeof value === "string" ? new Date(value) : value;
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: IST,
+  }).format(date);
+}
+
+/** A YYYY-MM-DD date input value should not shift a day when displayed in IST. */
+export function formatDateOnly(value: string, locale: DateLocale = "en-IN") {
+  if (!value) return "—";
+  const [year, month, day] = value.split("-").map(Number);
+  if (!year || !month || !day) return value;
+  const date = new Date(Date.UTC(year, month - 1, day, 12));
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
+
+export function getStockUpdateInfo(stockUpdatedAt: string, now = new Date()) {
+  const updated = new Date(stockUpdatedAt);
+  const nextDue = new Date(updated.getTime() + 7 * 24 * 60 * 60 * 1000);
+  const diffMs = Math.max(0, now.getTime() - updated.getTime());
+  const hours = Math.floor(diffMs / (60 * 60 * 1000));
+  const days = Math.floor(hours / 24);
+  const progress = Math.min(
+    100,
+    Math.max(3, (diffMs / (7 * 24 * 60 * 60 * 1000)) * 100),
+  );
+
+  return {
+    updated,
+    nextDue,
+    isDue: now.getTime() >= nextDue.getTime(),
+    days,
+    hours,
+    progress,
+  };
+}
+
+export function formatRelativeUpdate(stockUpdatedAt: string, now = new Date()) {
+  const { hours, days } = getStockUpdateInfo(stockUpdatedAt, now);
+  if (hours < 1) return "Just now";
+  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  return `${days} day${days === 1 ? "" : "s"} ago`;
+}
+
+export function addDays(value: Date, days: number) {
+  const next = new Date(value);
+  next.setDate(next.getDate() + days);
+  return next;
+}
+
+export function getCounts(medicines: Medicine[]): Record<StockStatus, number> {
+  return medicines.reduce<Record<StockStatus, number>>(
+    (counts, medicine) => {
+      counts[medicine.status] += 1;
+      return counts;
+    },
+    { in_stock: 0, low_stock: 0, out_of_stock: 0 },
+  );
+}
+
+export function getFullAddress(pharmacy: Pharmacy) {
+  return [
+    pharmacy.addressLine1,
+    pharmacy.addressLine2,
+    pharmacy.city,
+    pharmacy.state,
+    pharmacy.pincode,
+  ]
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(", ");
+}
+
+export function getDirectionsUrl(pharmacy: Pharmacy) {
+  const query = encodeURIComponent(`${pharmacy.name}, ${getFullAddress(pharmacy)}`);
+  return `https://www.google.com/maps/search/?api=1&query=${query}`;
+}
+
+export function getTelHref(phone: string) {
+  const digits = phone.replace(/[^\d+]/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("+")) return `tel:${digits}`;
+  if (digits.length === 10) return `tel:+91${digits}`;
+  return `tel:${digits}`;
+}
+
+export function getSiteOrigin() {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  if (typeof window !== "undefined") return window.location.origin;
+  return "";
+}
+
+/** Public address of one pharmacy's site, e.g. https://your-domain.com/sharma */
+export function getPharmacyUrl(slug: string) {
+  const origin = getSiteOrigin();
+  return origin ? `${origin}/${slug}` : "";
+}
+
+export function getPageChecks(pharmacy: Pharmacy) {
+  return {
+    licence: Boolean(
+      pharmacy.licenceNumber.trim() && pharmacy.licenceHolder.trim(),
+    ),
+    pharmacist: Boolean(
+      pharmacy.pharmacistName.trim() &&
+        pharmacy.pharmacistRegistrationNumber.trim() &&
+        pharmacy.pharmacistPhotoUrl,
+    ),
+    stock: pharmacy.medicines.length > 0,
+    published: pharmacy.isPublished,
+  };
+}
+
+export function makeId() {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+  return `local-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export function sortMedicines(medicines: Medicine[]) {
+  return medicines;
+}

@@ -1,0 +1,92 @@
+import type { Metadata } from "next";
+import { Logo } from "@/components/ui/brand";
+import { COMPANY } from "@/lib/constants";
+
+export const metadata: Metadata = {
+  title: "Terms for pharmacy websites",
+};
+
+const sections: { title: string; points: string[] }[] = [
+  {
+    title: "Your website, your content",
+    points: [
+      "You decide what goes on your website: licences, pharmacist details, stock, photos, logo and text.",
+      "You are responsible for that content. It must be accurate, up to date, lawful and yours to use.",
+      "We do not check or verify licences, stock lists or photos. Our approval only means your request and payment are in order.",
+      "Your licences, registrations and the way you run your pharmacy remain your responsibility.",
+    ],
+  },
+  {
+    title: "What the website is for",
+    points: [
+      "It is an information page. Medicines must not be sold, ordered or paid for through it.",
+      "Do not publish customer or patient details.",
+    ],
+  },
+  {
+    title: "When we may pause a website",
+    points: [
+      "When a payment is overdue.",
+      "When a court or authority requires it, or we are told about content that appears to be unlawful.",
+      "We will tell you on the contact details you gave us. Pausing hides the website; it does not delete your data.",
+    ],
+  },
+  {
+    title: "Information we keep",
+    points: [
+      "Your name, phone number, email, payment reference and design, so we can set up and support your website.",
+      "Stock photos are visible only through your login. Licence copies are private unless you choose to show them.",
+      "You can ask us to correct or delete your information.",
+    ],
+  },
+];
+
+export default function TermsPage() {
+  return (
+    <div className="min-h-dvh bg-paper-50">
+      <header className="border-b border-brand-950/10 bg-white">
+        <div className="container-page flex h-18 items-center">
+          <Logo />
+        </div>
+      </header>
+      <main className="container-page py-12">
+        <div className="max-w-2xl">
+          <h1 className="text-[2.2rem] font-extrabold leading-tight tracking-[-0.04em] text-brand-950">
+            Terms for pharmacy websites
+          </h1>
+          <p className="mt-3 text-[15px] leading-7 text-brand-950/70">
+            FrevoPharma is run by {COMPANY.name}. By asking for a website you
+            agree to these terms.
+          </p>
+          {sections.map((section) => (
+            <section key={section.title} className="mt-9">
+              <h2 className="text-lg font-extrabold text-brand-950">
+                {section.title}
+              </h2>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-7 text-brand-950/80 marker:text-accent">
+                {section.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          <section className="mt-9">
+            <h2 className="text-lg font-extrabold text-brand-950">
+              Complaints and questions
+            </h2>
+            <p className="mt-3 text-[15px] leading-7 text-brand-950/80">
+              To report a page or ask a question, email{" "}
+              <a
+                href={`mailto:${COMPANY.email}`}
+                className="font-extrabold text-brand-600 underline underline-offset-2"
+              >
+                {COMPANY.email}
+              </a>{" "}
+              with the page&apos;s address.
+            </p>
+          </section>
+        </div>
+      </main>
+    </div>
+  );
+}
