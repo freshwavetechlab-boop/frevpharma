@@ -12,6 +12,20 @@ folder.
   `NEXT_PUBLIC_*` variable, in git or in chat. The site does not need it.
 - Do not upgrade to a paid plan or buy add-ons without the owner's approval.
 
+## On hold for now
+
+The owner will provide these later. Do not wait for them or make up values:
+
+- **UPI ID and price:** leave both variables empty. The QR code opens WhatsApp.
+- **Domain:** use `http://localhost:3000` for the Site URL and `NEXT_PUBLIC_SITE_URL`.
+- **Email service:** skip custom SMTP. Supabase's built-in email only reaches
+  members of the Supabase organization, a few messages an hour, so test sign-ups
+  with those addresses. Keep "Confirm email" on.
+- **Team emails:** skip step 5, and the parts of step 6 that need a team member
+  (2 to 8). Do step 6.1 now and the rest once the owner approves an email.
+
+Do not open the site to real customers until all four are done.
+
 ## 1. Create the project
 
 - Name: `FrevoPharma`
