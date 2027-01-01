@@ -62,7 +62,7 @@ function DesignEditor({ pharmacy }: { pharmacy: Pharmacy }) {
             The preview changes as you edit. Visitors see it once you save.
             Name, address and licence are in{" "}
             <Link
-              href="/admin/profile"
+              href={`/${pharmacy.slug}/admin/profile`}
               className="font-extrabold text-brand-700 underline underline-offset-2"
             >
               Pharmacy profile

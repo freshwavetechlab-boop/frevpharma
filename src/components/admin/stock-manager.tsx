@@ -24,6 +24,7 @@ import {
   STATUS_META,
   STOCK_STATUSES,
 } from "@/lib/constants";
+import type { StockRow } from "@/lib/stock-import";
 import type { Medicine, MedicineInput, StockStatus } from "@/lib/types";
 import {
   cn,
@@ -32,7 +33,7 @@ import {
   getCounts,
   isPriceListed,
 } from "@/lib/utils";
-import { CsvImportModal } from "./csv-import-modal";
+import { StockImportModal } from "./stock-import-modal";
 import { MedicineFormModal } from "./medicine-form-modal";
 
 const selectStyle = {
@@ -190,11 +191,11 @@ export function StockManager() {
     }
   };
 
-  const handleImport = async (rows: MedicineInput[]) => {
+  const handleImport = async (rows: StockRow[]) => {
     await importMedicines(rows);
     toast({
-      title: `Imported ${rows.length} medicine${rows.length === 1 ? "" : "s"}`,
-      description: "The new items are now on your public stock list.",
+      title: "Weekly stock updated",
+      description: `${rows.length} medicine${rows.length === 1 ? "" : "s"} saved. Your website shows today's date.`,
       variant: "success",
     });
     setImportOpen(false);
@@ -231,7 +232,7 @@ export function StockManager() {
             className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-brand-950/10 bg-white px-4.5 text-[13px] font-extrabold text-brand-900 shadow-sm transition hover:border-brand-700/20 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           >
             <Upload className="size-4 text-brand-600" />
-            Import CSV
+            Update from Excel
           </button>
           <button
             type="button"
@@ -544,7 +545,7 @@ export function StockManager() {
               </h2>
               <p className="mt-1 text-[12.5px] leading-5 text-brand-950/50">
                 {pharmacy.medicines.length === 0
-                  ? "Add your first medicine, or import a CSV to build the stock list quickly."
+                  ? "Add your first medicine, or upload an Excel file to build the whole list at once."
                   : "Try a different search, status or category."}
               </p>
               {pharmacy.medicines.length === 0 ? (
@@ -587,9 +588,9 @@ export function StockManager() {
         onSubmit={handleSubmit}
       />
 
-      <CsvImportModal
+      <StockImportModal
         open={importOpen}
-        showPrices={pharmacy.inHospital}
+        pharmacy={pharmacy}
         onClose={() => setImportOpen(false)}
         onImport={handleImport}
       />

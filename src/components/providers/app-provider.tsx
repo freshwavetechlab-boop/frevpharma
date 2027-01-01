@@ -14,6 +14,7 @@ import { DEMO_CREDENTIALS, STORAGE_KEYS } from "@/lib/constants";
 import { compressImage } from "@/lib/image";
 import { createSeedPharmacy } from "@/lib/seed";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import type { StockRow } from "@/lib/stock-import";
 import type {
   AppUser,
   MedicineInput,
@@ -36,7 +37,7 @@ import {
   fetchSupabaseAdminPharmacy,
   getNextMedicineSortOrder,
   insertSupabaseMedicine,
-  insertSupabaseMedicines,
+  saveSupabaseStock,
   updateSupabaseMedicine,
   updateSupabaseProfile,
   uploadSupabaseImage,
@@ -59,7 +60,7 @@ interface AppContextValue {
   saveProfile: (patch: Partial<Pharmacy>) => Promise<void>;
   saveMedicine: (input: MedicineInput, id?: string) => Promise<void>;
   deleteMedicine: (id: string) => Promise<void>;
-  importMedicines: (rows: MedicineInput[]) => Promise<void>;
+  importMedicines: (rows: StockRow[]) => Promise<void>;
   uploadImage: (file: File, kind: "pharmacist" | "logo") => Promise<string>;
   resetDemo: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -429,17 +430,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const importMedicines = useCallback(
-    async (rawRows: MedicineInput[]) => {
+    async (rawRows: StockRow[]) => {
       if (rawRows.length === 0) return;
-      const rows = rawRows.map(cleanMedicineInput);
+      const rows = rawRows.map((row) => ({
+        ...cleanMedicineInput(row),
+        id: row.id,
+      }));
 
       if (mode === "demo") {
         applyLocalUpdate((current) => ({
           ...current,
           stockUpdatedAt: new Date().toISOString(),
           medicines: [
-            ...current.medicines,
-            ...rows.map((row) => ({ ...row, id: makeId() })),
+            ...current.medicines.map((medicine) => {
+              const row = rows.find((item) => item.id === medicine.id);
+              return row ? { ...row, id: medicine.id } : medicine;
+            }),
+            ...rows
+              .filter((row) => !row.id)
+              .map((row) => ({ ...row, id: makeId() })),
           ],
         }));
         return;
@@ -454,7 +463,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         client,
         pharmacy.id,
       );
-      await insertSupabaseMedicines(
+      await saveSupabaseStock(
         client,
         pharmacy.id,
         rows,

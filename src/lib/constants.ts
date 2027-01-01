@@ -119,3 +119,15 @@ export const LICENCE_TYPES = [
   "Retail Sale Licence (20/21)",
   "Other",
 ];
+
+/** The only documents an owner can upload. The database has the same list. */
+export const DOCUMENT_TYPES = [
+  "Drug licence, Form 20",
+  "Drug licence, Form 21",
+  "Drug licence, Form 20F (Schedule X)",
+  "Drug licence retention receipt",
+  "Pharmacist registration certificate",
+  "GST registration certificate",
+  "Shop registration certificate",
+  "FSSAI licence",
+];

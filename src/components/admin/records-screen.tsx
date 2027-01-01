@@ -17,6 +17,7 @@ import {
   listFiles,
   setFilePublic,
 } from "@/lib/data/files";
+import { DOCUMENT_TYPES } from "@/lib/constants";
 import { todayInIndia, weekStart } from "@/lib/dates";
 import type { FileKind, PharmacyFile } from "@/lib/types";
 import { formatDateOnly } from "@/lib/utils";
@@ -149,20 +150,19 @@ export function LicenceUploads({ owner }: { owner: Owner }) {
   return (
     <div>
       <label htmlFor="licence-label" className={fieldLabel}>
-        Document name
+        Document
       </label>
-      <input
+      <select
         id="licence-label"
         value={label}
         onChange={(event) => setLabel(event.target.value)}
-        // In the profile this sits inside a form that Enter would submit.
-        onKeyDown={(event) => {
-          if (event.key === "Enter") event.preventDefault();
-        }}
-        maxLength={120}
-        placeholder="e.g. Drug licence Form 20"
         className={textInput}
-      />
+      >
+        <option value="">Choose a document</option>
+        {DOCUMENT_TYPES.map((type) => (
+          <option key={type}>{type}</option>
+        ))}
+      </select>
       <label
         className={`${secondaryButton} mt-3 w-full cursor-pointer has-focus-visible:outline-2 has-disabled:opacity-50`}
       >
@@ -171,14 +171,14 @@ export function LicenceUploads({ owner }: { owner: Owner }) {
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp,application/pdf"
-          disabled={busy}
+          disabled={busy || !label}
           className="sr-only"
           onChange={(event) => {
             const list = takeFiles(event);
             if (list.length === 0) return;
             void upload(
               list,
-              { label: label.trim() || "Drug licence", takenOn: todayInIndia() },
+              { label, takenOn: todayInIndia() },
               "Uploaded and shown on your website",
             ).then(() => setLabel(""));
           }}

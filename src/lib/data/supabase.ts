@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { parseDesign } from "../design";
+import type { StockRow } from "../stock-import";
 import type { Medicine, MedicineInput, Pharmacy, StockStatus } from "../types";
 
 interface PharmacyRow {
@@ -100,18 +101,27 @@ async function hydratePharmacy(
   supabase: SupabaseClient,
   row: PharmacyRow,
 ): Promise<Pharmacy> {
-  const { data, error } = await supabase
-    .from("medicines")
-    .select(
-      "id, pharmacy_id, name, generic_name, manufacturer, pack_size, category, status, prescription_required, purchase_price, sale_price, sort_order",
-    )
-    .eq("pharmacy_id", row.id)
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true });
+  // Supabase returns at most 1,000 rows a time; large hospitals list more.
+  const medicines: Medicine[] = [];
+  for (;;) {
+    const { data, error } = await supabase
+      .from("medicines")
+      .select(
+        "id, pharmacy_id, name, generic_name, manufacturer, pack_size, category, status, prescription_required, purchase_price, sale_price, sort_order",
+      )
+      .eq("pharmacy_id", row.id)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(medicines.length, medicines.length + 999);
 
-  if (error) throw new Error(error.message);
+    if (error) throw new Error(error.message);
+    const page = (data ?? []) as MedicineRow[];
+    medicines.push(...page.map(mapMedicine));
+    if (page.length < 1000) break;
+  }
 
-  return mapPharmacy(row, ((data ?? []) as MedicineRow[]).map(mapMedicine));
+  return mapPharmacy(row, medicines);
 }
 
 // Row level security hides unpublished sites from everyone but their owner,
@@ -287,16 +297,21 @@ export async function deleteSupabaseMedicine(
   if (error) throw new Error(error.message);
 }
 
-export async function insertSupabaseMedicines(
+/** Updates and adds every row of a stock file, or none of them. */
+export async function saveSupabaseStock(
   supabase: SupabaseClient,
   pharmacyId: string,
-  inputs: MedicineInput[],
+  rows: StockRow[],
   firstSortOrder: number,
 ) {
-  const rows = inputs.map((input, index) =>
-    medicineToRow(pharmacyId, input, firstSortOrder + index),
-  );
-  const { error } = await supabase.from("medicines").insert(rows);
+  const { error } = await supabase.rpc("save_stock", {
+    p_pharmacy_id: pharmacyId,
+    p_rows: rows.map((row, index) => ({
+      ...medicineFieldsToRow(row),
+      id: row.id ?? null,
+      sort_order: firstSortOrder + index,
+    })),
+  });
   if (error) throw new Error(error.message);
 }
 

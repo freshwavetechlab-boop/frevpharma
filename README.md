@@ -37,14 +37,17 @@ is sold, ordered, paid for or delivered online**.
 | Team | `/team` | Check requests, approve or decline, send the login link on WhatsApp, record "paid until", pause a site |
 | Terms | `/terms` | Owner responsibility, pausing, data kept, complaints contact |
 | Owner sign-up | `/signup` | Email + password; the email must match an approved request |
-| Licences and photos | `/admin/records` | Licences and documents (shown on the site, can be hidden) and private stock photos by date and week |
+| Licences and photos | `/<slug>/admin/records` | Licences and documents (shown on the site, can be hidden) and private stock photos by date and week |
 | Pharmacy site | `/<slug>` | One per pharmacy: owner's colours, logo and layout, licence, pharmacist, searchable stock, uploaded licences and documents, EN/HI switch. `/demo` is the sample |
-| Owner login | `/admin/login` | Email + password sign-in, demo credentials pre-filled in demo mode |
-| Website design | `/admin/design` | Colour, background, logo, tagline and section layout with a live preview |
-| Overview | `/admin` | Publication status, stock counts, last-updated freshness, top action links |
-| Stock manager | `/admin/stock` | Add / edit / delete medicines, search + status/category filters, CSV import with preview and validation |
-| Pharmacy profile | `/admin/profile` | Edit name, licence, address, phone, pharmacist details, photo upload, publish / unpublish toggle, inline validation |
-| QR poster | `/admin/qr` | Live A4 poster preview, Print (A4), Download PNG (1200 × 1600), Copy link, Open public page |
+| Owner login | `/admin` | Email + password sign-in, then opens the owner's own dashboard; demo credentials pre-filled in demo mode |
+| Website design | `/<slug>/admin/design` | Colour, background, logo, tagline and section layout with a live preview |
+| Overview | `/<slug>/admin` | Publication status, stock counts, last-updated freshness, top action links |
+| Stock manager | `/<slug>/admin/stock` | Add / edit / delete medicines, search + status/category filters, weekly update from Excel or CSV with preview |
+| Pharmacy profile | `/<slug>/admin/profile` | Edit name, licence, address, phone, pharmacist details, photo upload, publish / unpublish toggle, inline validation |
+| QR poster | `/<slug>/admin/qr` | Live A4 poster preview, Print (A4), Download PNG (1200 × 1600), Copy link, Open public page |
+
+An owner can open only their own site's dashboard. Any other `/<slug>/admin`
+shows "This isn't your website", and row level security blocks the data.
 
 The app runs in one of two modes, chosen automatically at build/run time:
 
@@ -70,7 +73,7 @@ npm run dev
 
 Open <http://localhost:3000> and choose **Design your website**, approve the
 request at <http://localhost:3000/team>, then sign up with the same email. Or use
-<http://localhost:3000/admin/login> to manage the sample pharmacy at `/demo`.
+<http://localhost:3000/demo/admin> to manage the sample pharmacy at `/demo`.
 
 **Demo owner credentials**
 
@@ -143,7 +146,11 @@ In your Supabase project open **SQL Editor** and run, in order:
    licence is Form 20/21.
 6. `supabase/migrations/20270102000000_hospital_prices.sql` — hospital flag,
    purchase and sale prices.
-7. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
+7. `supabase/migrations/20270103000000_weekly_stock_file.sql` — saves a whole
+   stock file at once.
+8. `supabase/migrations/20270104000000_document_types.sql` — the documents an
+   owner can upload.
+9. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
    (`Sharma Medical Store (Demo)`, id `00000000-0000-4000-8000-000000000001`,
    slug `demo`) and its 28 sample medicines. Re-running it is safe: existing
    rows are kept.
@@ -212,7 +219,7 @@ Addresses can't be changed after approval. Reserved addresses are listed in both
 
 ---
 
-## Medicine stock and CSV import
+## Medicine stock and weekly Excel update
 
 Each medicine has: name, generic name / salt, manufacturer (optional), pack
 size, category, stock status (`in_stock`, `low_stock`, `out_of_stock`) and a
@@ -223,35 +230,23 @@ profile. Each medicine then also has a purchase price and a sale price per
 pack, shown publicly. Other pharmacies never see or upload prices.
 
 **Add / edit** from **Stock → Add medicine** or the row's edit action.
-**Import** from **Stock → Import CSV**. The dialog has a **Download template**
-button and shows a preview with skipped-row reasons before anything is added;
-valid rows are appended, existing medicines are kept.
+**Weekly update** from **Stock → Update from Excel**: download the current list
+as `.xlsx`, edit it, upload it. A preview shows what will be updated, added or
+needs checking, and the whole file is saved in one step or not at all.
 
-Expected columns (header names are case-insensitive; several aliases such as
-`medicine_name`, `salt_name`, `pack`, `stock` are accepted):
-
-```csv
-name,generic_name,manufacturer,pack_size,category,status,prescription_required
-Paracetamol 500 mg,Paracetamol 500 mg,ABC Pharma,15 tablets,Fever & Pain,in_stock,no
-Cetirizine 10 mg,Cetirizine 10 mg,XYZ Labs,10 tablets,Respiratory,low_stock,no
-```
-
-- `name`, `generic_name` and `pack_size` are required — rows missing any of
-  them are skipped and listed.
-- `category` is matched against the 10 built-in categories (Fever & Pain,
-  Diabetes Care, Heart Care, Antibiotics, Respiratory, Digestive Care,
-  Vitamins & Supplements, Baby & Mother Care, Skin Care, Devices & First Aid);
-  an unknown value is kept as a custom category. Empty defaults to
-  `Fever & Pain`.
-- `status`: values containing "out" (or `no`, `0`,
-  `unavailable`) become `out_of_stock`; values containing "low" / "limited" /
-  "few" become `low_stock`; anything else (including empty) becomes `in_stock`.
-- `prescription_required`: `yes`, `y`, `true`, `1`, `required` or `rx` mean
-  true; anything else means false.
-- `purchase_price` (or `purchase_rate`, `ptr`) and `sale_price` (or
-  `sale_rate`, `ptc`) are read for hospital pharmacies and ignored for others.
-  Blank is allowed and flagged on the dashboard; an invalid amount skips the row.
-- Files must be `.csv` and at most 1.5 MB.
+- Rows match an existing medicine by name and pack size (ignoring case and
+  extra spaces). Matches are updated, others are added.
+- Blank cells and missing columns keep the existing value.
+- Medicines missing from the file stay as they are, unless the owner ticks
+  "Mark medicines missing from this file as out of stock".
+- Only the name is needed for existing medicines; new ones also need a generic
+  name and pack size.
+- Status can be text or a quantity (`0` is out of stock). Common billing
+  software headings such as `Item Name`, `Closing Stock`, `Salt`, `PTR` are
+  recognised, also below a title row. See `src/lib/stock-import.ts`.
+- Purchase and sale prices are read for hospital pharmacies only.
+- `.xlsx` or `.csv`, up to 5 MB, first sheet only. Old `.xls` files must be
+  saved as `.xlsx` first.
 
 Every stock change refreshes the public **last updated** timestamp; the page
 shows a friendly freshness hint as the list gets older than a week.
@@ -331,6 +326,8 @@ supabase/
   migrations/20261231120000_request_location.sql
   migrations/20270101000000_retail_licence_forms.sql
   migrations/20270102000000_hospital_prices.sql
+  migrations/20270103000000_weekly_stock_file.sql
+  migrations/20270104000000_document_types.sql
   seed.sql
 public/
   pharmacist-demo.svg          Placeholder pharmacist photo (demo seed)

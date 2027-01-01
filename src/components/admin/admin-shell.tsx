@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import {
   AlertCircle,
   ExternalLink,
@@ -21,24 +21,26 @@ import { useToast } from "@/components/providers/toast-provider";
 import { Logo } from "@/components/ui/brand";
 import { Spinner, FullPageLoader } from "@/components/ui/loader";
 import { Modal } from "@/components/ui/modal";
+import { primaryButton, secondaryButton } from "@/components/ui/styles";
 import { COMPANY } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { LoginScreen } from "./login-screen";
 import { SetupScreen } from "./setup-screen";
 
 const navItems = [
-  { href: "/admin", label: "Overview", short: "Home", icon: LayoutDashboard },
-  { href: "/admin/stock", label: "Medicine stock", short: "Stock", icon: Pill },
-  { href: "/admin/records", label: "Licences & photos", short: "Photos", icon: FolderOpen },
-  { href: "/admin/design", label: "Website design", short: "Design", icon: Palette },
-  { href: "/admin/profile", label: "Pharmacy profile", short: "Profile", icon: Store },
-  { href: "/admin/qr", label: "QR poster", short: "QR", icon: QrCode },
+  { path: "", label: "Overview", short: "Home", icon: LayoutDashboard },
+  { path: "/stock", label: "Medicine stock", short: "Stock", icon: Pill },
+  { path: "/records", label: "Licences & photos", short: "Photos", icon: FolderOpen },
+  { path: "/design", label: "Website design", short: "Design", icon: Palette },
+  { path: "/profile", label: "Pharmacy profile", short: "Profile", icon: Store },
+  { path: "/qr", label: "QR poster", short: "QR", icon: QrCode },
 ];
 
-function isActive(pathname: string, href: string) {
-  if (href === "/admin") return pathname === "/admin";
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
-
+/**
+ * The dashboard of the site in the address, or of the owner's own site on
+ * /admin. This only decides what to show: row level security is what stops an
+ * owner from reading or changing another site.
+ */
 export function AdminShell({ children }: { children: ReactNode }) {
   const {
     mode,
@@ -52,6 +54,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     refresh,
   } = useApp();
   const pathname = usePathname();
+  const slug = useParams<{ slug?: string }>().slug?.toLowerCase();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -60,16 +63,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
-    if (ready && !user) {
-      router.replace("/admin/login");
+    if (ready && user && pharmacy && !slug) {
+      router.replace(`/${pharmacy.slug}/admin`);
     }
-  }, [ready, router, user]);
+  }, [pharmacy, ready, router, slug, user]);
 
   const handleSignOut = async () => {
     setSigningOut(true);
     try {
       await signOut();
-      router.replace("/admin/login");
     } finally {
       setSigningOut(false);
     }
@@ -99,13 +101,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
     }
   };
 
-  if (!ready || !user) {
-    return (
-      <FullPageLoader
-        label={!ready ? "Checking your session…" : "Redirecting to login…"}
-      />
-    );
-  }
+  if (!ready) return <FullPageLoader label="Checking your session…" />;
+  if (!user) return <LoginScreen next={null} />;
 
   if (!pharmacy) {
     if (loadingPharmacy) {
@@ -163,6 +160,43 @@ export function AdminShell({ children }: { children: ReactNode }) {
     );
   }
 
+  const base = `/${pharmacy.slug}/admin`;
+
+  if (!slug) return <FullPageLoader label="Opening your dashboard…" />;
+
+  if (slug !== pharmacy.slug) {
+    return (
+      <div className="grid min-h-dvh place-items-center bg-paper-50 px-5 py-12">
+        <div className="w-full max-w-lg rounded-3xl border border-brand-950/10 bg-white p-6 shadow-lift sm:p-8">
+          <Logo />
+          <h1 className="mt-7 text-2xl font-extrabold tracking-[-0.03em] text-brand-950">
+            This isn&apos;t your website
+          </h1>
+          <p className="mt-2 break-words text-sm leading-6 text-brand-950/70">
+            You are logged in as{" "}
+            <strong className="text-brand-950">{user.email}</strong>, which can
+            only manage <strong className="text-brand-950">/{pharmacy.slug}</strong>.
+          </p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <Link href={base} className={primaryButton}>
+              Open my dashboard
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                void handleSignOut();
+              }}
+              disabled={signingOut}
+              className={secondaryButton}
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const initial = (user.email[0] ?? "O").toUpperCase();
 
   return (
@@ -195,12 +229,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </p>
           <ul className="space-y-1">
             {navItems.map((item) => {
-              const active = isActive(pathname, item.href);
+              const href = `${base}${item.path}`;
+              const active = pathname === href;
               const Icon = item.icon;
               return (
-                <li key={item.href}>
+                <li key={item.path}>
                   <Link
-                    href={item.href}
+                    href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[13.5px] font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400",
@@ -371,12 +406,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
       >
         <ul className="safe-bottom grid grid-cols-6">
           {navItems.map((item) => {
-            const active = isActive(pathname, item.href);
+            const href = `${base}${item.path}`;
+              const active = pathname === href;
             const Icon = item.icon;
             return (
-              <li key={item.href}>
+              <li key={item.path}>
                 <Link
-                  href={item.href}
+                  href={href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "mx-0.5 my-1.5 flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-extrabold leading-none transition focus-visible:outline-2 focus-visible:outline-brand-500",

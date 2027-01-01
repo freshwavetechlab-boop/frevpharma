@@ -1,5 +1,5 @@
-import { LICENCE_TYPES } from "./constants";
-import { DEFAULT_DESIGN } from "./design";
+import { LICENCE_TYPES } from "./constants.ts";
+import { DEFAULT_DESIGN } from "./design.ts";
 import type { Design, Medicine, Pharmacy } from "./types";
 
 const medicines: Omit<Medicine, "id">[] = [

@@ -36,7 +36,7 @@ export default function Home() {
       <header className="border-b border-brand-950/10 bg-white">
         <div className="container-page flex h-20 items-center justify-between gap-3">
           <Logo />
-          <Link href="/admin/login" className={secondaryButton}>
+          <Link href="/admin" className={secondaryButton}>
             Owner login
           </Link>
         </div>

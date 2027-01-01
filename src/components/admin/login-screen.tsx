@@ -24,7 +24,7 @@ const features = [
   {
     icon: Pill,
     title: "Update stock in a minute",
-    body: "Change availability from your phone, or import a CSV list.",
+    body: "Change availability from your phone, or upload your weekly Excel file.",
   },
   {
     icon: QrCode,
@@ -43,8 +43,8 @@ export function LoginScreen({
   next = "/admin",
 }: {
   signup?: boolean;
-  /** Where to go after signing in. */
-  next?: string;
+  /** Where to go after signing in; null when the page itself takes over. */
+  next?: string | null;
 }) {
   const { mode, ready, user, signIn, signUp } = useApp();
   const router = useRouter();
@@ -61,7 +61,7 @@ export function LoginScreen({
   const [checkEmail, setCheckEmail] = useState(false);
 
   useEffect(() => {
-    if (ready && user) {
+    if (ready && user && next) {
       router.replace(next);
     }
   }, [next, ready, router, user]);
@@ -95,7 +95,7 @@ export function LoginScreen({
       return;
     }
 
-    router.replace(next);
+    if (next) router.replace(next);
   };
 
   const fillDemoCredentials = () => {
@@ -326,7 +326,7 @@ export function LoginScreen({
               <p className="mt-5 text-center text-[13px] text-brand-950/60">
                 {signup ? "Already have a login?" : "No website yet?"}{" "}
                 <Link
-                  href={signup ? "/admin/login" : "/start"}
+                  href={signup ? "/admin" : "/start"}
                   className="font-extrabold text-brand-700 underline underline-offset-2"
                 >
                   {signup ? "Log in" : "Design one"}

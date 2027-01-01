@@ -49,6 +49,11 @@ import { Documents } from "./documents";
 import { MedicineBrowser } from "./medicine-browser";
 import { usePublicPharmacy } from "./use-public-pharmacy";
 
+/** A design preview has no id, and no dashboard yet. */
+function adminPath(pharmacy: Pharmacy) {
+  return pharmacy.id ? `/${pharmacy.slug}/admin` : "/admin";
+}
+
 function localeFor(language: Language) {
   return language === "hi" ? "hi-IN-u-nu-latn" : "en-IN";
 }
@@ -97,7 +102,7 @@ export default function PublicSite({ slug }: { slug: string }) {
   }
 
   if (!pharmacy) {
-    return <UnavailableState error={error} onRetry={retry} />;
+    return <UnavailableState slug={slug} error={error} onRetry={retry} />;
   }
 
   return (
@@ -145,7 +150,7 @@ export function PharmacyPage({
         t={t}
       />
       {!pharmacy.isPublished || pharmacy.paused ? (
-        <PreviewBanner paused={pharmacy.paused} />
+        <PreviewBanner pharmacy={pharmacy} />
       ) : null}
       <main>
         <Hero pharmacy={pharmacy} language={language} t={t} />
@@ -240,7 +245,7 @@ function SiteHeader({
           </span>
           <LanguageToggle language={language} onChange={onLanguageChange} />
           <Link
-            href="/admin/login"
+            href={adminPath(pharmacy)}
             aria-label={t.ownerLogin}
             className="inline-flex h-9 items-center gap-1.5 rounded-full border border-brand-950/10 bg-white/70 px-2.5 text-[11.5px] font-extrabold text-brand-900 shadow-sm transition hover:border-brand-700/25 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:px-3.5"
           >
@@ -253,19 +258,19 @@ function SiteHeader({
   );
 }
 
-function PreviewBanner({ paused }: { paused: boolean }) {
+function PreviewBanner({ pharmacy }: { pharmacy: Pharmacy }) {
   return (
     <div className="border-b border-amber-300/50 bg-amber-50">
       <div className="container-page flex items-start gap-2.5 py-3 text-[12.5px] font-semibold leading-5 text-amber-900 sm:items-center">
         <Info className="mt-0.5 size-4 shrink-0 sm:mt-0" />
-        {paused ? (
+        {pharmacy.paused ? (
           <p>This website is paused, so visitors can&apos;t see it.</p>
         ) : (
         <p>
           Preview mode — this page is hidden from the public until you publish it
           in{" "}
           <Link
-            href="/admin/profile"
+            href={`${adminPath(pharmacy)}/profile`}
             className="font-extrabold underline underline-offset-2"
           >
             Pharmacy profile
@@ -862,7 +867,7 @@ function SiteFooter({ pharmacy, t }: { pharmacy: Pharmacy; t: Dictionary }) {
               </span>
             ) : null}
             <Link
-              href="/admin/login"
+              href={adminPath(pharmacy)}
               className="inline-flex items-center gap-1.5 rounded-lg font-extrabold text-white/70 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-400"
             >
               <LockKeyhole className="size-3.5" />
@@ -911,9 +916,11 @@ export function PublicSkeleton() {
 }
 
 function UnavailableState({
+  slug,
   error,
   onRetry,
 }: {
+  slug: string;
   error: string | null;
   onRetry: () => void;
 }) {
@@ -954,7 +961,7 @@ function UnavailableState({
             Try again
           </button>
           <Link
-            href="/admin/login"
+            href={`/${slug}/admin`}
             className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-brand-950/10 bg-paper-50 px-5 text-sm font-extrabold text-brand-900 transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           >
             Owner login

@@ -5,6 +5,7 @@ import test from "node:test";
 import { getPayment } from "./payment.ts";
 import { cleanPhone, weekStart } from "./dates.ts";
 import { getPageChecks, parsePrice } from "./utils.ts";
+import { DOCUMENT_TYPES } from "./constants.ts";
 import { DEFAULT_DESIGN, getSlugError, parseDesign, RESERVED_SLUGS, slugify } from "./design.ts";
 
 test("slugs", () => {
@@ -83,4 +84,13 @@ test("every top-level route and reserved word is blocked in SQL too", () => {
     .filter((entry) => entry.isDirectory() && !/^[[(]/.test(entry.name))
     .map((entry) => entry.name);
   for (const route of routes) assert.ok(RESERVED_SLUGS.includes(route), route);
+});
+
+test("the database accepts exactly the documents in the dropdown", () => {
+  const sql = readFileSync(
+    new URL("../../supabase/migrations/20270104000000_document_types.sql", import.meta.url),
+    "utf8",
+  );
+  const labels = [...sql.split("label in (")[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
+  assert.deepEqual(labels, DOCUMENT_TYPES);
 });

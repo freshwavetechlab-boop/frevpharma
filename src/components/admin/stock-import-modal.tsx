@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Papa from "papaparse";
 import {
   AlertCircle,
@@ -12,303 +12,133 @@ import {
 } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { Spinner } from "@/components/ui/loader";
-import { CATEGORIES, STATUS_META } from "@/lib/constants";
-import type { MedicineInput, StockStatus } from "@/lib/types";
-import { cn, formatPrice, parsePrice } from "@/lib/utils";
+import { STATUS_META } from "@/lib/constants";
+import { todayInIndia } from "@/lib/dates";
+import {
+  readStockTable,
+  toStockTable,
+  type StockFile,
+  type StockRow,
+} from "@/lib/stock-import";
+import type { MedicineInput, Pharmacy } from "@/lib/types";
+import { cn, formatPrice } from "@/lib/utils";
 
-const MAX_FILE_BYTES = 1.5 * 1024 * 1024;
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
-const COLUMN_ALIASES: Record<string, string[]> = {
-  name: [
-    "name",
-    "medicine",
-    "medicine_name",
-    "brand",
-    "brand_name",
-    "drug",
-    "drug_name",
-    "product",
-    "product_name",
-  ],
-  genericName: [
-    "generic_name",
-    "generic",
-    "genericname",
-    "salt",
-    "salt_name",
-    "salt_composition",
-    "composition",
-    "molecule",
-  ],
-  manufacturer: [
-    "manufacturer",
-    "company",
-    "manufacturer_name",
-    "mfg",
-    "mfg_company",
-    "maker",
-    "brand_owner",
-  ],
-  packSize: [
-    "pack_size",
-    "pack",
-    "size",
-    "packsize",
-    "packing",
-    "package_size",
-  ],
-  category: ["category", "group", "therapeutic_group", "segment"],
-  status: ["status", "stock", "stock_status", "availability"],
-  prescriptionRequired: [
-    "prescription_required",
-    "prescription",
-    "rx",
-    "rx_required",
-    "schedule_h",
-  ],
-  purchasePrice: [
-    "purchase_price",
-    "purchase_rate",
-    "ptr",
-    "cost_price",
-    "cost",
-  ],
-  salePrice: [
-    "sale_price",
-    "sale_rate",
-    "selling_price",
-    "selling_rate",
-    "ptc",
-  ],
+const EXAMPLE: MedicineInput = {
+  name: "Paracetamol 500 mg",
+  genericName: "Paracetamol 500 mg",
+  manufacturer: "ABC Pharma",
+  packSize: "15 tablets",
+  category: "Fever & Pain",
+  status: "in_stock",
+  prescriptionRequired: false,
+  purchasePrice: 12.5,
+  salePrice: 16,
 };
 
-type ColumnKey = keyof typeof COLUMN_ALIASES;
-
-interface ParsedCsv {
-  rows: MedicineInput[];
-  errors: string[];
-  totalRows: number;
-}
-
-function normalizeHeader(value: string) {
-  return value
-    .replace(/^\uFEFF/, "")
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
-}
-
-function parseStatus(value: string): StockStatus {
-  const normalized = value.trim().toLowerCase().replace(/[\s-]+/g, "_");
-  if (!normalized) return "in_stock";
-  if (
-    normalized.includes("out") ||
-    normalized === "no" ||
-    normalized === "0" ||
-    normalized === "unavailable" ||
-    normalized === "not_available"
-  ) {
-    return "out_of_stock";
+async function readTable(file: File): Promise<unknown[][]> {
+  if (file.name.toLowerCase().endsWith(".csv")) {
+    return Papa.parse<string[]>(await file.text(), { skipEmptyLines: false })
+      .data;
   }
-  if (
-    normalized.includes("low") ||
-    normalized.includes("limited") ||
-    normalized === "few"
-  ) {
-    return "low_stock";
-  }
-  return "in_stock";
+  const { readSheet } = await import("read-excel-file/browser");
+  return readSheet(file);
 }
 
-function parseBoolean(value: string) {
-  const normalized = value.trim().toLowerCase();
-  return ["yes", "y", "true", "1", "required", "rx"].includes(normalized);
-}
-
-function parseCategory(value: string) {
-  const trimmed = value.trim();
-  if (!trimmed) return "Fever & Pain";
-  const matched = CATEGORIES.find(
-    (category) => category.toLowerCase() === trimmed.toLowerCase(),
+async function downloadStock({ medicines, inHospital, slug }: Pharmacy) {
+  const { default: writeExcelFile } = await import("write-excel-file/browser");
+  const [headings, ...rows] = toStockTable(
+    medicines.length ? medicines : [EXAMPLE],
+    inHospital,
   );
-  return matched ?? trimmed;
+  await writeExcelFile(
+    [
+      headings.map((value) => ({ value: String(value), fontWeight: "bold" as const })),
+      ...rows,
+    ],
+    {
+      stickyRowsCount: 1,
+      columns: [28, 40, 28, 20, 24, 14, 22, 16, 16]
+        .slice(0, headings.length)
+        .map((width) => ({ width })),
+    },
+  ).toFile(`stock-${slug}-${todayInIndia()}.xlsx`);
 }
 
-function parseStockCsv(text: string, showPrices: boolean): ParsedCsv {
-  const parsed = Papa.parse<Record<string, string>>(text, {
-    header: true,
-    skipEmptyLines: "greedy",
-    transformHeader: normalizeHeader,
-  });
-
-  const headers = (parsed.meta.fields ?? []).map(normalizeHeader);
-  const columnFor = (key: ColumnKey) =>
-    COLUMN_ALIASES[key].find((alias) => headers.includes(alias));
-
-  const nameColumn = columnFor("name");
-  if (!nameColumn) {
-    return {
-      rows: [],
-      totalRows: 0,
-      errors: [
-        "The CSV needs a 'name' column. Download the template below to see the expected format.",
-      ],
-    };
-  }
-
-  const headerErrors: string[] = [];
-  const quoteError = parsed.errors.find((error) => error.type === "Quotes");
-  if (quoteError) {
-    headerErrors.push(`CSV format issue: ${quoteError.message}`);
-  }
-
-  const columns: Partial<Record<ColumnKey, string>> = {};
-  (Object.keys(COLUMN_ALIASES) as ColumnKey[]).forEach((key) => {
-    const column = columnFor(key);
-    if (column) columns[key] = column;
-  });
-
-  const valueOf = (row: Record<string, string>, key: ColumnKey) => {
-    const column = columns[key];
-    return column ? String(row[column] ?? "").trim() : "";
-  };
-
-  const rows: MedicineInput[] = [];
-  const errors = [...headerErrors];
-
-  parsed.data.forEach((row, index) => {
-    const rowNumber = index + 2;
-    const name = valueOf(row, "name");
-    const genericName = valueOf(row, "genericName");
-    const packSize = valueOf(row, "packSize");
-
-    if (!name && !genericName && !packSize) return;
-
-    if (!name) {
-      errors.push(`Row ${rowNumber}: medicine name is missing.`);
-      return;
-    }
-    if (!genericName) {
-      errors.push(`Row ${rowNumber}: generic name / salt is missing.`);
-      return;
-    }
-    if (!packSize) {
-      errors.push(`Row ${rowNumber}: pack size is missing.`);
-      return;
-    }
-
-    // Prices are public, so a shop outside a hospital never uploads them.
-    const purchasePrice = showPrices
-      ? parsePrice(valueOf(row, "purchasePrice"))
-      : null;
-    const salePrice = showPrices ? parsePrice(valueOf(row, "salePrice")) : null;
-    if (Number.isNaN(purchasePrice) || Number.isNaN(salePrice)) {
-      errors.push(`Row ${rowNumber}: a price is not a valid amount.`);
-      return;
-    }
-
-    rows.push({
-      name,
-      genericName,
-      manufacturer: valueOf(row, "manufacturer"),
-      packSize,
-      category: parseCategory(valueOf(row, "category")),
-      status: parseStatus(valueOf(row, "status")),
-      prescriptionRequired: parseBoolean(valueOf(row, "prescriptionRequired")),
-      purchasePrice,
-      salePrice,
-    });
-  });
-
-  const totalRows = parsed.data.filter((row) =>
-    Object.values(row).some((value) => String(value ?? "").trim() !== ""),
-  ).length;
-
-  return { rows, errors, totalRows };
-}
-
-function downloadTemplate(showPrices: boolean) {
-  const csv = [
-    ["name,generic_name,manufacturer,pack_size,category,status,prescription_required", "purchase_price,sale_price"],
-    ["Paracetamol 500 mg,Paracetamol 500 mg,ABC Pharma,15 tablets,Fever & Pain,in_stock,no", "12.50,16"],
-    ["Cetirizine 10 mg,Cetirizine 10 mg,XYZ Labs,10 tablets,Respiratory,low_stock,no", "14,18.50"],
-  ]
-    .map(([row, prices]) => (showPrices ? `${row},${prices}` : row))
-    .join("\n");
-
-  const blob = new Blob([`\uFEFF${csv}\n`], {
-    type: "text/csv;charset=utf-8;",
-  });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "frevopharma-stock-template.csv";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
-
-interface CsvImportProps {
+interface StockImportProps {
   open: boolean;
-  showPrices: boolean;
+  pharmacy: Pharmacy;
   onClose: () => void;
-  onImport: (rows: MedicineInput[]) => Promise<void>;
+  onImport: (rows: StockRow[]) => Promise<void>;
 }
 
 /**
  * Mounts a fresh dialog every time it opens, so the selected file and
  * validation state never leak between imports.
  */
-export function CsvImportModal({ open, ...props }: CsvImportProps) {
+export function StockImportModal({ open, ...props }: StockImportProps) {
   if (!open) return null;
-  return <CsvImportDialog {...props} />;
+  return <StockImportDialog {...props} />;
 }
 
-function CsvImportDialog({
-  showPrices,
+function StockImportDialog({
+  pharmacy,
   onClose,
   onImport,
-}: Omit<CsvImportProps, "open">) {
+}: Omit<StockImportProps, "open">) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [parsed, setParsed] = useState<ParsedCsv | null>(null);
+  const [parsed, setParsed] = useState<StockFile | null>(null);
+  const [markMissing, setMarkMissing] = useState(false);
   const [fileName, setFileName] = useState("");
   const [fileError, setFileError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
 
-  const previewRows = useMemo(
-    () => (parsed ? parsed.rows.slice(0, 5) : []),
-    [parsed],
-  );
+  const showPrices = pharmacy.inHospital;
+  const previewRows = parsed?.rows.slice(0, 5) ?? [];
+  const updateCount = parsed?.rows.filter((row) => row.id).length ?? 0;
+  const newCount = (parsed?.rows.length ?? 0) - updateCount;
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
     setFileError(null);
     setImportError(null);
     setParsed(null);
+    setMarkMissing(false);
     setFileName(file.name);
 
-    if (!file.name.toLowerCase().endsWith(".csv") && file.type !== "text/csv") {
-      setFileError("Please choose a .csv file.");
+    if (!/\.(xlsx|csv)$/i.test(file.name)) {
+      setFileError(
+        /\.xls$/i.test(file.name)
+          ? "This is an old Excel format. Open it in Excel, choose Save As, pick Excel Workbook (.xlsx), and upload that file."
+          : "Please choose an Excel (.xlsx) or CSV file.",
+      );
       return;
     }
     if (file.size > MAX_FILE_BYTES) {
-      setFileError("That file is larger than 1.5 MB. Split it into smaller files.");
+      setFileError("That file is larger than 5 MB. Remove photos or extra sheets from it.");
       return;
     }
 
     try {
-      const text = await file.text();
-      if (!text.trim()) {
-        setFileError("That file is empty.");
-        return;
-      }
-      setParsed(parseStockCsv(text, showPrices));
+      setParsed(
+        readStockTable(await readTable(file), pharmacy.medicines, showPrices),
+      );
     } catch {
-      setFileError("We couldn't read that file. Save it as a CSV and try again.");
+      setFileError(
+        "We couldn't read that file. Open it in Excel, save it as .xlsx and try again.",
+      );
+    }
+  };
+
+  const handleDownload = async () => {
+    setFileError(null);
+    try {
+      await downloadStock(pharmacy);
+    } catch {
+      setFileError("Could not create the Excel file. Please try again.");
     }
   };
 
@@ -317,7 +147,15 @@ function CsvImportDialog({
     setImporting(true);
     setImportError(null);
     try {
-      await onImport(parsed.rows);
+      await onImport([
+        ...parsed.rows,
+        ...(markMissing
+          ? parsed.missing.map((item) => ({
+              ...item,
+              status: "out_of_stock" as const,
+            }))
+          : []),
+      ]);
     } catch (error) {
       setImportError(
         error instanceof Error
@@ -344,8 +182,8 @@ function CsvImportDialog({
     <Modal
       open
       onClose={handleClose}
-      title="Import medicine stock"
-      description="Upload a CSV with one medicine per row. Existing medicines are kept; valid rows are added to your list."
+      title="Weekly stock update"
+      description="Update your whole stock list from one Excel file."
       size="lg"
       closeOnBackdrop={!importing}
       footer={
@@ -369,14 +207,14 @@ function CsvImportDialog({
             {importing ? (
               <>
                 <Spinner className="size-4" />
-                Importing…
+                Updating…
               </>
             ) : (
               <>
                 <Upload className="size-4" />
                 {parsed && parsed.rows.length > 0
-                  ? `Import ${parsed.rows.length} medicine${parsed.rows.length === 1 ? "" : "s"}`
-                  : "Import medicines"}
+                  ? `Save ${parsed.rows.length} medicine${parsed.rows.length === 1 ? "" : "s"}`
+                  : "Save stock"}
               </>
             )}
           </button>
@@ -386,58 +224,34 @@ function CsvImportDialog({
       <div className="space-y-5">
         <div className="rounded-2xl border border-brand-950/8 bg-paper-50/70 p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <p className="text-xs font-extrabold text-brand-950">
-                CSV format
+            <div className="text-[13px] leading-6 text-brand-950/70">
+              <ol className="list-inside list-decimal">
+                <li>
+                  {pharmacy.medicines.length
+                    ? "Download your current stock as an Excel file."
+                    : "Download the Excel file. It has one example row to replace."}
+                </li>
+                <li>
+                  {showPrices
+                    ? "Change status or prices, and add new medicines at the bottom."
+                    : "Change status, and add new medicines at the bottom."}
+                </li>
+                <li>Upload it here. Blank cells keep what you already have.</li>
+              </ol>
+              <p className="mt-2 text-[12px] leading-5 text-brand-950/60">
+                A stock report from your billing software also works if it has
+                the medicine name and quantity. Zero means out of stock.
               </p>
-              <p className="mt-1 text-[11.5px] leading-5 text-brand-950/50">
-                Required columns:{" "}
-                <code className="rounded bg-white px-1.5 py-0.5 text-[10.5px] font-bold text-brand-800 ring-1 ring-inset ring-brand-950/8">
-                  name
-                </code>
-                ,{" "}
-                <code className="rounded bg-white px-1.5 py-0.5 text-[10.5px] font-bold text-brand-800 ring-1 ring-inset ring-brand-950/8">
-                  generic_name
-                </code>
-                ,{" "}
-                <code className="rounded bg-white px-1.5 py-0.5 text-[10.5px] font-bold text-brand-800 ring-1 ring-inset ring-brand-950/8">
-                  pack_size
-                </code>
-                . Optional:{" "}
-                <code className="rounded bg-white px-1.5 py-0.5 text-[10.5px] font-bold text-brand-800 ring-1 ring-inset ring-brand-950/8">
-                  manufacturer
-                </code>
-                ,{" "}
-                <code className="rounded bg-white px-1.5 py-0.5 text-[10.5px] font-bold text-brand-800 ring-1 ring-inset ring-brand-950/8">
-                  category
-                </code>
-                ,{" "}
-                <code className="rounded bg-white px-1.5 py-0.5 text-[10.5px] font-bold text-brand-800 ring-1 ring-inset ring-brand-950/8">
-                  status
-                </code>
-                ,{" "}
-                <code className="rounded bg-white px-1.5 py-0.5 text-[10.5px] font-bold text-brand-800 ring-1 ring-inset ring-brand-950/8">
-                  prescription_required
-                </code>
-                .
-              </p>
-              <p className="mt-1.5 text-[11px] leading-5 text-brand-950/40">
-                Status values: in_stock, low_stock, out_of_stock. Prescription:
-                yes or no.
-              </p>
-              {showPrices ? (
-                <p className="mt-1.5 text-[12px] font-semibold leading-5 text-brand-950/70">
-                  Also add purchase_price and sale_price, in rupees per pack.
-                </p>
-              ) : null}
             </div>
             <button
               type="button"
-              onClick={() => downloadTemplate(showPrices)}
+              onClick={() => {
+                void handleDownload();
+              }}
               className="inline-flex h-10 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-brand-950/10 bg-white px-3.5 text-xs font-extrabold text-brand-900 shadow-sm transition hover:bg-paper-50 focus-visible:outline-2 focus-visible:outline-brand-500"
             >
               <Download className="size-4 text-brand-600" />
-              Download template
+              Download Excel
             </button>
           </div>
         </div>
@@ -445,16 +259,16 @@ function CsvImportDialog({
         <div>
           <input
             ref={inputRef}
-            id="csv-file-input"
+            id="stock-file-input"
             type="file"
-            accept=".csv,text/csv"
+            accept=".xlsx,.csv"
             className="sr-only"
             onChange={(event) => {
               void handleFile(event.target.files?.[0]);
             }}
           />
           <label
-            htmlFor="csv-file-input"
+            htmlFor="stock-file-input"
             onDragOver={(event) => {
               event.preventDefault();
               setDragging(true);
@@ -476,10 +290,10 @@ function CsvImportDialog({
               <FileSpreadsheet className="size-5" />
             </span>
             <span className="mt-3 text-[13px] font-extrabold text-brand-950">
-              {fileName ? "Choose a different CSV file" : "Choose a CSV file"}
+              {fileName ? "Choose a different file" : "Choose an Excel file"}
             </span>
             <span className="mt-1 text-[11.5px] text-brand-950/45">
-              or drag and drop it here · up to 1.5 MB
+              or drag and drop it here · .xlsx or .csv, up to 5 MB
             </span>
           </label>
 
@@ -503,12 +317,12 @@ function CsvImportDialog({
               </p>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10.5px] font-extrabold text-emerald-700 ring-1 ring-inset ring-emerald-600/15">
                 <CheckCircle2 className="size-3" />
-                {parsed.rows.length} valid
+                {updateCount} updated · {newCount} new
               </span>
               {parsed.errors.length > 0 ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-[10.5px] font-extrabold text-rose-700 ring-1 ring-inset ring-rose-600/15">
                   <AlertCircle className="size-3" />
-                  {parsed.errors.length} skipped
+                  {parsed.errors.length} to check
                 </span>
               ) : null}
               <button
@@ -526,7 +340,7 @@ function CsvImportDialog({
               <div className="rounded-2xl border border-amber-600/15 bg-amber-50/70 p-3.5">
                 <p className="flex items-center gap-2 text-xs font-extrabold text-amber-900">
                   <AlertCircle className="size-4 shrink-0" />
-                  Rows that won&apos;t be imported
+                  Rows to check
                 </p>
                 <ul className="mt-2 space-y-1 text-[11.5px] leading-5 text-amber-900/75">
                   {parsed.errors.slice(0, 6).map((error, index) => (
@@ -537,6 +351,25 @@ function CsvImportDialog({
                   ) : null}
                 </ul>
               </div>
+            ) : null}
+
+            {parsed.rows.length > 0 && parsed.missing.length > 0 ? (
+              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-brand-950/10 bg-paper-50/60 p-4">
+                <input
+                  type="checkbox"
+                  checked={markMissing}
+                  onChange={(event) => setMarkMissing(event.target.checked)}
+                  className="mt-0.5 size-5 shrink-0 accent-brand-700"
+                />
+                <span className="text-[13px] leading-5 text-brand-950/70">
+                  <span className="block font-extrabold text-brand-950">
+                    Mark medicines missing from this file as out of stock
+                  </span>
+                  {parsed.missing.length} on your website{" "}
+                  {parsed.missing.length === 1 ? "is" : "are"} not in this file.
+                  Leave this off to keep them unchanged.
+                </span>
+              </label>
             ) : null}
 
             {previewRows.length > 0 ? (
@@ -567,6 +400,11 @@ function CsvImportDialog({
                         <tr key={`${row.name}-${index}`} className="text-[12px]">
                           <td className="px-3.5 py-3 font-extrabold text-brand-950">
                             {row.name}
+                            {row.id ? null : (
+                              <span className="ml-2 rounded-md bg-brand-50 px-1.5 py-0.5 text-[11px] text-brand-700">
+                                New
+                              </span>
+                            )}
                           </td>
                           <td className="max-w-[190px] px-3.5 py-3 text-brand-950/55">
                             <span className="line-clamp-2">{row.genericName}</span>
@@ -628,7 +466,7 @@ function CsvImportDialog({
         ) : null}
 
         <p className="text-[11.5px] leading-5 text-brand-950/40">
-          Importing medicines refreshes the stock &ldquo;last updated&rdquo; date
+          Saving the file refreshes the stock &ldquo;last updated&rdquo; date
           shown on your public page.
         </p>
       </div>

@@ -155,6 +155,8 @@ export function OverviewScreen() {
 
   if (!pharmacy) return null;
 
+  const base = `/${pharmacy.slug}/admin`;
+
   const counts = getCounts(pharmacy.medicines);
   const updateInfo = getStockUpdateInfo(pharmacy.stockUpdatedAt);
   const checks = getPageChecks(pharmacy);
@@ -188,7 +190,7 @@ export function OverviewScreen() {
           ? "The validity date on your page has passed"
           : pharmacy.licenceNumber,
       done: checks.licence && !checks.licenceExpired,
-      href: "/admin/profile",
+      href: `${base}/profile`,
       icon: ShieldCheck,
     },
     {
@@ -197,7 +199,7 @@ export function OverviewScreen() {
         ? `${pharmacy.city}, ${pharmacy.pincode}`
         : "Add street, city, state and PIN code",
       done: checks.address,
-      href: "/admin/profile",
+      href: `${base}/profile`,
       icon: MapPin,
     },
     {
@@ -206,7 +208,7 @@ export function OverviewScreen() {
         ? `${pharmacy.pharmacistName} · ${pharmacy.pharmacistRegistrationNumber}`
         : "Add name, registration no. and photo",
       done: checks.pharmacist,
-      href: "/admin/profile",
+      href: `${base}/profile`,
       icon: UserRoundCheck,
     },
     {
@@ -217,7 +219,7 @@ export function OverviewScreen() {
           ? "Not updated for 7 days or more"
           : "Add your first medicine",
       done: checks.stock,
-      href: "/admin/stock",
+      href: `${base}/stock`,
       icon: Pill,
     },
     ...(pharmacy.inHospital
@@ -228,7 +230,7 @@ export function OverviewScreen() {
               ? `${checks.unpriced} medicine${checks.unpriced === 1 ? " needs" : "s need"} a price or manufacturer`
               : "Shown for every medicine",
             done: pharmacy.medicines.length > 0 && checks.unpriced === 0,
-            href: "/admin/stock",
+            href: `${base}/stock`,
             icon: IndianRupee,
           },
         ]
@@ -241,7 +243,7 @@ export function OverviewScreen() {
           ? "Paused by FrevoPharma. Please contact us"
           : "Hidden — publish from profile",
       done: checks.published,
-      href: "/admin/profile",
+      href: `${base}/profile`,
       icon: Globe,
     },
   ];
@@ -277,7 +279,7 @@ export function OverviewScreen() {
             View public page
           </Link>
           <Link
-            href="/admin/stock"
+            href={`${base}/stock`}
             className="inline-flex h-11 whitespace-nowrap items-center justify-center gap-2 rounded-2xl bg-brand-800 px-5 text-[13px] font-extrabold text-white shadow-[0_16px_30px_-16px_rgba(16,28,70,0.75)] transition hover:bg-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           >
             <Pill className="size-4" />
@@ -455,14 +457,14 @@ export function OverviewScreen() {
 
           <div className="mt-auto flex flex-col gap-2.5 pt-5 sm:flex-row">
             <Link
-              href="/admin/stock"
+              href={`${base}/stock`}
               className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-brand-800 px-5 text-[13px] font-extrabold text-white shadow-[0_16px_30px_-16px_rgba(16,28,70,0.75)] transition hover:bg-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
             >
               Update medicine stock
               <ArrowRight className="size-4 opacity-70" />
             </Link>
             <Link
-              href="/admin/qr"
+              href={`${base}/qr`}
               className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-brand-950/10 bg-white px-4.5 text-[13px] font-extrabold text-brand-900 transition hover:bg-paper-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
             >
               Print QR poster
@@ -530,7 +532,7 @@ export function OverviewScreen() {
 
               <div className="mt-auto pt-4">
                 <Link
-                  href="/admin/stock"
+                  href={`${base}/stock`}
                   className="flex h-11 items-center justify-center gap-2 rounded-2xl border border-brand-950/10 bg-paper-50 text-[13px] font-extrabold text-brand-900 transition hover:border-brand-700/20 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
                 >
                   {attention.length > 5

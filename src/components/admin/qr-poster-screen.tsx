@@ -280,7 +280,7 @@ function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
                   Your public page is hidden, so this QR will show an
                   unavailable message.{" "}
                   <Link
-                    href="/admin/profile"
+                    href={`/${pharmacy.slug}/admin/profile`}
                     className="font-extrabold underline underline-offset-2"
                   >
                     Publish it in Pharmacy profile
