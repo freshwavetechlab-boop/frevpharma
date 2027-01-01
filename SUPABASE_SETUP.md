@@ -16,7 +16,7 @@ folder.
 
 The owner will provide these later. Do not wait for them or make up values:
 
-- **UPI ID and price:** leave both variables empty. The popup then shows no QR code.
+- **UPI ID and price:** leave both variables empty. The payment popup then shows a sample QR that cannot take money.
 - **Domain:** use `http://localhost:3000` for the Site URL and `NEXT_PUBLIC_SITE_URL`.
 - **Email service:** skip custom SMTP. Supabase's built-in email only reaches
   members of the Supabase organization, a few messages an hour, so test sign-ups
@@ -46,7 +46,8 @@ Run these in the SQL Editor, one at a time, in this order:
 7. `supabase/migrations/20270103000000_weekly_stock_file.sql`
 8. `supabase/migrations/20270104000000_document_types.sql`
 9. `supabase/migrations/20270105000000_request_address.sql`
-10. `supabase/seed.sql` (the sample pharmacy shown at `/demo`)
+10. `supabase/migrations/20270106000000_payment_screenshot.sql`
+11. `supabase/seed.sql` (the sample pharmacy shown at `/demo`)
 
 The files create the storage buckets and access rules too. Do not add them by hand.
 
@@ -94,7 +95,7 @@ NEXT_PUBLIC_UPI_ID=<company UPI ID, from the owner>
 NEXT_PUBLIC_SITE_PRICE=<price in rupees, digits only, from the owner>
 ```
 
-Without a UPI ID the popup shows only the form, with no QR code.
+Without a UPI ID the payment popup shows a sample QR that cannot take money. A screenshot is still required.
 
 ## 5. Give the team access
 

@@ -62,9 +62,38 @@ export async function submitRequest(input: SiteRequestInput) {
     p_email: input.email,
     p_design: input.design,
     p_payment_ref: input.paymentRef,
+    p_payment_proof: input.paymentProof,
     p_accept_terms: true,
   });
   check(error);
+}
+
+/** Checked before someone pays; sending the request checks it again. */
+export async function isSiteAddressFree(slug: string) {
+  const client = getSupabaseClient();
+  if (!client) return true;
+  const { data, error } = await client.rpc("is_site_address_free", { p_slug: slug });
+  check(error);
+  return data === true;
+}
+
+/** Loaded one at a time, because screenshots are large. "" when there is none. */
+export async function getPaymentProof(id: string) {
+  const client = getSupabaseClient();
+  if (!client) {
+    return (
+      readLocalList<{ id: string; paymentProof?: string }>(
+        STORAGE_KEYS.requests,
+      ).find((item) => item.id === id)?.paymentProof ?? ""
+    );
+  }
+  const { data, error } = await client
+    .from("site_requests")
+    .select("payment_proof")
+    .eq("id", id)
+    .single();
+  check(error);
+  return String(data?.payment_proof ?? "");
 }
 
 /** The database checks this again on every team action. */

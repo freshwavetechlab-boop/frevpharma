@@ -34,7 +34,7 @@ const sections: { title: string; points: string[] }[] = [
   {
     title: "Information we keep",
     points: [
-      "Your name, phone number, email, address, payment reference and design, so we can set up and support your website.",
+      "Your name, phone number, email, address, payment reference and screenshot, and design, so we can set up and support your website.",
       "Stock photos are visible only through your login. Licence copies are private unless you choose to show them.",
       "You can ask us to correct or delete your information.",
     ],

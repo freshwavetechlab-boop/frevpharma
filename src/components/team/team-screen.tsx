@@ -18,6 +18,7 @@ import {
 import {
   approveRequest,
   declineRequest,
+  getPaymentProof,
   isTeamMember,
   listRequests,
   setPaidUntil,
@@ -58,6 +59,7 @@ export function TeamScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<SiteRequest | null>(null);
+  const [proof, setProof] = useState<{ name: string; url: string } | null>(null);
 
   const isDemo = mode === "demo";
   const userId = user?.id;
@@ -99,6 +101,21 @@ export function TeamScreen() {
       });
     } finally {
       setBusy(false);
+    }
+  };
+
+  const openProof = async (request: SiteRequest) => {
+    try {
+      const url = await getPaymentProof(request.id);
+      if (url) setProof({ name: request.pharmacyName, url });
+      else toast({ title: "No payment screenshot was sent", variant: "error" });
+    } catch (proofError) {
+      toast({
+        title: "Couldn't open the screenshot",
+        description:
+          proofError instanceof Error ? proofError.message : "Please try again.",
+        variant: "error",
+      });
     }
   };
 
@@ -182,6 +199,7 @@ export function TeamScreen() {
                     request={request}
                     busy={busy}
                     onPreview={() => setPreview(request)}
+                    onProof={() => void openProof(request)}
                     onApprove={(slug) =>
                       void run("Approved. Now send the owner their link.", () =>
                         approveRequest(request, slug),
@@ -270,6 +288,22 @@ export function TeamScreen() {
           />
         ) : null}
       </Modal>
+
+      <Modal
+        open={proof !== null}
+        onClose={() => setProof(null)}
+        title={`Payment from ${proof?.name ?? ""}`}
+        description="Check that the money reached your account. A screenshot alone can be faked."
+      >
+        {proof ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={proof.url}
+            alt={`Payment screenshot from ${proof.name}`}
+            className="mx-auto max-h-[65dvh] object-contain"
+          />
+        ) : null}
+      </Modal>
     </div>
   );
 }
@@ -278,12 +312,14 @@ function PendingCard({
   request,
   busy,
   onPreview,
+  onProof,
   onApprove,
   onDecline,
 }: {
   request: SiteRequest;
   busy: boolean;
   onPreview: () => void;
+  onProof: () => void;
   onApprove: (slug: string) => void;
   onDecline: () => void;
 }) {
@@ -332,6 +368,16 @@ function PendingCard({
         </dd>
         <dt className="text-brand-950/60">Email</dt>
         <dd className="break-all font-bold text-brand-950">{request.email}</dd>
+        <dt className="text-brand-950/60">Payment</dt>
+        <dd>
+          <button
+            type="button"
+            onClick={onProof}
+            className="font-bold text-brand-600 underline underline-offset-2"
+          >
+            View screenshot
+          </button>
+        </dd>
         <dt className="text-brand-950/60">Payment ID</dt>
         <dd
           className={cn(

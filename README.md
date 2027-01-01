@@ -3,7 +3,8 @@
 Websites for retail pharmacies in India, sold by Frevo Technologies.
 
 1. A visitor designs a site at `/start` without an account and sees a preview.
-2. A "Make it yours" popup shows the company's payment QR code and a short form.
+2. "Make it yours" takes their details, then shows the company's payment QR code.
+   They upload the payment screenshot and send the request.
 3. The team checks the request and payment at `/team` and approves it.
 4. The owner creates a login with the same email and gets the site, at an
    address such as `your-domain.com/sharma-medical`. They add licences, stock and
@@ -113,7 +114,7 @@ restart the dev server, or rebuild/redeploy, after changing them.
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase mode | Project URL, e.g. `https://xxxx.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase mode | Public anon / publishable key (never the service-role key) |
 | `NEXT_PUBLIC_SITE_URL` | Recommended for QR | Public origin used in the QR code, copy-link and poster, e.g. `https://your-domain.com` (no trailing slash). If unset, the current browser origin is used. |
-| `NEXT_PUBLIC_UPI_ID` | Taking payments | Company UPI ID for the popup's payment QR. Empty: no QR, only the request form |
+| `NEXT_PUBLIC_UPI_ID` | Taking payments | Company UPI ID for the popup's payment QR. Empty: the popup shows a sample QR that cannot take money |
 | `NEXT_PUBLIC_SITE_PRICE` | Optional | Price in rupees, shown and pre-filled in the UPI app |
 
 When `NEXT_PUBLIC_SITE_URL` is unset or points to `localhost` / `127.0.0.1`, the
@@ -153,7 +154,9 @@ In your Supabase project open **SQL Editor** and run, in order:
    owner can upload.
 9. `supabase/migrations/20270105000000_request_address.sql` — pharmacy address on
    requests.
-10. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
+10. `supabase/migrations/20270106000000_payment_screenshot.sql` — payment
+    screenshot on requests.
+11. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
    (`Sharma Medical Store (Demo)`, id `00000000-0000-4000-8000-000000000001`,
    slug `demo`) and its 28 sample medicines. Re-running it is safe: existing
    rows are kept.
@@ -332,6 +335,7 @@ supabase/
   migrations/20270103000000_weekly_stock_file.sql
   migrations/20270104000000_document_types.sql
   migrations/20270105000000_request_address.sql
+  migrations/20270106000000_payment_screenshot.sql
   seed.sql
 public/
   pharmacist-demo.svg          Placeholder pharmacist photo (demo seed)

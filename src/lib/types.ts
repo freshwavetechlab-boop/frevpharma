@@ -73,10 +73,12 @@ export interface SiteRequestInput {
   email: string;
   design: Design;
   paymentRef: string;
+  /** The payment screenshot, as a small JPEG data: URL. */
+  paymentProof: string;
 }
 
 /** A visitor's request; once approved, also the private customer record. */
-export interface SiteRequest extends SiteRequestInput {
+export interface SiteRequest extends Omit<SiteRequestInput, "paymentProof"> {
   id: string;
   status: RequestStatus;
   paidUntil: string;
