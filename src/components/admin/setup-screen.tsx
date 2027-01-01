@@ -4,7 +4,7 @@ import Link from "next/link";
 import { T, useLanguage } from "@/components/providers/language-provider";
 import { LanguageToggle } from "@/components/public/language-toggle";
 import { useApp } from "@/components/providers/app-provider";
-import { Logo } from "@/components/ui/brand";
+import { BackLink, Logo } from "@/components/ui/brand";
 import { primaryButton, secondaryButton } from "@/components/ui/styles";
 import { COMPANY } from "@/lib/constants";
 
@@ -61,6 +61,9 @@ export function SetupScreen({
         >
           {t("Ask us by email")}
         </a>
+        <div className="mt-4">
+          <BackLink>{t("Home")}</BackLink>
+        </div>
       </div>
     </div>
   );

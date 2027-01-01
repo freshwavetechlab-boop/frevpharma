@@ -7,6 +7,7 @@ export const STORAGE_KEYS = {
   draft: "frevopharma_draft_v1",
   requests: "frevopharma_demo_requests_v1",
   files: "frevopharma_demo_files_v1",
+  sidebar: "frevopharma_sidebar_v1",
 } as const;
 
 /** The company that runs FrevPharma and receives payments. */

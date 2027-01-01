@@ -7,9 +7,13 @@ import {
   AlertCircle,
   ExternalLink,
   FolderOpen,
+  Home,
+  Languages,
   LayoutDashboard,
   LogOut,
   Palette,
+  PanelLeftClose,
+  PanelLeftOpen,
   Pill,
   QrCode,
   RefreshCw,
@@ -21,11 +25,11 @@ import { T, useLanguage } from "@/components/providers/language-provider";
 import { useApp } from "@/components/providers/app-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { LanguageToggle } from "@/components/public/language-toggle";
-import { Logo } from "@/components/ui/brand";
+import { BackLink, Logo } from "@/components/ui/brand";
 import { Spinner, FullPageLoader } from "@/components/ui/loader";
 import { Modal } from "@/components/ui/modal";
 import { primaryButton, secondaryButton } from "@/components/ui/styles";
-import { COMPANY } from "@/lib/constants";
+import { COMPANY, STORAGE_KEYS } from "@/lib/constants";
 import { isTeamMember } from "@/lib/data/requests";
 import { cn } from "@/lib/utils";
 import { LoginScreen } from "./login-screen";
@@ -41,13 +45,21 @@ const navItems = [
   { path: "/qr", label: "QR poster", short: "QR", icon: QrCode },
 ];
 
+function readCollapsed() {
+  try {
+    return window.localStorage.getItem(STORAGE_KEYS.sidebar) === "collapsed";
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The dashboard of the site in the address, or of the owner's own site on
  * /admin. This only decides what to show: row level security is what stops an
  * owner from reading or changing another site.
  */
 export function AdminShell({ children }: { children: ReactNode }) {
-  const { t } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const {
     mode,
     ready,
@@ -64,6 +76,18 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const slug = useParams<{ slug?: string }>().slug?.toLowerCase();
   const router = useRouter();
   const { toast } = useToast();
+
+  // Safe to read here: the sidebar is drawn only after the login check, never
+  // on the server.
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+  const toggleSidebar = () => {
+    setCollapsed(!collapsed);
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.sidebar, collapsed ? "" : "collapsed");
+    } catch {
+      // The choice still applies for this visit.
+    }
+  };
 
   const [resetOpen, setResetOpen] = useState(false);
   const [resetting, setResetting] = useState(false);
@@ -232,17 +256,29 @@ export function AdminShell({ children }: { children: ReactNode }) {
               {t("Sign out")}
             </button>
           </div>
+          <div className="mt-6">
+            <BackLink>{t("Home")}</BackLink>
+          </div>
         </div>
       </div>
     );
   }
 
+  const sideLink = cn(
+    "flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] py-2.5 text-[12.5px] font-bold text-white/70 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400",
+    collapsed ? "justify-center" : "px-3.5",
+  );
   const initial = (user.email[0] ?? "O").toUpperCase();
 
   return (
     <div className="min-h-dvh bg-paper-50">
-      {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[268px] flex-col overflow-y-auto overflow-x-hidden bg-brand-950 px-4 pb-5 pt-6 text-white lg:flex">
+      {/* Desktop sidebar. Collapsed, the labels stay for screen readers. */}
+      <aside
+        className={cn(
+          "no-scrollbar fixed inset-y-0 left-0 z-40 hidden flex-col overflow-y-auto overflow-x-hidden bg-brand-950 pb-5 pt-6 text-white transition-[width] duration-200 motion-reduce:transition-none lg:flex",
+          collapsed ? "w-[76px] px-3" : "w-[268px] px-4",
+        )}
+      >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-20 -top-24 size-64 rounded-full bg-brand-600/30 blur-3xl"
@@ -252,21 +288,37 @@ export function AdminShell({ children }: { children: ReactNode }) {
           className="bg-dot-grid pointer-events-none absolute inset-0 opacity-[0.08] [mask-image:linear-gradient(to_bottom,black,transparent_70%)]"
         />
 
-        <div className="relative px-2">
-          <Logo inverted />
+        <div
+          className={cn(
+            "relative flex items-center gap-3",
+            collapsed ? "flex-col" : "justify-between pl-2",
+          )}
+        >
+          <Logo inverted markOnly={collapsed} />
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? t("Expand menu") : t("Collapse menu")}
+            title={collapsed ? t("Expand menu") : t("Collapse menu")}
+            className="grid size-9 shrink-0 place-items-center rounded-xl text-white/60 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-brand-400"
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="size-[18px]" />
+            ) : (
+              <PanelLeftClose className="size-[18px]" />
+            )}
+          </button>
         </div>
 
-        {mode === "demo" ? (
+        {mode === "demo" && !collapsed ? (
           <div className="relative mx-1 mt-5 flex items-center gap-2 rounded-xl bg-amber-400/10 px-3 py-2 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-amber-200 ring-1 ring-inset ring-amber-300/15">
             <span className="size-1.5 rounded-full bg-amber-400" />
             {t("Demo mode · browser only")}
           </div>
         ) : null}
 
-        <nav className="relative mt-7" aria-label={t("Dashboard")}>
-          <p className="px-3 pb-2.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/30">
-            {t("Workspace")}
-          </p>
+        <nav className="relative mt-6" aria-label={t("Dashboard")}>
           <ul className="space-y-1">
             {navItems.map((item) => {
               const href = `${base}${item.path}`;
@@ -276,9 +328,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 <li key={item.path}>
                   <Link
                     href={href}
+                    title={collapsed ? t(item.label) : undefined}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[13.5px] font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400",
+                      "flex items-center gap-3 rounded-2xl py-2.5 text-[13.5px] font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400",
+                      collapsed ? "justify-center" : "px-3",
                       active
                         ? "bg-white/[0.11] text-white shadow-sm ring-1 ring-inset ring-white/10"
                         : "text-white/55 hover:bg-white/[0.06] hover:text-white",
@@ -294,8 +348,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
                     >
                       <Icon className="size-[17px]" />
                     </span>
-                    {t(item.label)}
-                    {active ? (
+                    <span className={cn(collapsed && "sr-only")}>{t(item.label)}</span>
+                    {active && !collapsed ? (
                       <span className="ml-auto size-1.5 rounded-full bg-amber-300" />
                     ) : null}
                   </Link>
@@ -305,71 +359,85 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </ul>
         </nav>
 
-        <div className="relative mt-auto space-y-3 pt-8">
-          <LanguageToggle />
+        <div className="relative mt-auto space-y-2 pt-6">
+          {collapsed ? (
+            <button
+              type="button"
+              onClick={() => setLanguage(language === "hi" ? "en" : "hi")}
+              title={t("Choose language")}
+              className={sideLink}
+            >
+              <Languages className="size-4" />
+              <span className="sr-only">{t("Choose language")}</span>
+            </button>
+          ) : (
+            <LanguageToggle />
+          )}
+          <Link href="/" title={collapsed ? t("FrevPharma home") : undefined} className={sideLink}>
+            <Home className="size-4" />
+            <span className={cn(collapsed && "sr-only")}>{t("FrevPharma home")}</span>
+          </Link>
           {isTeam ? (
             <Link
               href="/team"
-              className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[12.5px] font-bold text-white/70 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
+              title={collapsed ? t("Open team page") : undefined}
+              className={sideLink}
             >
               <Users className="size-4" />
-              {t("Open team page")}
+              <span className={cn(collapsed && "sr-only")}>{t("Open team page")}</span>
             </Link>
           ) : null}
           <Link
             href={`/${pharmacy.slug}`}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[12.5px] font-bold text-white/70 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
+            title={collapsed ? t("View public page") : undefined}
+            className={sideLink}
           >
             <ExternalLink className="size-4" />
-            {t("View public page")}
-            <span className="ml-auto rounded-md bg-white/10 px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider text-white/45">
-              {pharmacy.paused ? t("Paused") : pharmacy.isPublished ? t("Live") : t("Hidden")}
-            </span>
+            <span className={cn(collapsed && "sr-only")}>{t("View public page")}</span>
+            {collapsed ? null : (
+              <span className="ml-auto rounded-md bg-white/10 px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider text-white/45">
+                {pharmacy.paused ? t("Paused") : pharmacy.isPublished ? t("Live") : t("Hidden")}
+              </span>
+            )}
           </Link>
 
           {mode === "demo" ? (
             <button
               type="button"
               onClick={() => setResetOpen(true)}
-              className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2 text-[12.5px] font-bold text-white/45 transition hover:bg-white/[0.06] hover:text-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
+              title={collapsed ? t("Reset demo data") : undefined}
+              className={sideLink}
             >
               <RotateCcw className="size-4" />
-              {t("Reset demo data")}
+              <span className={cn(collapsed && "sr-only")}>{t("Reset demo data")}</span>
             </button>
           ) : null}
 
-          <div className="rounded-2xl bg-white/[0.06] p-3 ring-1 ring-inset ring-white/10">
-            <div className="flex items-center gap-2.5">
+          {collapsed ? null : (
+            <div className="flex items-center gap-2.5 px-1 pt-2">
               <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-500/30 text-xs font-extrabold text-brand-100">
                 {initial}
               </span>
               <div className="min-w-0">
-                <p className="truncate text-xs font-bold text-white">
-                  {user.email}
-                </p>
-                <p className="mt-0.5 text-[10.5px] text-white/40">
-                  {t("Pharmacy owner")}
-                </p>
+                <p className="truncate text-xs font-bold text-white">{user.email}</p>
+                <p className="mt-0.5 text-[10.5px] text-white/40">{t("Pharmacy owner")}</p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                void handleSignOut();
-              }}
-              disabled={signingOut}
-              className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-xl bg-white/[0.06] text-[11.5px] font-extrabold text-white/70 transition hover:bg-white/10 hover:text-white disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-brand-400"
-            >
-              {signingOut ? (
-                <Spinner className="size-3.5" />
-              ) : (
-                <LogOut className="size-3.5" />
-              )}
-              {t("Sign out")}
-            </button>
-          </div>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              void handleSignOut();
+            }}
+            disabled={signingOut}
+            title={collapsed ? `${t("Sign out")} (${user.email})` : undefined}
+            className={cn(sideLink, "disabled:cursor-wait disabled:opacity-60")}
+          >
+            {signingOut ? <Spinner className="size-4" /> : <LogOut className="size-4" />}
+            <span className={cn(collapsed && "sr-only")}>{t("Sign out")}</span>
+          </button>
         </div>
       </aside>
 
@@ -435,9 +503,17 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </header>
 
       {/* Main content */}
-      <div className="lg:pl-[268px]">
+      <div
+        className={cn(
+          "transition-[padding] duration-200 motion-reduce:transition-none",
+          collapsed ? "lg:pl-[76px]" : "lg:pl-[268px]",
+        )}
+      >
         <main className="mx-auto w-full max-w-[1200px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-9">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            {pathname === base ? null : (
+              <BackLink href={base}>{t("Back to overview")}</BackLink>
+            )}
             <SiteSwitcher slug={pharmacy.slug} />
             <div className="ml-auto lg:hidden">
               <LanguageToggle />

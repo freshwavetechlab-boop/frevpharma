@@ -10,7 +10,7 @@ import { DesignPreview } from "@/components/design/design-preview";
 import { useApp } from "@/components/providers/app-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { LanguageToggle } from "@/components/public/language-toggle";
-import { Logo } from "@/components/ui/brand";
+import { BackLink, Logo } from "@/components/ui/brand";
 import { FullPageLoader } from "@/components/ui/loader";
 import { Modal } from "@/components/ui/modal";
 import {
@@ -193,6 +193,9 @@ export function TeamScreen() {
       </header>
 
       <main className="container-page py-8 pb-16">
+        <div className="mb-5">
+          <BackLink href="/admin">{t("Back to my dashboard")}</BackLink>
+        </div>
         <h1 className="text-[2rem] font-extrabold leading-none tracking-[-0.04em] text-brand-950">
           {t("Team")}
         </h1>

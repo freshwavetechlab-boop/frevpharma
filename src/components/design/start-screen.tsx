@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { ArrowLeft, Eye, Sparkles } from "lucide-react";
+import { useApp } from "@/components/providers/app-provider";
 import { useLanguage } from "@/components/providers/language-provider";
 import { PharmacyPage } from "@/components/public/public-site";
 import { LanguageToggle } from "@/components/public/language-toggle";
-import { Logo } from "@/components/ui/brand";
+import { BackLink, Logo } from "@/components/ui/brand";
 import { FullPageLoader } from "@/components/ui/loader";
 import {
   fieldLabel,
@@ -28,6 +29,7 @@ const POPUP_DELAY_MS = 6000;
 /** Visitors design a site here without an account. */
 export function StartScreen() {
   const { t } = useLanguage();
+  const { user } = useApp();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [previewing, setPreviewing] = useState(false);
   const [claiming, setClaiming] = useState(false);
@@ -123,6 +125,13 @@ export function StartScreen() {
           </header>
 
           <main className="container-page py-8 pb-12">
+            <div className="mb-5">
+              {user ? (
+                <BackLink href="/admin">{t("Back to my dashboard")}</BackLink>
+              ) : (
+                <BackLink>{t("Home")}</BackLink>
+              )}
+            </div>
             <h1 className="text-[2rem] font-extrabold leading-none tracking-[-0.04em] text-brand-950 sm:text-[2.35rem]">
               {t("Design your website")}
             </h1>

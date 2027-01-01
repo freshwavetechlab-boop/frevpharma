@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { T } from "@/components/providers/language-provider";
 import { cn } from "@/lib/utils";
 
@@ -25,18 +27,39 @@ export function BrandMark({ className }: { className?: string }) {
   );
 }
 
+/** A visible way back, for pages where only the logo led home. */
+export function BackLink({
+  href = "/",
+  children,
+}: {
+  href?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-brand-700 underline underline-offset-2"
+    >
+      <ArrowLeft className="size-4" />
+      {children}
+    </Link>
+  );
+}
+
 export function Logo({
   inverted = false,
   href = "/",
   className,
   markClassName,
   tagline = false,
+  markOnly = false,
 }: {
   inverted?: boolean;
   href?: string;
   className?: string;
   markClassName?: string;
   tagline?: boolean;
+  markOnly?: boolean;
 }) {
   return (
     <Link
@@ -57,6 +80,7 @@ export function Logo({
         className={cn(
           "text-[19px] font-extrabold leading-tight tracking-[-0.03em]",
           inverted ? "text-white" : "text-brand-950",
+          markOnly && "hidden",
         )}
       >
         Frev<span className={inverted ? "text-brand-300" : "text-brand-600"}>Pharma</span>

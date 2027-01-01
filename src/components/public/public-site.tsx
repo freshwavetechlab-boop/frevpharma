@@ -24,7 +24,7 @@ import {
   UserRoundCheck,
 } from "lucide-react";
 import { T, useLanguage } from "@/components/providers/language-provider";
-import { BrandMark, Logo } from "@/components/ui/brand";
+import { BackLink, BrandMark, Logo } from "@/components/ui/brand";
 import { Spinner } from "@/components/ui/loader";
 import { useQrDataUrl } from "@/components/ui/qr-code";
 import { COMPANY, STOCK_STATUSES, STATUS_META } from "@/lib/constants";
@@ -936,6 +936,9 @@ function UnavailableState({
             {t("Login")}
             <ArrowRight className="size-4" />
           </Link>
+        </div>
+        <div className="mt-6">
+          <BackLink>{t("Home")}</BackLink>
         </div>
       </div>
     </div>

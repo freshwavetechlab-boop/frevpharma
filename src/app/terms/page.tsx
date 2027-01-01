@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { T } from "@/components/providers/language-provider";
 import { LanguageToggle } from "@/components/public/language-toggle";
-import { Logo } from "@/components/ui/brand";
+import { BackLink, Logo } from "@/components/ui/brand";
 import { COMPANY } from "@/lib/constants";
 
 export const metadata: Metadata = {
@@ -53,6 +53,11 @@ export default function TermsPage() {
         </div>
       </header>
       <main className="container-page py-12">
+        <div className="mb-6">
+          <BackLink>
+            <T>Home</T>
+          </BackLink>
+        </div>
         <div className="max-w-2xl">
           <h1 className="text-[2.2rem] font-extrabold leading-tight tracking-[-0.04em] text-brand-950">
             <T>Terms for pharmacy websites</T>
