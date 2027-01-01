@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Upload } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
 import { Spinner } from "@/components/ui/loader";
 import { useQrDataUrl } from "@/components/ui/qr-code";
 import {
@@ -50,6 +51,7 @@ export function PaymentStep({
   onBack: () => void;
   onSend: () => void;
 }) {
+  const { t } = useLanguage();
   const payment = getPayment(slug);
   const qr = useQrDataUrl(payment?.link ?? SAMPLE_QR, { width: 480 });
   const [reading, setReading] = useState(false);
@@ -73,7 +75,7 @@ export function PaymentStep({
   return (
     <div className="grid gap-6 sm:grid-cols-[230px_minmax(0,1fr)]">
       <section className="self-start rounded-3xl bg-brand-800 p-5 text-center text-white">
-        <h3 className="text-sm font-extrabold">1. Scan and pay</h3>
+        <h3 className="text-sm font-extrabold">{t("1. Scan and pay")}</h3>
         {payment?.amount ? (
           <p className="mt-1 text-2xl font-extrabold tabular-nums">
             ₹{payment.amount.toLocaleString("en-IN")}
@@ -86,8 +88,8 @@ export function PaymentStep({
               src={qr}
               alt={
                 payment
-                  ? `UPI payment QR code for ${COMPANY.name}`
-                  : "Sample QR code, not for payment"
+                  ? t("UPI payment QR code for {name}", { name: COMPANY.name })
+                  : t("Sample QR code, not for payment")
               }
               className="size-full"
             />
@@ -95,7 +97,7 @@ export function PaymentStep({
         </div>
         {payment ? null : (
           <p className="mt-3 rounded bg-amber-300 px-2 py-1.5 text-xs font-extrabold text-brand-950">
-            Sample QR. Do not pay.
+            {t("Sample QR. Do not pay.")}
           </p>
         )}
         <p className="mt-4 text-[13px] font-extrabold">{COMPANY.name}</p>
@@ -106,7 +108,7 @@ export function PaymentStep({
               href={payment.link}
               className="mt-3 inline-block text-xs font-extrabold text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              On this phone? Open a UPI app
+              {t("On this phone? Open a UPI app")}
             </a>
           </>
         ) : (
@@ -116,7 +118,7 @@ export function PaymentStep({
             rel="noreferrer"
             className="mt-2 inline-block text-xs font-extrabold text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            Ask us how to pay
+            {t("Ask us how to pay")}
           </a>
         )}
       </section>
@@ -135,13 +137,13 @@ export function PaymentStep({
         className="grid content-start gap-4"
       >
         <h3 className="text-sm font-extrabold text-brand-950">
-          2. Upload your payment screenshot
+          {t("2. Upload your payment screenshot")}
         </h3>
         {details.paymentProof ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={details.paymentProof}
-            alt="Your payment screenshot"
+            alt={t("Your payment screenshot")}
             className="h-48 w-full rounded-lg border border-brand-950/15 bg-paper-100 object-contain"
           />
         ) : null}
@@ -149,7 +151,7 @@ export function PaymentStep({
           className={`${secondaryButton} w-full cursor-pointer has-focus-visible:outline-2 has-disabled:opacity-50`}
         >
           {reading ? <Spinner className="size-4" /> : <Upload className="size-4" />}
-          {details.paymentProof ? "Choose another screenshot" : "Upload screenshot"}
+          {details.paymentProof ? t("Choose another screenshot") : t("Upload screenshot")}
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
@@ -164,7 +166,7 @@ export function PaymentStep({
         </label>
         <div>
           <label htmlFor="payment-ref" className={fieldLabel}>
-            UPI transaction ID (optional)
+            {t("UPI transaction ID (optional)")}
           </label>
           <input
             id="payment-ref"
@@ -180,7 +182,7 @@ export function PaymentStep({
             role="alert"
             className="rounded-lg bg-rose-50 px-3.5 py-3 text-[12.5px] font-semibold leading-5 text-rose-700"
           >
-            {problem}
+            {t(problem)}
           </p>
         ) : null}
         <div className="flex gap-2.5">
@@ -190,7 +192,7 @@ export function PaymentStep({
             disabled={sending}
             className={secondaryButton}
           >
-            Back
+            {t("Back")}
           </button>
           <button
             type="submit"
@@ -198,7 +200,7 @@ export function PaymentStep({
             className={`${primaryButton} flex-1`}
           >
             {sending ? <Spinner className="size-4" /> : null}
-            {sending ? "Sending…" : "Send request"}
+            {sending ? t("Sending…") : t("Send request")}
           </button>
         </div>
       </form>

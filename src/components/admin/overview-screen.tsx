@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   UserRoundCheck,
 } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
 import { useApp } from "@/components/providers/app-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { STATUS_META, STOCK_STATUSES } from "@/lib/constants";
@@ -49,11 +50,6 @@ const statStyles: Record<
     box: "bg-emerald-50 text-emerald-600",
     hint: "Available at the counter",
   },
-  low_stock: {
-    icon: AlertTriangle,
-    box: "bg-amber-50 text-amber-600",
-    hint: "Running low — review soon",
-  },
   out_of_stock: {
     icon: AlertCircle,
     box: "bg-rose-50 text-rose-500",
@@ -70,6 +66,7 @@ function StatCard({
   value: number;
   kind: keyof typeof statStyles;
 }) {
+  const { t } = useLanguage();
   const meta = statStyles[kind];
   const Icon = meta.icon;
 
@@ -92,7 +89,7 @@ function StatCard({
         {value}
       </p>
       <p className="mt-2 text-[11.5px] font-semibold leading-5 text-brand-950/45">
-        {meta.hint}
+        {t(meta.hint)}
       </p>
     </div>
   );
@@ -130,6 +127,7 @@ function CardHeader({
 }
 
 export function OverviewScreen() {
+  const { t, locale } = useLanguage();
   const { pharmacy } = useApp();
   const { toast } = useToast();
   const [publicUrl, setPublicUrl] = useState("");
@@ -143,14 +141,9 @@ export function OverviewScreen() {
 
   const attention = useMemo(() => {
     if (!pharmacy) return [];
-    const priority: Record<StockStatus, number> = {
-      out_of_stock: 0,
-      low_stock: 1,
-      in_stock: 2,
-    };
-    return [...pharmacy.medicines]
-      .filter((medicine) => medicine.status !== "in_stock")
-      .sort((a, b) => priority[a.status] - priority[b.status]);
+    return pharmacy.medicines.filter(
+      (medicine) => medicine.status === "out_of_stock",
+    );
   }, [pharmacy]);
 
   if (!pharmacy) return null;
@@ -214,7 +207,7 @@ export function OverviewScreen() {
     {
       label: "Weekly medicine stock",
       helper: checks.stock
-        ? `${pharmacy.medicines.length} medicines, updated this week`
+        ? t("{count} medicines, updated this week", { count: pharmacy.medicines.length })
         : pharmacy.medicines.length
           ? "Not updated for 7 days or more"
           : "Add your first medicine",
@@ -227,7 +220,7 @@ export function OverviewScreen() {
           {
             label: "Purchase and sale prices",
             helper: checks.unpriced
-              ? `${checks.unpriced} medicine${checks.unpriced === 1 ? " needs" : "s need"} a price or manufacturer`
+              ? t("Price or manufacturer missing for: {count}", { count: checks.unpriced })
               : "Shown for every medicine",
             done: pharmacy.medicines.length > 0 && checks.unpriced === 0,
             href: `${base}/stock`,
@@ -258,13 +251,13 @@ export function OverviewScreen() {
         <div>
           <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-brand-950/40">
             <CalendarClock className="size-3.5" />
-            {formatLongDate(today)}
+            {formatLongDate(today, locale)}
           </p>
           <h1 className="mt-2 text-[2rem] font-extrabold leading-none tracking-[-0.04em] text-brand-950 sm:text-[2.35rem]">
-            Overview
+            {t("Overview")}
           </h1>
           <p className="mt-2.5 text-[13.5px] leading-6 text-brand-950/55">
-            Everything a visitor sees on your public pharmacy page, at a glance.
+            {t("Everything a visitor sees on your public pharmacy page, at a glance.")}
           </p>
         </div>
 
@@ -276,14 +269,14 @@ export function OverviewScreen() {
             className="inline-flex h-11 whitespace-nowrap items-center justify-center gap-2 rounded-2xl border border-brand-950/10 bg-white px-4.5 text-[13px] font-extrabold text-brand-900 shadow-sm transition hover:border-brand-700/20 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           >
             <ExternalLink className="size-4 text-brand-600" />
-            View public page
+            {t("View public page")}
           </Link>
           <Link
             href={`${base}/stock`}
             className="inline-flex h-11 whitespace-nowrap items-center justify-center gap-2 rounded-2xl bg-brand-800 px-5 text-[13px] font-extrabold text-white shadow-[0_16px_30px_-16px_rgba(16,28,70,0.75)] transition hover:bg-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           >
             <Pill className="size-4" />
-            Update stock
+            {t("Update stock")}
             <ArrowRight className="size-4 opacity-70" />
           </Link>
         </div>
@@ -322,18 +315,18 @@ export function OverviewScreen() {
                 )}
               />
               {live
-                ? "Public page is live"
-                : "Public page is hidden"}
+                ? t("Public page is live")
+                : t("Public page is hidden")}
             </span>
             <h2 className="mt-4 text-balance text-[1.7rem] font-extrabold leading-[1.15] tracking-[-0.03em] sm:text-[2rem]">
               {pharmacy.name}
             </h2>
             <p className="mt-2 max-w-lg text-[13px] leading-6 text-white/55">
               {live
-                ? "Customers can open your page from the counter QR code or a shared link — no app or login needed."
+                ? t("Customers can open your page from the counter QR code or a shared link — no app or login needed.")
                 : pharmacy.paused
-                  ? "Visitors can't see your page while it is paused."
-                  : "Your page is not visible to customers yet. Turn on publishing in Pharmacy profile when you're ready."}
+                  ? t("Visitors can't see your page while it is paused.")
+                  : t("Your page is not visible to customers yet. Turn on publishing in Pharmacy profile when you're ready.")}
             </p>
           </div>
 
@@ -344,7 +337,7 @@ export function OverviewScreen() {
               rel="noreferrer"
               className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-white px-4.5 text-[13px] font-extrabold text-brand-950 shadow-sm transition hover:bg-paper-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              Open public page
+              {t("Open public page")}
               <ArrowUpRight className="size-4" />
             </Link>
             <button
@@ -356,7 +349,7 @@ export function OverviewScreen() {
               className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.08] px-4.5 text-[13px] font-extrabold text-white transition hover:bg-white/[0.14] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <Copy className="size-4" />
-              Copy link
+              {t("Copy link")}
             </button>
           </div>
         </div>
@@ -365,22 +358,22 @@ export function OverviewScreen() {
           <span className="inline-flex min-w-0 items-center gap-1.5">
             <Globe className="size-3.5 shrink-0" />
             <span className="truncate">
-              {publicUrl ? publicUrl.replace(/^https?:\/\//, "") : "Loading public address…"}
+              {publicUrl ? publicUrl.replace(/^https?:\/\//, "") : t("Loading public address…")}
             </span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <Clock className="size-3.5" />
-            Stock updated {formatRelativeUpdate(pharmacy.stockUpdatedAt)}
+            {t("Stock updated")} {formatRelativeUpdate(pharmacy.stockUpdatedAt, t)}
           </span>
         </div>
       </section>
 
-      <section className="mt-5 grid grid-cols-2 gap-3.5 xl:grid-cols-4">
-        <StatCard label="Total medicines" value={pharmacy.medicines.length} kind="total" />
+      <section className="mt-5 grid grid-cols-2 gap-3.5 xl:grid-cols-3 max-xl:[&>:first-child]:col-span-2">
+        <StatCard label={t("Total medicines")} value={pharmacy.medicines.length} kind="total" />
         {STOCK_STATUSES.map((status) => (
           <StatCard
             key={status}
-            label={STATUS_META[status].label}
+            label={t(STATUS_META[status].label)}
             value={counts[status]}
             kind={status}
           />
@@ -391,8 +384,8 @@ export function OverviewScreen() {
         <section className="flex h-full flex-col rounded-3xl border border-brand-950/8 bg-white p-5 shadow-soft sm:p-6">
           <CardHeader
             icon={<CalendarClock className="size-5 text-amber-600" />}
-            title="Weekly stock update"
-            subtitle="Keep the list fresh so customers can rely on it."
+            title={t("Weekly stock update")}
+            subtitle={t("Keep the list fresh so customers can rely on it.")}
             action={
               <span
                 className={cn(
@@ -408,7 +401,7 @@ export function OverviewScreen() {
                     updateInfo.isDue ? "bg-amber-500" : "bg-emerald-500",
                   )}
                 />
-                {updateInfo.isDue ? "Update due" : "Current"}
+                {updateInfo.isDue ? t("Update due") : t("Current")}
               </span>
             }
           />
@@ -417,21 +410,21 @@ export function OverviewScreen() {
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
               <div>
                 <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-brand-950/40">
-                  Last updated
+                  {t("Last updated")}
                 </p>
                 <p className="mt-1 text-[1.35rem] font-extrabold leading-tight tracking-[-0.03em] text-brand-950">
-                  {formatDate(pharmacy.stockUpdatedAt)}
+                  {formatDate(pharmacy.stockUpdatedAt, locale)}
                 </p>
                 <p className="mt-0.5 text-[11.5px] font-semibold text-brand-950/45">
-                  {formatRelativeUpdate(pharmacy.stockUpdatedAt)}
+                  {formatRelativeUpdate(pharmacy.stockUpdatedAt, t)}
                 </p>
               </div>
               <div className="text-left sm:text-right">
                 <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-brand-950/40">
-                  Next update due
+                  {t("Next update due")}
                 </p>
                 <p className="mt-1 text-[13.5px] font-extrabold text-brand-950/80">
-                  {formatDate(updateInfo.nextDue)}
+                  {formatDate(updateInfo.nextDue, locale)}
                 </p>
               </div>
             </div>
@@ -445,14 +438,13 @@ export function OverviewScreen() {
               />
             </div>
             <div className="mt-2 flex justify-between text-[10.5px] font-bold text-brand-950/35">
-              <span>Day 1</span>
-              <span>Day 7</span>
+              <span>{t("Day 1")}</span>
+              <span>{t("Day 7")}</span>
             </div>
           </div>
 
           <p className="mt-4 text-[12.5px] leading-6 text-brand-950/50">
-            Adding, editing or removing a medicine refreshes the &ldquo;last
-            updated&rdquo; date on your public page automatically.
+            {t("Adding, editing or removing a medicine refreshes the “last updated” date on your public page automatically.")}
           </p>
 
           <div className="mt-auto flex flex-col gap-2.5 pt-5 sm:flex-row">
@@ -460,14 +452,14 @@ export function OverviewScreen() {
               href={`${base}/stock`}
               className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-brand-800 px-5 text-[13px] font-extrabold text-white shadow-[0_16px_30px_-16px_rgba(16,28,70,0.75)] transition hover:bg-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
             >
-              Update medicine stock
+              {t("Update medicine stock")}
               <ArrowRight className="size-4 opacity-70" />
             </Link>
             <Link
               href={`${base}/qr`}
               className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-brand-950/10 bg-white px-4.5 text-[13px] font-extrabold text-brand-900 transition hover:bg-paper-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
             >
-              Print QR poster
+              {t("Print QR poster")}
             </Link>
           </div>
         </section>
@@ -475,8 +467,8 @@ export function OverviewScreen() {
         <section className="flex h-full flex-col rounded-3xl border border-brand-950/8 bg-white p-5 shadow-soft sm:p-6">
           <CardHeader
             icon={<AlertTriangle className="size-5 text-amber-600" />}
-            title="Needs attention"
-            subtitle="Medicines marked low or out of stock."
+            title={t("Needs attention")}
+            subtitle={t("Medicines that are out of stock.")}
             action={
               attention.length > 0 ? (
                 <span className="shrink-0 rounded-full bg-amber-50 px-2.5 py-1 text-[10.5px] font-extrabold text-amber-800 tabular-nums ring-1 ring-inset ring-amber-600/15">
@@ -497,12 +489,7 @@ export function OverviewScreen() {
                       className="flex items-center gap-3 py-3 first:pt-1 last:pb-1"
                     >
                       <span
-                        className={cn(
-                          "grid size-9 shrink-0 place-items-center rounded-xl",
-                          medicine.status === "out_of_stock"
-                            ? "bg-rose-50 text-rose-500"
-                            : "bg-amber-50 text-amber-600",
-                        )}
+                        className="grid size-9 shrink-0 place-items-center rounded-xl bg-rose-50 text-rose-500"
                       >
                         <Pill className="size-4" />
                       </span>
@@ -523,7 +510,7 @@ export function OverviewScreen() {
                         <span
                           className={cn("size-1.5 rounded-full", meta.dot)}
                         />
-                        {meta.label}
+                        {t(meta.label)}
                       </span>
                     </li>
                   );
@@ -536,8 +523,8 @@ export function OverviewScreen() {
                   className="flex h-11 items-center justify-center gap-2 rounded-2xl border border-brand-950/10 bg-paper-50 text-[13px] font-extrabold text-brand-900 transition hover:border-brand-700/20 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
                 >
                   {attention.length > 5
-                    ? `View all ${attention.length} items in stock`
-                    : "Manage medicine stock"}
+                    ? t("View all {count} items in stock", { count: attention.length })
+                    : t("Manage medicine stock")}
                   <ArrowRight className="size-4 opacity-60" />
                 </Link>
               </div>
@@ -549,10 +536,10 @@ export function OverviewScreen() {
                   <CheckCircle2 className="size-5" />
                 </span>
                 <p className="mt-3 text-sm font-extrabold text-brand-950">
-                  Everything is in stock
+                  {t("Everything is in stock")}
                 </p>
                 <p className="mt-1 text-xs leading-5 text-brand-950/50">
-                  Low and out-of-stock items will appear here.
+                  {t("Out-of-stock medicines will appear here.")}
                 </p>
               </div>
             </div>
@@ -564,12 +551,12 @@ export function OverviewScreen() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <CardHeader
             icon={<ListChecks className="size-5 text-brand-700" />}
-            title="Inspection checklist"
-            subtitle="Details a drug inspector can check on your page. Keep the QR poster at your counter too."
+            title={t("Inspection checklist")}
+            subtitle={t("Details a drug inspector can check on your page. Keep the QR poster at your counter too.")}
           />
           <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-brand-50 px-3 py-1.5 text-[11px] font-extrabold text-brand-700 ring-1 ring-inset ring-brand-600/10">
             <CheckCircle2 className="size-3.5" />
-            {completeCount} of {checklist.length} ready
+            {t("{done} of {total} ready", { done: completeCount, total: checklist.length })}
           </span>
         </div>
 
@@ -600,16 +587,16 @@ export function OverviewScreen() {
                     <CheckCircle2 className="size-[18px] text-emerald-500" />
                   ) : (
                     <span className="inline-flex items-center gap-1 text-[10.5px] font-extrabold text-amber-700">
-                      Fix
+                      {t("Fix")}
                       <ArrowRight className="size-3" />
                     </span>
                   )}
                 </div>
                 <p className="mt-3 text-[13px] font-extrabold text-brand-950">
-                  {item.label}
+                  {t(item.label)}
                 </p>
                 <p className="mt-1 break-words text-[11.5px] leading-5 text-brand-950/45">
-                  {item.helper}
+                  {t(item.helper)}
                 </p>
               </>
             );

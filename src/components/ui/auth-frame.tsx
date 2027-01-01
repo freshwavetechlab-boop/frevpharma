@@ -1,5 +1,9 @@
+"use client";
+
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { useLanguage } from "@/components/providers/language-provider";
+import { LanguageToggle } from "@/components/public/language-toggle";
 import { COMPANY } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { Logo } from "./brand";
@@ -11,28 +15,25 @@ import { Logo } from "./brand";
  */
 export function AuthFrame({
   title,
-  titleHindi,
   tab,
   notesTitle,
   notes,
   children,
 }: {
   title: string;
-  titleHindi: string;
   /** Shows the Login / New user tabs, with this one selected. */
   tab?: "login" | "register";
   notesTitle: string;
   notes: string[];
   children: ReactNode;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="flex min-h-dvh flex-col bg-paper-100">
       <div className="bg-brand-950 text-white">
         <div className="container-page flex min-h-9 items-center justify-between gap-4 py-2 text-xs font-semibold">
-          <p>Pharmacy Information Websites</p>
-          <p lang="hi" className="hidden sm:block">
-            फ़ार्मेसी सूचना वेबसाइट
-          </p>
+          <p>{t("Pharmacy Information Websites")}</p>
+          <LanguageToggle />
         </div>
       </div>
       <header className="border-b-4 border-brand-700 bg-white">
@@ -40,14 +41,14 @@ export function AuthFrame({
           <div>
             <Logo />
             <p className="mt-1 text-[11px] font-semibold text-brand-950/65">
-              By {COMPANY.name}
+              {t("By {company}", { company: COMPANY.name })}
             </p>
           </div>
           <Link
             href="/"
             className="text-[13px] font-bold text-brand-700 underline underline-offset-4"
           >
-            Home
+            {t("Home")}
           </Link>
         </div>
       </header>
@@ -57,13 +58,13 @@ export function AuthFrame({
           <section className="border border-brand-950/20 bg-white">
             {tab ? (
               <nav
-                aria-label="Login or register"
+                aria-label={t("Login or register")}
                 className="grid grid-cols-2 border-b border-brand-950/20 bg-paper-50 text-center text-sm font-extrabold"
               >
                 {(
                   [
-                    ["login", "/admin", "Login"],
-                    ["register", "/start/register", "New user"],
+                    ["login", "/admin", t("Login")],
+                    ["register", "/start/register", t("New user")],
                   ] as const
                 ).map(([key, href, label]) => (
                   <Link
@@ -86,9 +87,6 @@ export function AuthFrame({
               <h1 className="text-2xl font-extrabold tracking-[-0.02em] text-brand-950">
                 {title}
               </h1>
-              <p lang="hi" className="mt-1 text-sm font-semibold text-brand-950/65">
-                {titleHindi}
-              </p>
               <div className="mt-6 border-t border-brand-950/15 pt-6">
                 {children}
               </div>
@@ -105,7 +103,7 @@ export function AuthFrame({
               ))}
             </ol>
             <p className="border-t border-brand-950/15 px-5 py-4 text-[13px] leading-5 text-brand-950/80">
-              Need help? Email{" "}
+              {t("Need help? Email")}{" "}
               <a
                 href={`mailto:${COMPANY.email}`}
                 className="font-bold text-brand-700 underline underline-offset-2"
@@ -123,7 +121,7 @@ export function AuthFrame({
             © {COMPANY.name}
           </p>
           <Link href="/terms" className="underline underline-offset-2">
-            Terms
+            {t("Terms")}
           </Link>
         </div>
       </footer>

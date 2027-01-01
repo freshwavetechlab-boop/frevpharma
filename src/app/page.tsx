@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SamplePreview } from "@/components/design/sample-preview";
+import { T } from "@/components/providers/language-provider";
+import { LanguageToggle } from "@/components/public/language-toggle";
 import { Logo } from "@/components/ui/brand";
 import { primaryButton, secondaryButton } from "@/components/ui/styles";
 import { COMPANY } from "@/lib/constants";
@@ -34,11 +36,14 @@ export default function Home() {
   return (
     <div className="flex min-h-dvh flex-col bg-paper-50">
       <header className="border-b border-brand-950/10 bg-white">
-        <div className="container-page flex h-20 items-center justify-between gap-3">
+        <div className="container-page flex flex-wrap items-center justify-between gap-3 py-4">
           <Logo />
-          <Link href="/admin" className={secondaryButton}>
-            Owner login
-          </Link>
+          <div className="flex w-full items-center justify-between gap-2.5 sm:w-auto">
+            <LanguageToggle />
+            <Link href="/admin" className={secondaryButton}>
+              <T>Owner login</T>
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -46,20 +51,21 @@ export default function Home() {
         <div className="container-page grid items-center gap-12 py-14 lg:grid-cols-[0.95fr_1.05fr] lg:py-20">
           <div>
             <h1 className="text-balance text-[2.6rem] font-extrabold leading-[1.05] tracking-[-0.04em] text-brand-950 sm:text-[3.4rem]">
-              Your pharmacy&apos;s website.{" "}
-              <span className="text-brand-500">Design it now.</span>
+              <T>{"Your pharmacy's website."}</T>{" "}
+              <span className="text-brand-500"><T>Design it now.</T></span>
             </h1>
             <p className="mt-6 max-w-lg text-base leading-7 text-brand-950/70">
-              Show customers your licence, registered pharmacist and which
-              medicines are in stock this week, in English and Hindi.
+              <T>
+                {"Show customers your licence, registered pharmacist and which medicines are in stock this week, in English and Hindi."}
+              </T>
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/start" className={primaryButton}>
-                Design your website
+                <T>Design your website</T>
                 <ArrowRight className="size-4" />
               </Link>
               <Link href="/demo" className={secondaryButton}>
-                See an example
+                <T>See an example</T>
               </Link>
             </div>
           </div>
@@ -71,10 +77,10 @@ export default function Home() {
             {steps.map((step, index) => (
               <li key={step.title} className="border-t-[3px] border-accent pt-5">
                 <h2 className="text-lg font-extrabold tracking-[-0.02em] text-brand-950">
-                  {index + 1}. {step.title}
+                  {index + 1}. <T>{step.title}</T>
                 </h2>
                 <p className="mt-1.5 max-w-xs text-sm leading-6 text-brand-950/70">
-                  {step.body}
+                  <T>{step.body}</T>
                 </p>
               </li>
             ))}
@@ -85,7 +91,7 @@ export default function Home() {
       <footer className="border-t border-brand-950/10">
         <div className="container-page flex gap-5 py-7 text-xs leading-5">
           <Link href="/terms" className={footerLink}>
-            Terms
+            <T>Terms</T>
           </Link>
           <a
             href={COMPANY.url}
@@ -93,7 +99,7 @@ export default function Home() {
             rel="noreferrer"
             className={footerLink}
           >
-            By {COMPANY.shortName}
+            <T values={{ company: COMPANY.shortName }}>{"By {company}"}</T>
           </a>
         </div>
       </footer>

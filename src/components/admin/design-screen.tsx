@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ExternalLink, Save } from "lucide-react";
+import { T, useLanguage } from "@/components/providers/language-provider";
 import { DesignControls } from "@/components/design/design-controls";
 import { DesignPreview } from "@/components/design/design-preview";
 import { useApp } from "@/components/providers/app-provider";
@@ -17,6 +18,7 @@ export function DesignScreen() {
 }
 
 function DesignEditor({ pharmacy }: { pharmacy: Pharmacy }) {
+  const { t } = useLanguage();
   const { saveProfile, uploadImage } = useApp();
   const { toast } = useToast();
   const [draft, setDraft] = useState<Design>(pharmacy.design);
@@ -56,18 +58,23 @@ function DesignEditor({ pharmacy }: { pharmacy: Pharmacy }) {
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="text-[2rem] font-extrabold leading-none tracking-[-0.04em] text-brand-950 sm:text-[2.35rem]">
-            Website design
+            {t("Website design")}
           </h1>
           <p className="mt-2.5 max-w-xl text-[13.5px] leading-6 text-brand-950/60">
-            The preview changes as you edit. Visitors see it once you save.
-            Name, address and licence are in{" "}
-            <Link
-              href={`/${pharmacy.slug}/admin/profile`}
-              className="font-extrabold text-brand-700 underline underline-offset-2"
+            <T
+              values={{
+                profile: (
+                  <Link
+                    href={`/${pharmacy.slug}/admin/profile`}
+                    className="font-extrabold text-brand-700 underline underline-offset-2"
+                  >
+                    {t("Pharmacy profile")}
+                  </Link>
+                ),
+              }}
             >
-              Pharmacy profile
-            </Link>
-            .
+              {"The preview changes as you edit. Visitors see it once you save. Name, address and licence are in {profile}."}
+            </T>
           </p>
         </div>
         <div className="flex gap-2.5">
@@ -78,7 +85,7 @@ function DesignEditor({ pharmacy }: { pharmacy: Pharmacy }) {
             className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-brand-950/10 bg-white px-4.5 text-[13px] font-extrabold text-brand-900 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           >
             <ExternalLink className="size-4 text-brand-600" />
-            Open page
+            {t("Open page")}
           </Link>
           <button
             type="button"
@@ -91,7 +98,7 @@ function DesignEditor({ pharmacy }: { pharmacy: Pharmacy }) {
             ) : (
               <Save className="size-4" />
             )}
-            {saving ? "Saving…" : dirty ? "Save design" : "Saved"}
+            {saving ? t("Saving…") : dirty ? t("Save design") : t("Saved")}
           </button>
         </div>
       </div>

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { T } from "@/components/providers/language-provider";
+import { LanguageToggle } from "@/components/public/language-toggle";
 import { Logo } from "@/components/ui/brand";
 import { COMPANY } from "@/lib/constants";
 
@@ -45,44 +47,54 @@ export default function TermsPage() {
   return (
     <div className="min-h-dvh bg-paper-50">
       <header className="border-b border-brand-950/10 bg-white">
-        <div className="container-page flex h-18 items-center">
+        <div className="container-page flex h-18 items-center justify-between gap-3">
           <Logo />
+          <LanguageToggle />
         </div>
       </header>
       <main className="container-page py-12">
         <div className="max-w-2xl">
           <h1 className="text-[2.2rem] font-extrabold leading-tight tracking-[-0.04em] text-brand-950">
-            Terms for pharmacy websites
+            <T>Terms for pharmacy websites</T>
           </h1>
           <p className="mt-3 text-[15px] leading-7 text-brand-950/70">
-            FrevoPharma is run by {COMPANY.name}. By asking for a website you
-            agree to these terms.
+            <T values={{ company: COMPANY.name }}>
+              {"FrevoPharma is run by {company}. By asking for a website you agree to these terms."}
+            </T>
           </p>
           {sections.map((section) => (
             <section key={section.title} className="mt-9">
               <h2 className="text-lg font-extrabold text-brand-950">
-                {section.title}
+                <T>{section.title}</T>
               </h2>
               <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-7 text-brand-950/80 marker:text-accent">
                 {section.points.map((point) => (
-                  <li key={point}>{point}</li>
+                  <li key={point}>
+                    <T>{point}</T>
+                  </li>
                 ))}
               </ul>
             </section>
           ))}
           <section className="mt-9">
             <h2 className="text-lg font-extrabold text-brand-950">
-              Complaints and questions
+              <T>Complaints and questions</T>
             </h2>
             <p className="mt-3 text-[15px] leading-7 text-brand-950/80">
-              To report a page or ask a question, email{" "}
-              <a
-                href={`mailto:${COMPANY.email}`}
-                className="font-extrabold text-brand-600 underline underline-offset-2"
+              <T
+                values={{
+                  email: (
+                    <a
+                      href={`mailto:${COMPANY.email}`}
+                      className="font-extrabold text-brand-600 underline underline-offset-2"
+                    >
+                      {COMPANY.email}
+                    </a>
+                  ),
+                }}
               >
-                {COMPANY.email}
-              </a>{" "}
-              with the page&apos;s address.
+                {"To report a page or ask a question, email {email} with the page's address."}
+              </T>
             </p>
           </section>
         </div>

@@ -1,3 +1,4 @@
+import { HINDI } from "./hindi.ts";
 import type { StockStatus } from "./types";
 
 export type Language = "en" | "hi";
@@ -137,7 +138,6 @@ const en: Dictionary = {
   openDocument: "Open",
   status: {
     in_stock: "In stock",
-    low_stock: "Low stock",
     out_of_stock: "Out of stock",
   },
   categories: {
@@ -224,7 +224,6 @@ const hi: Dictionary = {
   openDocument: "खोलें",
   status: {
     in_stock: "उपलब्ध",
-    low_stock: "सीमित स्टॉक",
     out_of_stock: "स्टॉक में नहीं",
   },
   categories: {
@@ -247,11 +246,27 @@ export function getDictionary(language: Language): Dictionary {
 
 export function fillTemplate(
   template: string,
-  values: Record<string, string | number>,
+  values: Record<string, string | number> = {},
 ) {
   return Object.entries(values).reduce(
     (result, [key, value]) =>
       result.replaceAll(`{${key}}`, String(value)),
     template,
   );
+}
+
+export type Translate = (
+  text: string,
+  values?: Record<string, string | number>,
+) => string;
+
+/** Looks up English interface text; anything without Hindi is shown as it is. */
+export function translate(
+  language: Language,
+  text: string,
+  values: Record<string, string | number> = {},
+) {
+  const found =
+    language === "hi" ? (HINDI[text] ?? hi.categories[text] ?? text) : text;
+  return fillTemplate(found, values);
 }

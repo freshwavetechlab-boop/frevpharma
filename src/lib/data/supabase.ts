@@ -40,17 +40,12 @@ interface MedicineRow {
   pack_size: string;
   category: string;
   status: StockStatus;
+  quantity: number | null;
   prescription_required: boolean;
   purchase_price: number | null;
   sale_price: number | null;
   sort_order: number;
 }
-
-const VALID_STATUSES: StockStatus[] = [
-  "in_stock",
-  "low_stock",
-  "out_of_stock",
-];
 
 function mapMedicine(row: MedicineRow): Medicine {
   return {
@@ -60,7 +55,8 @@ function mapMedicine(row: MedicineRow): Medicine {
     manufacturer: row.manufacturer ?? "",
     packSize: row.pack_size ?? "",
     category: row.category ?? "Fever & Pain",
-    status: VALID_STATUSES.includes(row.status) ? row.status : "in_stock",
+    status: row.status,
+    quantity: row.quantity,
     prescriptionRequired: Boolean(row.prescription_required),
     purchasePrice: row.purchase_price,
     salePrice: row.sale_price,
@@ -107,7 +103,7 @@ async function hydratePharmacy(
     const { data, error } = await supabase
       .from("medicines")
       .select(
-        "id, pharmacy_id, name, generic_name, manufacturer, pack_size, category, status, prescription_required, purchase_price, sale_price, sort_order",
+        "id, pharmacy_id, name, generic_name, manufacturer, pack_size, category, status, quantity, prescription_required, purchase_price, sale_price, sort_order",
       )
       .eq("pharmacy_id", row.id)
       .order("sort_order", { ascending: true })
@@ -220,6 +216,7 @@ function medicineFieldsToRow(input: MedicineInput) {
     pack_size: input.packSize.trim(),
     category: input.category,
     status: input.status,
+    quantity: input.quantity,
     prescription_required: input.prescriptionRequired,
     purchase_price: input.purchasePrice,
     sale_price: input.salePrice,

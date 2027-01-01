@@ -38,7 +38,6 @@ export const CATEGORIES = [
 
 export const STOCK_STATUSES: StockStatus[] = [
   "in_stock",
-  "low_stock",
   "out_of_stock",
 ];
 
@@ -59,13 +58,6 @@ export const STATUS_META: Record<
       "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/15",
     solid: "bg-emerald-600 text-white",
     bar: "bg-emerald-500",
-  },
-  low_stock: {
-    label: "Low stock",
-    dot: "bg-amber-500",
-    badge: "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/20",
-    solid: "bg-amber-500 text-white",
-    bar: "bg-amber-400",
   },
   out_of_stock: {
     label: "Out of stock",

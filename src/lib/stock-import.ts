@@ -1,4 +1,5 @@
 import { CATEGORIES } from "./constants.ts";
+import { fillTemplate, type Translate } from "./i18n.ts";
 import type { Medicine, MedicineInput, StockStatus } from "./types";
 import { parsePrice } from "./utils.ts";
 
@@ -45,16 +46,21 @@ const COLUMN_ALIASES = {
     "package_size",
   ],
   category: ["category", "group", "therapeutic_group", "segment"],
-  // Billing software exports a quantity instead of a status.
   status: [
     "status",
     "stock_status",
     "availability",
     "stock",
-    "closing_stock",
-    "current_stock",
+  ],
+  // Billing software exports a quantity instead of a status.
+  quantity: [
     "quantity",
+    "quantity_packs",
     "qty",
+    "closing_stock",
+    "closing_qty",
+    "current_stock",
+    "stock_qty",
     "balance",
   ],
   prescriptionRequired: [
@@ -112,10 +118,6 @@ const sameText = (value: string) =>
   value.trim().toLowerCase().replace(/\s+/g, " ");
 
 function parseStatus(value: string): StockStatus {
-  const quantity = Number(value.replaceAll(",", ""));
-  if (value.trim() && !Number.isNaN(quantity)) {
-    return quantity > 0 ? "in_stock" : "out_of_stock";
-  }
   const normalized = value.trim().toLowerCase().replace(/[\s-]+/g, "_");
   if (!normalized) return "in_stock";
   if (
@@ -126,14 +128,14 @@ function parseStatus(value: string): StockStatus {
   ) {
     return "out_of_stock";
   }
-  if (
-    normalized.includes("low") ||
-    normalized.includes("limited") ||
-    normalized === "few"
-  ) {
-    return "low_stock";
-  }
   return "in_stock";
+}
+
+const isNumber = (value: string) => /^-?\s*[\d,.]+$/.test(value);
+
+/** Packs in stock; billing software shows oversold items as a minus. */
+function parseQuantity(value: string) {
+  return value.startsWith("-") && isNumber(value) ? 0 : parsePrice(value);
 }
 
 function parseBoolean(value: string) {
@@ -168,6 +170,7 @@ export function readStockTable(
   table: unknown[][],
   current: Medicine[],
   showPrices: boolean,
+  t: Translate = fillTemplate,
 ): StockFile {
   // Billing software often puts the shop name above the headings.
   const headerIndex = table.slice(0, 20).findIndex((row) => {
@@ -179,7 +182,7 @@ export function readStockTable(
       rows: [],
       missing: [],
       errors: [
-        "We couldn't find the column headings. The file needs a 'Name' column and at least one more, as in the file you can download above.",
+        t("We couldn't find the column headings. The file needs a 'Name' column and at least one more, as in the file you can download above."),
       ],
     };
   }
@@ -193,7 +196,7 @@ export function readStockTable(
 
   const rows: StockRow[] = [];
   const errors: string[] = [];
-  const seen = new Map<string, StockRow>();
+  const seen = new Map<string, { row: StockRow; counted: boolean }>();
   const used = new Set<string>();
   const mentioned = new Set<string>();
 
@@ -207,7 +210,7 @@ export function readStockTable(
     const name = valueOf("name");
     if (!name) {
       if (valueOf("genericName") || valueOf("packSize")) {
-        errors.push(`Row ${rowNumber}: medicine name is missing.`);
+        errors.push(t("Row {row}: medicine name is missing.", { row: rowNumber }));
       }
       return;
     }
@@ -220,28 +223,47 @@ export function readStockTable(
     matches.forEach((item) => mentioned.add(item.id));
     if (!packSize && matches.length > 1) {
       errors.push(
-        `Row ${rowNumber}: ${name} is listed in more than one pack size. Add the pack size.`,
+        t("Row {row}: {name} is listed in more than one pack size. Add the pack size.", { row: rowNumber, name }),
       );
       return;
     }
     const existing = matches.find((item) => !used.has(item.id));
 
-    const status = valueOf("status");
+    // A "Stock" column can hold either words or a number.
+    const statusCell = valueOf("status");
+    const statusText = isNumber(statusCell) ? "" : statusCell;
+    const quantity = parseQuantity(
+      valueOf("quantity") || (statusText ? "" : statusCell),
+    );
+    if (Number.isNaN(quantity)) {
+      errors.push(t("Row {row}: the quantity for {name} is not a valid number.", { row: rowNumber, name }));
+      return;
+    }
     const key = `${sameText(name)}|${sameText(packSize || matches[0]?.packSize || "")}`;
     const earlier = seen.get(key);
     if (earlier && !existing) {
-      // One row per batch: any batch in stock means the medicine is in stock.
-      if (status && earlier.status === "out_of_stock") {
-        earlier.status = parseStatus(status);
+      // One row per batch: the batches add up.
+      if (quantity) {
+        const sum = (earlier.counted ? (earlier.row.quantity ?? 0) : 0) + quantity;
+        earlier.row.quantity = Math.round(sum * 100) / 100;
+        earlier.row.status = "in_stock";
+        earlier.counted = true;
+      } else if (statusText && earlier.row.status === "out_of_stock") {
+        earlier.row.status = parseStatus(statusText);
       }
-      errors.push(`Row ${rowNumber}: ${name} is repeated, so it was combined with the earlier row.`);
+      errors.push(t("Row {row}: {name} is repeated, so it was combined with the earlier row.", { row: rowNumber, name }));
       return;
     }
 
     const genericName = valueOf("genericName") || existing?.genericName;
     if (!genericName || !(packSize || existing)) {
       errors.push(
-        `Row ${rowNumber}: ${name} is new, so it needs a ${genericName ? "pack size" : "generic name"}.`,
+        t(
+          genericName
+            ? "Row {row}: {name} is new, so it needs a pack size."
+            : "Row {row}: {name} is new, so it needs a generic name.",
+          { row: rowNumber, name },
+        ),
       );
       return;
     }
@@ -250,8 +272,16 @@ export function readStockTable(
     const purchasePrice = showPrices ? parsePrice(valueOf("purchasePrice")) : null;
     const salePrice = showPrices ? parsePrice(valueOf("salePrice")) : null;
     if (Number.isNaN(purchasePrice) || Number.isNaN(salePrice)) {
-      errors.push(`Row ${rowNumber}: a price for ${name} is not a valid amount.`);
+      errors.push(t("Row {row}: a price for {name} is not a valid amount.", { row: rowNumber, name }));
       return;
+    }
+
+    let status =
+      statusText || !existing ? parseStatus(statusText) : existing.status;
+    // The quantity decides, unless the owner just changed the status to out.
+    if (quantity === 0) status = "out_of_stock";
+    else if (quantity && !(status === "out_of_stock" && existing?.status === "in_stock")) {
+      status = "in_stock";
     }
 
     const category = valueOf("category");
@@ -263,7 +293,9 @@ export function readStockTable(
       manufacturer: valueOf("manufacturer") || existing?.manufacturer || "",
       packSize: existing?.packSize || packSize,
       category: category || !existing ? parseCategory(category) : existing.category,
-      status: status || !existing ? parseStatus(status) : existing.status,
+      status,
+      quantity:
+        status === "in_stock" ? (quantity ?? existing?.quantity ?? null) : null,
       prescriptionRequired:
         prescription || !existing
           ? parseBoolean(prescription)
@@ -272,7 +304,7 @@ export function readStockTable(
       salePrice: salePrice ?? existing?.salePrice ?? null,
     };
     if (existing) used.add(existing.id);
-    seen.set(key, row);
+    seen.set(key, { row, counted: quantity != null });
     rows.push(row);
   });
 
@@ -282,7 +314,6 @@ export function readStockTable(
 const YES_NO = { true: "Yes", false: "No" } as const;
 const STATUS_TEXT: Record<StockStatus, string> = {
   in_stock: "In stock",
-  low_stock: "Low stock",
   out_of_stock: "Out of stock",
 };
 
@@ -296,6 +327,7 @@ export function toStockTable(medicines: MedicineInput[], showPrices: boolean) {
       "Pack size",
       "Category",
       "Status",
+      "Quantity (packs)",
       "Prescription required",
       ...(showPrices ? ["Purchase price", "Sale price"] : []),
     ],
@@ -306,6 +338,7 @@ export function toStockTable(medicines: MedicineInput[], showPrices: boolean) {
       item.packSize,
       item.category,
       STATUS_TEXT[item.status],
+      item.quantity,
       YES_NO[`${item.prescriptionRequired}`],
       ...(showPrices ? [item.purchasePrice ?? null, item.salePrice ?? null] : []),
     ]),

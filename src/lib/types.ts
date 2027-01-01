@@ -1,4 +1,4 @@
-export type StockStatus = "in_stock" | "low_stock" | "out_of_stock";
+export type StockStatus = "in_stock" | "out_of_stock";
 
 export type StoreMode = "demo" | "supabase";
 
@@ -10,6 +10,8 @@ export interface Medicine {
   packSize: string;
   category: string;
   status: StockStatus;
+  /** Packs on the shelf, or null when not given or out of stock. */
+  quantity: number | null;
   prescriptionRequired: boolean;
   /** Rupees per pack; only hospital pharmacies fill these in. */
   purchasePrice: number | null;

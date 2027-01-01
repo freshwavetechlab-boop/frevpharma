@@ -16,8 +16,10 @@ import {
   RotateCcw,
   Store,
 } from "lucide-react";
+import { T, useLanguage } from "@/components/providers/language-provider";
 import { useApp } from "@/components/providers/app-provider";
 import { useToast } from "@/components/providers/toast-provider";
+import { LanguageToggle } from "@/components/public/language-toggle";
 import { Logo } from "@/components/ui/brand";
 import { Spinner, FullPageLoader } from "@/components/ui/loader";
 import { Modal } from "@/components/ui/modal";
@@ -42,6 +44,7 @@ const navItems = [
  * owner from reading or changing another site.
  */
 export function AdminShell({ children }: { children: ReactNode }) {
+  const { t } = useLanguage();
   const {
     mode,
     ready,
@@ -101,12 +104,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
     }
   };
 
-  if (!ready) return <FullPageLoader label="Checking your session…" />;
+  if (!ready) return <FullPageLoader label={t("Checking your session…")} />;
   if (!user) return <LoginScreen next={null} />;
 
   if (!pharmacy) {
     if (loadingPharmacy) {
-      return <FullPageLoader label="Loading your pharmacy…" />;
+      return <FullPageLoader label={t("Loading your pharmacy…")} />;
     }
 
     if (!error) {
@@ -129,10 +132,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <AlertCircle className="size-6" />
           </span>
           <h1 className="mt-5 text-xl font-extrabold tracking-[-0.025em] text-brand-950">
-            We couldn&apos;t load your pharmacy
+            {t("We couldn't load your pharmacy")}
           </h1>
           <p className="mt-2 break-words text-[13px] leading-6 text-brand-950/55">
-            {error}
+            {t(error)}
           </p>
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
             <button
@@ -143,7 +146,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-brand-800 px-5 text-sm font-extrabold text-white transition hover:bg-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
             >
               <RefreshCw className="size-4" />
-              Try again
+              {t("Try again")}
             </button>
             <button
               type="button"
@@ -152,7 +155,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               }}
               className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-brand-950/10 bg-paper-50 px-5 text-sm font-extrabold text-brand-900 transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
             >
-              Sign out
+              {t("Sign out")}
             </button>
           </div>
         </div>
@@ -162,24 +165,32 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   const base = `/${pharmacy.slug}/admin`;
 
-  if (!slug) return <FullPageLoader label="Opening your dashboard…" />;
+  if (!slug) return <FullPageLoader label={t("Opening your dashboard…")} />;
 
   if (slug !== pharmacy.slug) {
     return (
       <div className="grid min-h-dvh place-items-center bg-paper-50 px-5 py-12">
         <div className="w-full max-w-lg rounded-3xl border border-brand-950/10 bg-white p-6 shadow-lift sm:p-8">
-          <Logo />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Logo />
+            <LanguageToggle />
+          </div>
           <h1 className="mt-7 text-2xl font-extrabold tracking-[-0.03em] text-brand-950">
-            This isn&apos;t your website
+            {t("This isn't your website")}
           </h1>
           <p className="mt-2 break-words text-sm leading-6 text-brand-950/70">
-            You are logged in as{" "}
-            <strong className="text-brand-950">{user.email}</strong>, which can
-            only manage <strong className="text-brand-950">/{pharmacy.slug}</strong>.
+            <T
+              values={{
+                email: <strong className="text-brand-950">{user.email}</strong>,
+                address: <strong className="text-brand-950">/{pharmacy.slug}</strong>,
+              }}
+            >
+              {"You are logged in as {email}, which can only manage {address}."}
+            </T>
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link href={base} className={primaryButton}>
-              Open my dashboard
+              {t("Open my dashboard")}
             </Link>
             <button
               type="button"
@@ -189,7 +200,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               disabled={signingOut}
               className={secondaryButton}
             >
-              Sign out
+              {t("Sign out")}
             </button>
           </div>
         </div>
@@ -219,13 +230,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
         {mode === "demo" ? (
           <div className="relative mx-1 mt-5 flex items-center gap-2 rounded-xl bg-amber-400/10 px-3 py-2 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-amber-200 ring-1 ring-inset ring-amber-300/15">
             <span className="size-1.5 rounded-full bg-amber-400" />
-            Demo mode · browser only
+            {t("Demo mode · browser only")}
           </div>
         ) : null}
 
-        <nav className="relative mt-7" aria-label="Dashboard">
+        <nav className="relative mt-7" aria-label={t("Dashboard")}>
           <p className="px-3 pb-2.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/30">
-            Workspace
+            {t("Workspace")}
           </p>
           <ul className="space-y-1">
             {navItems.map((item) => {
@@ -254,7 +265,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                     >
                       <Icon className="size-[17px]" />
                     </span>
-                    {item.label}
+                    {t(item.label)}
                     {active ? (
                       <span className="ml-auto size-1.5 rounded-full bg-amber-300" />
                     ) : null}
@@ -266,6 +277,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="relative mt-auto space-y-3 pt-8">
+          <LanguageToggle />
           <Link
             href={`/${pharmacy.slug}`}
             target="_blank"
@@ -273,9 +285,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
             className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[12.5px] font-bold text-white/70 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
           >
             <ExternalLink className="size-4" />
-            View public page
+            {t("View public page")}
             <span className="ml-auto rounded-md bg-white/10 px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider text-white/45">
-              {pharmacy.paused ? "Paused" : pharmacy.isPublished ? "Live" : "Hidden"}
+              {pharmacy.paused ? t("Paused") : pharmacy.isPublished ? t("Live") : t("Hidden")}
             </span>
           </Link>
 
@@ -286,7 +298,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2 text-[12.5px] font-bold text-white/45 transition hover:bg-white/[0.06] hover:text-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
             >
               <RotateCcw className="size-4" />
-              Reset demo data
+              {t("Reset demo data")}
             </button>
           ) : null}
 
@@ -300,7 +312,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   {user.email}
                 </p>
                 <p className="mt-0.5 text-[10.5px] text-white/40">
-                  Pharmacy owner
+                  {t("Pharmacy owner")}
                 </p>
               </div>
             </div>
@@ -317,7 +329,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               ) : (
                 <LogOut className="size-3.5" />
               )}
-              Sign out
+              {t("Sign out")}
             </button>
           </div>
         </div>
@@ -329,8 +341,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-2.5">
             <Logo />
             {mode === "demo" ? (
-              <span className="rounded-full bg-amber-50 px-2 py-1 text-[9.5px] font-extrabold uppercase tracking-[0.12em] text-amber-800 ring-1 ring-inset ring-amber-600/15">
-                Demo
+              <span className="hidden rounded-full bg-amber-50 px-2 py-1 text-[9.5px] sm:inline font-extrabold uppercase tracking-[0.12em] text-amber-800 ring-1 ring-inset ring-amber-600/15">
+                {t("Demo")}
               </span>
             ) : null}
           </div>
@@ -339,8 +351,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => setResetOpen(true)}
-                aria-label="Reset demo data"
-                title="Reset demo data"
+                aria-label={t("Reset demo data")}
+                title={t("Reset demo data")}
                 className="grid size-9 place-items-center rounded-xl border border-brand-950/10 bg-white/70 text-brand-900 shadow-sm transition hover:bg-white focus-visible:outline-2 focus-visible:outline-brand-500"
               >
                 <RotateCcw className="size-4" />
@@ -350,7 +362,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               href={`/${pharmacy.slug}`}
               target="_blank"
               rel="noreferrer"
-              aria-label="View public page"
+              aria-label={t("View public page")}
               className="grid size-9 place-items-center rounded-xl border border-brand-950/10 bg-white/70 text-brand-900 shadow-sm transition hover:bg-white focus-visible:outline-2 focus-visible:outline-brand-500"
             >
               <ExternalLink className="size-4" />
@@ -361,7 +373,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 void handleSignOut();
               }}
               disabled={signingOut}
-              aria-label="Sign out"
+              aria-label={t("Sign out")}
               className="grid size-9 place-items-center rounded-xl border border-brand-950/10 bg-white/70 text-brand-900 shadow-sm transition hover:bg-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-brand-500"
             >
               {signingOut ? (
@@ -377,22 +389,23 @@ export function AdminShell({ children }: { children: ReactNode }) {
       {/* Main content */}
       <div className="lg:pl-[268px]">
         <main className="mx-auto w-full max-w-[1200px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-9">
+          <div className="mb-4 flex justify-end lg:hidden">
+            <LanguageToggle />
+          </div>
           {pharmacy.paused ? (
             <p
               role="status"
               className="mb-6 rounded-lg bg-rose-50 px-4 py-3 text-[13px] font-semibold leading-5 text-rose-800"
             >
-              Your website is paused, so visitors can&apos;t see it. Your data is
-              safe.{" "}
+              {t("Your website is paused, so visitors can't see it. Your data is safe.")}{" "}
               <a
                 href={`https://wa.me/${COMPANY.whatsapp}`}
                 target="_blank"
                 rel="noreferrer"
                 className="font-extrabold underline underline-offset-2"
               >
-                Message us
-              </a>{" "}
-              to bring it back.
+                {t("Message us to bring it back")}
+              </a>
             </p>
           ) : null}
           {children}
@@ -401,7 +414,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
       {/* Mobile bottom nav */}
       <nav
-        aria-label="Dashboard"
+        aria-label={t("Dashboard")}
         className="fixed inset-x-0 bottom-0 z-40 border-t border-brand-950/8 bg-white/95 px-2 shadow-[0_-12px_30px_-20px_rgba(16,28,70,0.35)] backdrop-blur-xl lg:hidden"
       >
         <ul className="safe-bottom grid grid-cols-6">
@@ -423,7 +436,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 >
                   <Icon className="size-[18px]" />
                   <span className="whitespace-nowrap">
-                    {item.short}
+                    {t(item.short)}
                   </span>
                 </Link>
               </li>
@@ -437,8 +450,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
         onClose={() => {
           if (!resetting) setResetOpen(false);
         }}
-        title="Reset demo data?"
-        description="This restores the sample pharmacy profile, stock list, photo and last-updated date. Changes you made in this browser will be lost."
+        title={t("Reset demo data?")}
+        description={t("This restores the sample pharmacy profile, stock list, photo and last-updated date. Changes you made in this browser will be lost.")}
         size="sm"
         closeOnBackdrop={!resetting}
         footer={
@@ -449,7 +462,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               disabled={resetting}
               className="inline-flex h-11 items-center justify-center rounded-2xl border border-brand-950/10 bg-white px-5 text-sm font-extrabold text-brand-900 transition hover:bg-paper-50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-brand-500"
             >
-              Keep my changes
+              {t("Keep my changes")}
             </button>
             <button
               type="button"
@@ -464,7 +477,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               ) : (
                 <RotateCcw className="size-4" />
               )}
-              Reset demo data
+              {t("Reset demo data")}
             </button>
           </>
         }
@@ -472,8 +485,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <div className="flex items-start gap-3 rounded-2xl bg-amber-50 p-4 text-[13px] leading-6 text-amber-900 ring-1 ring-inset ring-amber-600/10">
           <RotateCcw className="mt-0.5 size-4 shrink-0" />
           <p>
-            Use this before a fresh demo. It only affects the local browser demo
-            data and does not sign you out.
+            {t("Use this before a fresh demo. It only affects the local browser demo data and does not sign you out.")}
           </p>
         </div>
       </Modal>

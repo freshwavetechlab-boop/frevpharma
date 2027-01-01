@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
+import { useLanguage } from "./language-provider";
 import { cn } from "@/lib/utils";
 
 type ToastVariant = "success" | "error" | "info";
@@ -50,6 +51,7 @@ const variantStyles: Record<
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const { t } = useLanguage();
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const timers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
@@ -113,18 +115,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               </span>
               <div className="min-w-0 flex-1 pt-0.5">
                 <p className="text-[13.5px] font-bold leading-5 text-brand-950">
-                  {item.title}
+                  {t(item.title)}
                 </p>
                 {item.description ? (
                   <p className="mt-0.5 text-xs leading-5 text-brand-950/60">
-                    {item.description}
+                    {t(item.description)}
                   </p>
                 ) : null}
               </div>
               <button
                 type="button"
                 onClick={() => dismiss(item.id)}
-                aria-label="Dismiss notification"
+                aria-label={t("Dismiss notification")}
                 className="grid size-8 shrink-0 place-items-center rounded-lg text-brand-950/40 transition hover:bg-brand-50 hover:text-brand-950 focus-visible:outline-2 focus-visible:outline-brand-500"
               >
                 <X className="size-4" />

@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import {
   AlertCircle,
-  AlertTriangle,
   CalendarClock,
   CheckCircle2,
   Pencil,
@@ -15,6 +14,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { T, useLanguage } from "@/components/providers/language-provider";
 import { useApp } from "@/components/providers/app-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { Spinner } from "@/components/ui/loader";
@@ -30,6 +30,7 @@ import {
   cn,
   formatDate,
   formatPrice,
+  formatQuantity,
   getCounts,
   isPriceListed,
 } from "@/lib/utils";
@@ -58,11 +59,6 @@ const summaryStyles: Record<
     icon: CheckCircle2,
     box: "bg-emerald-50 text-emerald-600",
   },
-  low_stock: {
-    label: "Low stock",
-    icon: AlertTriangle,
-    box: "bg-amber-50 text-amber-600",
-  },
   out_of_stock: {
     label: "Out of stock",
     icon: AlertCircle,
@@ -74,6 +70,7 @@ const summaryStyles: Record<
 type StatusFilter = "all" | "unpriced" | StockStatus;
 
 export function StockManager() {
+  const { t, locale } = useLanguage();
   const { pharmacy, saveMedicine, deleteMedicine, importMedicines } = useApp();
   const { toast } = useToast();
 
@@ -160,7 +157,7 @@ export function StockManager() {
     await saveMedicine(input, id);
     toast({
       title: id ? "Medicine updated" : "Medicine added",
-      description: `${input.name.trim()} is now shown on your public stock list.`,
+      description: t("{name} is now shown on your public stock list.", { name: input.name.trim() }),
       variant: "success",
     });
     closeForm();
@@ -173,7 +170,7 @@ export function StockManager() {
       await deleteMedicine(deleteTarget.id);
       toast({
         title: "Medicine removed",
-        description: `${deleteTarget.name} was removed from your stock list.`,
+        description: t("{name} was removed from your stock list.", { name: deleteTarget.name }),
         variant: "success",
       });
       setDeleteTarget(null);
@@ -195,7 +192,7 @@ export function StockManager() {
     await importMedicines(rows);
     toast({
       title: "Weekly stock updated",
-      description: `${rows.length} medicine${rows.length === 1 ? "" : "s"} saved. Your website shows today's date.`,
+      description: t("Medicines saved: {count}. Your website shows today's date.", { count: rows.length }),
       variant: "success",
     });
     setImportOpen(false);
@@ -214,14 +211,13 @@ export function StockManager() {
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
-            Weekly stock
+            {t("Weekly stock")}
           </p>
           <h1 className="mt-2 text-[2rem] font-extrabold leading-none tracking-[-0.04em] text-brand-950 sm:text-[2.35rem]">
-            Medicine stock
+            {t("Medicine stock")}
           </h1>
           <p className="mt-2.5 max-w-xl text-[13.5px] leading-6 text-brand-950/55">
-            Add, update or remove medicines. Every change refreshes the
-            &ldquo;last updated&rdquo; date on your public page.
+            {t("Add, update or remove medicines. Every change refreshes the “last updated” date on your public page.")}
           </p>
         </div>
 
@@ -232,7 +228,7 @@ export function StockManager() {
             className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-brand-950/10 bg-white px-4.5 text-[13px] font-extrabold text-brand-900 shadow-sm transition hover:border-brand-700/20 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           >
             <Upload className="size-4 text-brand-600" />
-            Update from Excel
+            {t("Update from Excel")}
           </button>
           <button
             type="button"
@@ -240,12 +236,12 @@ export function StockManager() {
             className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-brand-800 px-5 text-[13px] font-extrabold text-white shadow-[0_16px_30px_-16px_rgba(16,28,70,0.75)] transition hover:bg-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           >
             <Plus className="size-4" strokeWidth={2.6} />
-            Add medicine
+            {t("Add medicine")}
           </button>
         </div>
       </div>
 
-      <section className="mt-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <section className="mt-6 grid grid-cols-2 gap-3 xl:grid-cols-3 max-xl:[&>:first-child]:col-span-2">
         {summary.map((item) => {
           const meta = summaryStyles[item.key];
           const Icon = meta.icon;
@@ -264,7 +260,7 @@ export function StockManager() {
               </span>
               <div className="min-w-0">
                 <p className="text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-brand-950/40">
-                  {meta.label}
+                  {t(meta.label)}
                 </p>
                 <p className="mt-0.5 text-[1.45rem] font-extrabold leading-none tracking-[-0.03em] text-brand-950 tabular-nums">
                   {item.value}
@@ -286,15 +282,15 @@ export function StockManager() {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search medicine, salt or manufacturer…"
-              aria-label="Search medicine stock"
+              placeholder={t("Search medicine, salt or manufacturer…")}
+              aria-label={t("Search medicine stock")}
               className="h-11 w-full rounded-xl border border-brand-950/10 bg-paper-50/60 pl-10 pr-10 text-[13px] font-semibold text-brand-950 placeholder:font-medium placeholder:text-brand-950/35 transition focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/10"
             />
             {query ? (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                aria-label="Clear search"
+                aria-label={t("Clear search")}
                 className="absolute right-2.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-lg text-brand-950/40 transition hover:bg-brand-50 hover:text-brand-950 focus-visible:outline-2 focus-visible:outline-brand-500"
               >
                 <X className="size-4" />
@@ -306,14 +302,14 @@ export function StockManager() {
             <select
               value={categoryFilter}
               onChange={(event) => setCategoryFilter(event.target.value)}
-              aria-label="Filter by category"
+              aria-label={t("Filter by category")}
               style={selectStyle}
               className="h-11 w-full appearance-none rounded-xl border border-brand-950/10 bg-paper-50/60 pl-3.5 pr-9 text-[12.5px] font-bold text-brand-900 transition focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/10 sm:w-[168px]"
             >
-              <option value="All">All categories</option>
+              <option value="All">{t("All categories")}</option>
               {categories.map((category) => (
                 <option key={category} value={category}>
-                  {category}
+                  {t(category)}
                 </option>
               ))}
             </select>
@@ -323,18 +319,18 @@ export function StockManager() {
               onChange={(event) =>
                 setStatusFilter(event.target.value as StatusFilter)
               }
-              aria-label="Filter by stock status"
+              aria-label={t("Filter by stock status")}
               style={selectStyle}
               className="h-11 w-full appearance-none rounded-xl border border-brand-950/10 bg-paper-50/60 pl-3.5 pr-9 text-[12.5px] font-bold text-brand-900 transition focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/10 sm:w-[142px]"
             >
-              <option value="all">All statuses</option>
+              <option value="all">{t("All statuses")}</option>
               {STOCK_STATUSES.map((status) => (
                 <option key={status} value={status}>
-                  {STATUS_META[status].label}
+                  {t(STATUS_META[status].label)}
                 </option>
               ))}
               {pharmacy.inHospital ? (
-                <option value="unpriced">Price details missing</option>
+                <option value="unpriced">{t("Price details missing")}</option>
               ) : null}
             </select>
           </div>
@@ -346,48 +342,54 @@ export function StockManager() {
               className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-extrabold text-brand-700 transition hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-500"
             >
               <X className="size-3.5" />
-              Clear
+              {t("Clear")}
             </button>
           ) : null}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 pb-1 pt-4 text-[11.5px] font-bold text-brand-950/45 sm:px-6">
           <p>
-            Showing{" "}
-            <span className="text-brand-950/75">{filtered.length}</span> of{" "}
-            <span className="text-brand-950/75">{pharmacy.medicines.length}</span>{" "}
-            medicines
+            <T
+              values={{
+                shown: <span className="text-brand-950/75">{filtered.length}</span>,
+                total: <span className="text-brand-950/75">{pharmacy.medicines.length}</span>,
+              }}
+            >
+              {"Showing {shown} of {total} medicines"}
+            </T>
           </p>
           <p className="inline-flex items-center gap-1.5">
             <CalendarClock className="size-3.5" />
-            Last updated {formatDate(pharmacy.stockUpdatedAt)}
+            {t("Last updated")} {formatDate(pharmacy.stockUpdatedAt, locale)}
           </p>
         </div>
 
         {filtered.length > 0 ? (
           <>
-            <div className="hidden px-6 pb-2 pt-3 text-[10px] font-extrabold uppercase tracking-[0.13em] text-brand-950/35 xl:grid xl:grid-cols-[minmax(0,1fr)_178px_112px_118px_84px] xl:gap-4">
-              <span>Medicine</span>
-              <span>Category</span>
-              <span>Pack size</span>
-              <span>Status</span>
-              <span className="text-right">Actions</span>
+            <div className="hidden px-6 pb-2 pt-3 text-[10px] font-extrabold uppercase tracking-[0.13em] text-brand-950/35 xl:grid xl:grid-cols-[minmax(0,1fr)_160px_104px_168px_84px] xl:gap-4">
+              <span>{t("Medicine")}</span>
+              <span>{t("Category")}</span>
+              <span>{t("Pack size")}</span>
+              <span>{t("Status")}</span>
+              <span className="text-right">{t("Actions")}</span>
             </div>
 
             <ul className="divide-y divide-brand-950/6">
               {filtered.map((medicine) => {
                 const meta = STATUS_META[medicine.status];
+                const statusLabel = [t(meta.label), formatQuantity(medicine.quantity, t)]
+                  .filter(Boolean)
+                  .join(" · ");
                 return (
                   <li
                     key={medicine.id}
-                    className="px-4 py-4 transition hover:bg-paper-50/40 sm:px-6 xl:grid xl:grid-cols-[minmax(0,1fr)_178px_112px_118px_84px] xl:items-center xl:gap-4"
+                    className="px-4 py-4 transition hover:bg-paper-50/40 sm:px-6 xl:grid xl:grid-cols-[minmax(0,1fr)_160px_104px_168px_84px] xl:items-center xl:gap-4"
                   >
                     <div className="flex min-w-0 items-start gap-3">
                       <span
                         className={cn(
                           "mt-0.5 grid size-10 shrink-0 place-items-center rounded-2xl",
                           medicine.status === "in_stock" && "bg-emerald-50 text-emerald-600",
-                          medicine.status === "low_stock" && "bg-amber-50 text-amber-600",
                           medicine.status === "out_of_stock" && "bg-rose-50 text-rose-500",
                         )}
                       >
@@ -400,7 +402,7 @@ export function StockManager() {
                           </p>
                           {medicine.prescriptionRequired ? (
                             <span
-                              title="Prescription required"
+                              title={t("Prescription required")}
                               className="inline-flex items-center rounded-md bg-brand-50 px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wide text-brand-700 ring-1 ring-inset ring-brand-700/10"
                             >
                               Rx
@@ -421,14 +423,14 @@ export function StockManager() {
                           >
                             {[
                               medicine.purchasePrice == null
-                                ? "Purchase price missing"
-                                : `Purchase ${formatPrice(medicine.purchasePrice)}`,
+                                ? t("Purchase price missing")
+                                : t("Purchase {price}", { price: formatPrice(medicine.purchasePrice) }),
                               medicine.salePrice == null
-                                ? "Sale price missing"
-                                : `Sale ${formatPrice(medicine.salePrice)}`,
+                                ? t("Sale price missing")
+                                : t("Sale {price}", { price: formatPrice(medicine.salePrice) }),
                               medicine.manufacturer.trim()
                                 ? ""
-                                : "Manufacturer missing",
+                                : t("Manufacturer missing"),
                             ]
                               .filter(Boolean)
                               .join(" · ")}
@@ -436,7 +438,7 @@ export function StockManager() {
                         ) : null}
                         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold text-brand-950/45 xl:hidden">
                           <span className="rounded-md bg-paper-100 px-2 py-0.5 text-brand-950/65">
-                            {medicine.category}
+                            {t(medicine.category)}
                           </span>
                           {medicine.packSize ? (
                             <span>{medicine.packSize}</span>
@@ -453,7 +455,7 @@ export function StockManager() {
 
                     <div className="hidden xl:block">
                       <span className="inline-flex rounded-lg bg-paper-100 px-2.5 py-1 text-[11px] font-bold leading-4 text-brand-950/65">
-                        {medicine.category}
+                        {t(medicine.category)}
                       </span>
                     </div>
 
@@ -469,7 +471,7 @@ export function StockManager() {
                         )}
                       >
                         <span className={cn("size-1.5 rounded-full", meta.dot)} />
-                        {meta.label}
+                        {statusLabel}
                       </span>
                     </div>
 
@@ -481,13 +483,13 @@ export function StockManager() {
                         )}
                       >
                         <span className={cn("size-1.5 rounded-full", meta.dot)} />
-                        {meta.label}
+                        {statusLabel}
                       </span>
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() => openEdit(medicine)}
-                          aria-label={`Edit ${medicine.name}`}
+                          aria-label={t("Edit {name}", { name: medicine.name })}
                           className="grid size-9 place-items-center rounded-xl border border-brand-950/8 bg-white text-brand-950/55 shadow-sm transition hover:border-brand-700/20 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-brand-500"
                         >
                           <Pencil className="size-4" />
@@ -495,7 +497,7 @@ export function StockManager() {
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(medicine)}
-                          aria-label={`Delete ${medicine.name}`}
+                          aria-label={t("Delete {name}", { name: medicine.name })}
                           className="grid size-9 place-items-center rounded-xl border border-brand-950/8 bg-white text-brand-950/45 shadow-sm transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-rose-400"
                         >
                           <Trash2 className="size-4" />
@@ -507,8 +509,8 @@ export function StockManager() {
                       <button
                         type="button"
                         onClick={() => openEdit(medicine)}
-                        aria-label={`Edit ${medicine.name}`}
-                        title="Edit"
+                        aria-label={t("Edit {name}", { name: medicine.name })}
+                        title={t("Edit")}
                         className="grid size-9 place-items-center rounded-xl text-brand-950/45 transition hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-brand-500"
                       >
                         <Pencil className="size-4" />
@@ -516,8 +518,8 @@ export function StockManager() {
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(medicine)}
-                        aria-label={`Delete ${medicine.name}`}
-                        title="Delete"
+                        aria-label={t("Delete {name}", { name: medicine.name })}
+                        title={t("Delete")}
                         className="grid size-9 place-items-center rounded-xl text-brand-950/40 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-rose-400"
                       >
                         <Trash2 className="size-4" />
@@ -540,13 +542,13 @@ export function StockManager() {
               </span>
               <h2 className="mt-4 text-base font-extrabold text-brand-950">
                 {pharmacy.medicines.length === 0
-                  ? "No medicines yet"
-                  : "No medicines match these filters"}
+                  ? t("No medicines yet")
+                  : t("No medicines match these filters")}
               </h2>
               <p className="mt-1 text-[12.5px] leading-5 text-brand-950/50">
                 {pharmacy.medicines.length === 0
-                  ? "Add your first medicine, or upload an Excel file to build the whole list at once."
-                  : "Try a different search, status or category."}
+                  ? t("Add your first medicine, or upload an Excel file to build the whole list at once.")
+                  : t("Try a different search, status or category.")}
               </p>
               {pharmacy.medicines.length === 0 ? (
                 <button
@@ -555,7 +557,7 @@ export function StockManager() {
                   className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-800 px-4 text-xs font-extrabold text-white transition hover:bg-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
                 >
                   <Plus className="size-4" />
-                  Add medicine
+                  {t("Add medicine")}
                 </button>
               ) : hasFilters ? (
                 <button
@@ -564,7 +566,7 @@ export function StockManager() {
                   className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-800 px-4 text-xs font-extrabold text-white transition hover:bg-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
                 >
                   <X className="size-4" />
-                  Clear filters
+                  {t("Clear filters")}
                 </button>
               ) : null}
             </div>
@@ -574,8 +576,8 @@ export function StockManager() {
         <div className="border-t border-brand-950/8 bg-paper-50/60 px-4 py-4 sm:px-6">
           <p className="text-[11.5px] leading-5 text-brand-950/45">
             {pharmacy.inHospital
-              ? "Changes are saved immediately. The public page shows stock status, purchase price and sale price."
-              : "Changes are saved immediately. The public page shows stock status only. Inside a hospital? Turn on prices in Pharmacy profile, under Drug licence."}
+              ? t("Changes are saved immediately. The public page shows stock status, quantity, purchase price and sale price.")
+              : t("Changes are saved immediately. The public page shows stock status and quantity. Inside a hospital? Turn on prices in Pharmacy profile, under Drug licence.")}
           </p>
         </div>
       </section>
@@ -600,8 +602,8 @@ export function StockManager() {
         onClose={() => {
           if (!deleting) setDeleteTarget(null);
         }}
-        title="Remove this medicine?"
-        description="It will disappear from your public stock list straight away. This cannot be undone."
+        title={t("Remove this medicine?")}
+        description={t("It will disappear from your public stock list straight away. This cannot be undone.")}
         size="sm"
         closeOnBackdrop={!deleting}
         footer={
@@ -612,7 +614,7 @@ export function StockManager() {
               disabled={deleting}
               className="inline-flex h-11 items-center justify-center rounded-2xl border border-brand-950/10 bg-white px-5 text-sm font-extrabold text-brand-900 transition hover:bg-paper-50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-brand-500"
             >
-              Keep medicine
+              {t("Keep medicine")}
             </button>
             <button
               type="button"
@@ -627,7 +629,7 @@ export function StockManager() {
               ) : (
                 <Trash2 className="size-4" />
               )}
-              Remove medicine
+              {t("Remove medicine")}
             </button>
           </>
         }
@@ -647,8 +649,8 @@ export function StockManager() {
                   STATUS_META[deleteTarget.status].dot,
                 )}
               />
-              {STATUS_META[deleteTarget.status].label} ·{" "}
-              {deleteTarget.packSize || "Pack size not set"}
+              {t(STATUS_META[deleteTarget.status].label)} ·{" "}
+              {deleteTarget.packSize || t("Pack size not set")}
             </p>
           </div>
         ) : null}

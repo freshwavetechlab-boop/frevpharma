@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent, type CSSProperties, type ReactNode } from "react";
+import { useLanguage } from "@/components/providers/language-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { TAGLINE_MAX } from "@/lib/design";
 import type { Design } from "@/lib/types";
@@ -61,6 +62,7 @@ export function DesignControls({
   onChange: (patch: Partial<Design>) => void;
   uploadLogo: (file: File) => Promise<string>;
 }) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [uploading, setUploading] = useState(false);
 
@@ -85,14 +87,14 @@ export function DesignControls({
 
   return (
     <div className="min-w-0 space-y-4">
-      <Panel title="Colour">
+      <Panel title={t("Colour")}>
         <div className="flex flex-wrap gap-2.5">
           {COLOURS.map((colour) => (
             <button
               key={colour.name}
               type="button"
-              aria-label={colour.name}
-              title={colour.name}
+              aria-label={t(colour.name)}
+              title={t(colour.name)}
               aria-pressed={design.hue === colour.hue}
               onClick={() => onChange({ hue: colour.hue })}
               style={{ "--site-hue": colour.hue ?? undefined } as CSSProperties}
@@ -105,7 +107,7 @@ export function DesignControls({
           ))}
         </div>
         <label className="mt-4 block text-xs font-extrabold text-brand-900">
-          Or pick any shade
+          {t("Or pick any shade")}
           <input
             type="range"
             min={0}
@@ -121,7 +123,7 @@ export function DesignControls({
         </label>
       </Panel>
 
-      <Panel title="Background">
+      <Panel title={t("Background")}>
         <div className="flex flex-wrap gap-2">
           {TONES.map((tone) => (
             <label
@@ -135,28 +137,28 @@ export function DesignControls({
                 checked={design.tone === tone.value}
                 onChange={() => onChange({ tone: tone.value })}
               />
-              {tone.label}
+              {t(tone.label)}
             </label>
           ))}
         </div>
       </Panel>
 
-      <Panel title="Logo and tagline">
+      <Panel title={t("Logo and tagline")}>
         <div className="flex items-center gap-3">
           {design.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={design.logoUrl}
-              alt="Your logo"
+              alt={t("Your logo")}
               className="size-12 rounded-xl border border-brand-950/10 object-contain"
             />
           ) : null}
           <label className="cursor-pointer rounded-xl border border-brand-950/10 bg-white px-3.5 py-2.5 text-xs font-extrabold text-brand-900 shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-brand-500">
             {uploading
-              ? "Uploading…"
+              ? t("Uploading…")
               : design.logoUrl
-                ? "Change logo"
-                : "Upload logo"}
+                ? t("Change logo")
+                : t("Upload logo")}
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp"
@@ -171,24 +173,24 @@ export function DesignControls({
               onClick={() => onChange({ logoUrl: "" })}
               className="rounded-lg text-xs font-extrabold text-brand-950/60 hover:text-brand-950 focus-visible:outline-2 focus-visible:outline-brand-500"
             >
-              Remove
+              {t("Remove")}
             </button>
           ) : null}
         </div>
         <label className="mt-4 block text-xs font-extrabold text-brand-900">
-          Tagline
+          {t("Tagline")}
           <textarea
             value={design.tagline}
             onChange={(event) => onChange({ tagline: event.target.value })}
             maxLength={TAGLINE_MAX}
             rows={2}
-            placeholder="e.g. Serving Hazratganj families since 1998"
+            placeholder={t("e.g. Serving Hazratganj families since 1998")}
             className="mt-1.5 w-full rounded-xl border border-brand-950/10 bg-paper-50/60 px-3.5 py-2.5 text-sm font-semibold text-brand-950 placeholder:font-medium placeholder:text-brand-950/30 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/10"
           />
         </label>
       </Panel>
 
-      <Panel title="Layout">
+      <Panel title={t("Layout")}>
         <div className="space-y-3.5">
           {TOGGLES.map((toggle) => (
             <label
@@ -204,9 +206,9 @@ export function DesignControls({
                 className="mt-0.5 size-4.5 shrink-0 accent-brand-700"
               />
               <span className="text-[13px] font-extrabold leading-5 text-brand-900">
-                {toggle.label}
+                {t(toggle.label)}
                 <span className="block text-[11.5px] font-medium text-brand-950/60">
-                  {toggle.help}
+                  {t(toggle.help)}
                 </span>
               </span>
             </label>

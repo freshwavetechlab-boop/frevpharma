@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type ChangeEvent } from "react";
 import { AlertCircle, Camera, FileText, Trash2, Upload } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
 import { useApp } from "@/components/providers/app-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { Spinner } from "@/components/ui/loader";
@@ -23,6 +24,7 @@ import type { FileKind, PharmacyFile } from "@/lib/types";
 import { formatDateOnly } from "@/lib/utils";
 
 export function RecordsScreen() {
+  const { t } = useLanguage();
   const { pharmacy, user } = useApp();
   if (!pharmacy || !user) return null;
   const owner = { userId: user.id, pharmacyId: pharmacy.id };
@@ -30,16 +32,15 @@ export function RecordsScreen() {
   return (
     <div className="animate-fade-up">
       <h1 className="text-[2rem] font-extrabold leading-none tracking-[-0.04em] text-brand-950 sm:text-[2.35rem]">
-        Licences and stock photos
+        {t("Licences and stock photos")}
       </h1>
       <p className="mt-2.5 max-w-xl text-sm leading-6 text-brand-950/65">
-        Licences and documents appear on your website as soon as you upload
-        them. Stock photos are only ever visible to you.
+        {t("Licences and documents appear on your website as soon as you upload them. Stock photos are only ever visible to you.")}
       </p>
       <div className="mt-7 grid items-start gap-5 xl:grid-cols-[380px_minmax(0,1fr)]">
         <section className={card}>
           <h2 className="mb-4 text-lg font-extrabold text-brand-950">
-            Licences and documents
+            {t("Licences and documents")}
           </h2>
           <LicenceUploads key={`l-${pharmacy.id}`} owner={owner} />
         </section>
@@ -125,16 +126,17 @@ function takeFiles(event: ChangeEvent<HTMLInputElement>) {
 }
 
 function Status({ error, loading }: { error: string | null; loading: boolean }) {
+  const { t } = useLanguage();
   if (error) {
     return (
       <p role="alert" className="mt-5 text-sm font-semibold text-rose-700">
-        Couldn&apos;t load your files. {error}
+        {t("Couldn't load your files.")} {t(error)}
       </p>
     );
   }
   return loading ? (
     <p className="mt-5 flex items-center gap-2 text-sm text-brand-950/65">
-      <Spinner className="size-4" /> Loading…
+      <Spinner className="size-4" /> {t("Loading…")}
     </p>
   ) : null;
 }
@@ -144,13 +146,14 @@ const card =
 
 /** Also used beside the licence details in the pharmacy profile. */
 export function LicenceUploads({ owner }: { owner: Owner }) {
+  const { t } = useLanguage();
   const { files, error, busy, run, upload, remove } = useFiles(owner, "licence");
   const [label, setLabel] = useState("");
 
   return (
     <div>
       <label htmlFor="licence-label" className={fieldLabel}>
-        Document
+        {t("Document")}
       </label>
       <select
         id="licence-label"
@@ -158,16 +161,16 @@ export function LicenceUploads({ owner }: { owner: Owner }) {
         onChange={(event) => setLabel(event.target.value)}
         className={textInput}
       >
-        <option value="">Choose a document</option>
+        <option value="">{t("Choose a document")}</option>
         {DOCUMENT_TYPES.map((type) => (
-          <option key={type}>{type}</option>
+          <option key={type} value={type}>{t(type)}</option>
         ))}
       </select>
       <label
         className={`${secondaryButton} mt-3 w-full cursor-pointer has-focus-visible:outline-2 has-disabled:opacity-50`}
       >
         {busy ? <Spinner className="size-4" /> : <Upload className="size-4" />}
-        Upload photo or PDF
+        {t("Upload photo or PDF")}
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp,application/pdf"
@@ -189,7 +192,7 @@ export function LicenceUploads({ owner }: { owner: Owner }) {
       {files?.length === 0 ? (
         <p className="mt-4 flex items-center gap-2.5 rounded-lg bg-amber-50 p-3 text-sm font-bold text-amber-900 ring-1 ring-inset ring-amber-600/20">
           <AlertCircle className="size-4 shrink-0" />
-          Licence photo not uploaded. Please upload it.
+          {t("Licence photo not uploaded. Please upload it.")}
         </p>
       ) : null}
       <ul className="mt-5 divide-y divide-brand-950/10 empty:hidden">
@@ -203,14 +206,14 @@ export function LicenceUploads({ owner }: { owner: Owner }) {
                 rel="noreferrer"
                 className="min-w-0 flex-1 break-words text-sm font-extrabold text-brand-950 underline underline-offset-2"
               >
-                {file.label}
+                {t(file.label)}
               </a>
               <button
                 type="button"
                 disabled={busy}
-                aria-label={`Delete ${file.label}`}
+                aria-label={t("Delete {name}", { name: t(file.label) })}
                 onClick={() =>
-                  remove(file, `Delete “${file.label}”? This can't be undone.`)
+                  remove(file, t("Delete “{name}”? This can't be undone.", { name: t(file.label) }))
                 }
                 className="grid size-9 place-items-center rounded-lg text-brand-950/60 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-brand-500"
               >
@@ -231,7 +234,7 @@ export function LicenceUploads({ owner }: { owner: Owner }) {
                 }}
                 className="size-4.5 accent-brand-500"
               />
-              Show on my website
+              {t("Show on my website")}
             </label>
           </li>
         ))}
@@ -241,6 +244,7 @@ export function LicenceUploads({ owner }: { owner: Owner }) {
 }
 
 function StockPhotos({ owner }: { owner: Owner }) {
+  const { t, locale } = useLanguage();
   const { files, error, busy, upload, remove } = useFiles(owner, "stock");
   const [date, setDate] = useState(todayInIndia);
 
@@ -253,11 +257,11 @@ function StockPhotos({ owner }: { owner: Owner }) {
 
   return (
     <section className={card}>
-      <h2 className="text-lg font-extrabold text-brand-950">Stock photos</h2>
+      <h2 className="text-lg font-extrabold text-brand-950">{t("Stock photos")}</h2>
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="sm:w-48">
           <label htmlFor="stock-date" className={fieldLabel}>
-            Date
+            {t("Date")}
           </label>
           <input
             id="stock-date"
@@ -272,7 +276,7 @@ function StockPhotos({ owner }: { owner: Owner }) {
           className={`${primaryButton} cursor-pointer has-focus-visible:outline-2 has-disabled:opacity-50`}
         >
           {busy ? <Spinner className="size-4" /> : <Camera className="size-4" />}
-          Add photos
+          {t("Add photos")}
           <input
             type="file"
             multiple
@@ -285,7 +289,10 @@ function StockPhotos({ owner }: { owner: Owner }) {
               void upload(
                 list,
                 { label: "", takenOn: date },
-                `${list.length} photo${list.length === 1 ? "" : "s"} added for ${formatDateOnly(date)}`,
+                t("Photos added for {date}: {count}", {
+                  count: list.length,
+                  date: formatDateOnly(date, locale),
+                }),
               );
             }}
           />
@@ -295,19 +302,18 @@ function StockPhotos({ owner }: { owner: Owner }) {
       <Status error={error} loading={files === null} />
       {files?.length === 0 ? (
         <p className="mt-6 text-sm leading-6 text-brand-950/65">
-          No photos yet. Take one of your shelves each day or week, and
-          they&apos;ll be kept here by date.
+          {t("No photos yet. Take one of your shelves each day or week, and they'll be kept here by date.")}
         </p>
       ) : null}
 
       {[...weeks].map(([week, photos]) => (
         <div key={week} className="mt-7">
           <h3 className="border-b border-brand-950/10 pb-2 text-sm font-extrabold text-brand-950">
-            Week of {formatDateOnly(week)}
+            {t("Week of {date}", { date: formatDateOnly(week, locale) })}
           </h3>
           <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {photos.map((photo) => {
-              const day = formatDateOnly(photo.takenOn);
+              const day = formatDateOnly(photo.takenOn, locale);
               return (
                 <li key={photo.id}>
                   <a
@@ -319,7 +325,7 @@ function StockPhotos({ owner }: { owner: Owner }) {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={photo.url}
-                      alt={`Stock on ${day}`}
+                      alt={t("Stock on {date}", { date: day })}
                       loading="lazy"
                       className="aspect-4/3 w-full object-cover"
                     />
@@ -331,11 +337,11 @@ function StockPhotos({ owner }: { owner: Owner }) {
                     <button
                       type="button"
                       disabled={busy}
-                      aria-label={`Delete photo from ${day}`}
+                      aria-label={t("Delete photo from {date}", { date: day })}
                       onClick={() =>
                         remove(
                           photo,
-                          `Delete this photo from ${day}? This can't be undone.`,
+                          t("Delete this photo from {date}? This can't be undone.", { date: day }),
                         )
                       }
                       className="grid size-9 place-items-center rounded-lg text-brand-950/60 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-brand-500"

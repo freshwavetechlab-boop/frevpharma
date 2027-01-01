@@ -1,3 +1,6 @@
+"use client";
+
+import { useLanguage } from "@/components/providers/language-provider";
 import { cn } from "@/lib/utils";
 
 export function Spinner({ className }: { className?: string }) {
@@ -13,6 +16,7 @@ export function Spinner({ className }: { className?: string }) {
 }
 
 export function FullPageLoader({ label = "Loading…" }: { label?: string }) {
+  const { t } = useLanguage();
   return (
     <div className="grid min-h-dvh place-items-center bg-paper-50 px-6">
       <div className="flex flex-col items-center gap-4 text-center">
@@ -25,7 +29,7 @@ export function FullPageLoader({ label = "Loading…" }: { label?: string }) {
             />
           </svg>
         </span>
-        <p className="text-sm font-semibold text-brand-950/60">{label}</p>
+        <p className="text-sm font-semibold text-brand-950/60">{t(label)}</p>
       </div>
     </div>
   );

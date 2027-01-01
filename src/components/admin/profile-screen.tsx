@@ -22,6 +22,7 @@ import {
   Upload,
   UserRoundCheck,
 } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
 import { LicenceUploads } from "@/components/admin/records-screen";
 import { useApp } from "@/components/providers/app-provider";
 import { useToast } from "@/components/providers/toast-provider";
@@ -111,6 +112,7 @@ function Field({
   className?: string;
   children: ReactNode;
 }) {
+  const { t } = useLanguage();
   return (
     <div className={className}>
       <label
@@ -123,7 +125,7 @@ function Field({
       {children}
       {error ? (
         <p className="mt-1.5 text-[11.5px] font-semibold leading-4 text-rose-600">
-          {error}
+          {t(error)}
         </p>
       ) : helper ? (
         <p className="mt-1.5 text-[11px] leading-4 text-brand-950/40">
@@ -183,6 +185,7 @@ export function ProfileScreen() {
 }
 
 function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
+  const { t } = useLanguage();
   const { mode, saveProfile, uploadImage, user } = useApp();
   const { toast } = useToast();
 
@@ -371,14 +374,13 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
-            Public page details
+            {t("Public page details")}
           </p>
           <h1 className="mt-2 text-[2rem] font-extrabold leading-none tracking-[-0.04em] text-brand-950 sm:text-[2.35rem]">
-            Pharmacy profile
+            {t("Pharmacy profile")}
           </h1>
           <p className="mt-2.5 max-w-xl text-[13.5px] leading-6 text-brand-950/55">
-            Keep these details exactly as they appear on your drug licence and
-            pharmacist registration — they are shown publicly on your page.
+            {t("Keep these details exactly as they appear on your drug licence and pharmacist registration — they are shown publicly on your page.")}
           </p>
         </div>
 
@@ -390,7 +392,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
             className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-brand-950/10 bg-white px-4.5 text-[13px] font-extrabold text-brand-900 shadow-sm transition hover:border-brand-700/20 hover:bg-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           >
             <RotateCcw className="size-4 text-brand-600" />
-            Reset changes
+            {t("Reset changes")}
           </button>
           <button
             type="submit"
@@ -401,12 +403,12 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
             {saving ? (
               <>
                 <Spinner className="size-4" />
-                Saving…
+                {t("Saving…")}
               </>
             ) : (
               <>
                 <Save className="size-4" />
-                Save changes
+                {t("Save changes")}
               </>
             )}
           </button>
@@ -417,8 +419,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
         <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-amber-600/15 bg-amber-50/70 px-4 py-3 text-[12px] font-semibold leading-5 text-amber-900">
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <p>
-            Demo mode is on. Profile changes are saved in this browser only and
-            are not sent to a server.
+            {t("Demo mode is on. Profile changes are saved in this browser only and are not sent to a server.")}
           </p>
         </div>
       ) : null}
@@ -430,7 +431,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
             className="flex items-start gap-2.5 rounded-2xl bg-rose-50 px-4 py-3 text-[12.5px] font-semibold leading-5 text-rose-700 ring-1 ring-inset ring-rose-600/10"
           >
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
-            <p>{formError}</p>
+            <p>{t(formError)}</p>
           </div>
         ) : null}
 
@@ -442,11 +443,10 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
               </span>
               <div>
                 <h2 className="text-[16px] font-extrabold tracking-[-0.02em] text-brand-950">
-                  Public page status
+                  {t("Public page status")}
                 </h2>
                 <p className="mt-0.5 max-w-lg text-[12px] leading-5 text-brand-950/50">
-                  When published, customers can open your page from the counter
-                  QR code or a shared link. Unpublish to hide it from visitors.
+                  {t("When published, customers can open your page from the counter QR code or a shared link. Unpublish to hide it from visitors.")}
                 </p>
               </div>
             </div>
@@ -478,7 +478,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                   form.isPublished ? "text-brand-800" : "text-brand-950/50",
                 )}
               >
-                {form.isPublished ? "Published" : "Hidden"}
+                {form.isPublished ? t("Published") : t("Hidden")}
               </span>
             </label>
           </div>
@@ -486,21 +486,20 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
           {!form.isPublished ? (
             <p className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 px-3.5 py-2.5 text-[11.5px] font-semibold leading-5 text-amber-900 ring-1 ring-inset ring-amber-600/10">
               <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
-              Your public page is currently hidden. Save changes after turning
-              this switch on to publish it.
+              {t("Your public page is currently hidden. Save changes after turning this switch on to publish it.")}
             </p>
           ) : null}
         </section>
 
         <SectionCard
           icon={<Store className="size-5" />}
-          title="Pharmacy details"
-          description="The name customers see at the top of your public page."
+          title={t("Pharmacy details")}
+          description={t("The name customers see at the top of your public page.")}
         >
           <div className="grid gap-4 md:grid-cols-[1.25fr_0.75fr]">
             <Field
               id="profile-name"
-              label="Pharmacy name"
+              label={t("Pharmacy name")}
               required
               error={errors.name}
             >
@@ -509,7 +508,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                 type="text"
                 value={form.name}
                 onChange={(event) => update("name", event.target.value)}
-                placeholder="e.g. Sharma Medical Store"
+                placeholder={t("e.g. Sharma Medical Store")}
                 autoComplete="organization"
                 aria-invalid={Boolean(errors.name)}
                 className={inputClass(Boolean(errors.name))}
@@ -518,10 +517,10 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
 
             <Field
               id="profile-phone"
-              label="Phone number"
+              label={t("Phone number")}
               required
               error={errors.phone}
-              helper="Shown on the public page so customers can call ahead."
+              helper={t("Shown on the public page so customers can call ahead.")}
             >
               <input
                 id="profile-phone"
@@ -529,7 +528,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                 inputMode="tel"
                 value={form.phone}
                 onChange={(event) => update("phone", event.target.value)}
-                placeholder="10-digit mobile number"
+                placeholder={t("10-digit mobile number")}
                 autoComplete="tel"
                 aria-invalid={Boolean(errors.phone)}
                 className={inputClass(Boolean(errors.phone))}
@@ -541,13 +540,13 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
         <SectionCard
           id="licence"
           icon={<ShieldCheck className="size-5" />}
-          title="Drug licence"
-          description="Shown in the ‘Drug licence’ card on your public page."
+          title={t("Drug licence")}
+          description={t("Shown in the ‘Drug licence’ card on your public page.")}
         >
           <div className="grid gap-4 md:grid-cols-2">
             <Field
               id="profile-licenceType"
-              label="Licence type"
+              label={t("Licence type")}
               required
               error={errors.licenceType}
             >
@@ -560,7 +559,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
               >
                 {licenceOptions.map((type) => (
                   <option key={type} value={type}>
-                    {type}
+                    {t(type)}
                   </option>
                 ))}
               </select>
@@ -568,7 +567,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
 
             <Field
               id="profile-licenceNumber"
-              label="Licence number"
+              label={t("Licence number")}
               required
               error={errors.licenceNumber}
             >
@@ -577,7 +576,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                 type="text"
                 value={form.licenceNumber}
                 onChange={(event) => update("licenceNumber", event.target.value)}
-                placeholder="As printed on the licence"
+                placeholder={t("As printed on the licence")}
                 autoComplete="off"
                 aria-invalid={Boolean(errors.licenceNumber)}
                 className={inputClass(Boolean(errors.licenceNumber))}
@@ -586,7 +585,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
 
             <Field
               id="profile-licenceHolder"
-              label="Licence holder"
+              label={t("Licence holder")}
               required
               error={errors.licenceHolder}
             >
@@ -595,7 +594,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                 type="text"
                 value={form.licenceHolder}
                 onChange={(event) => update("licenceHolder", event.target.value)}
-                placeholder="Name on the licence"
+                placeholder={t("Name on the licence")}
                 autoComplete="off"
                 aria-invalid={Boolean(errors.licenceHolder)}
                 className={inputClass(Boolean(errors.licenceHolder))}
@@ -604,8 +603,8 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
 
             <Field
               id="profile-licenceValidUntil"
-              label="Valid until"
-              helper="Leave blank if you don't want to show a validity date."
+              label={t("Valid until")}
+              helper={t("Leave blank if you don't want to show a validity date.")}
             >
               <input
                 id="profile-licenceValidUntil"
@@ -620,8 +619,8 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
 
             <Field
               id="profile-issuingAuthority"
-              label="Issuing authority"
-              helper="For example: Drug Inspector and district."
+              label={t("Issuing authority")}
+              helper={t("For example: Drug Inspector and district.")}
               className="md:col-span-2"
             >
               <input
@@ -631,7 +630,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                 onChange={(event) =>
                   update("issuingAuthority", event.target.value)
                 }
-                placeholder="Office that issued the licence"
+                placeholder={t("Office that issued the licence")}
                 autoComplete="off"
                 className={inputClass()}
               />
@@ -646,22 +645,20 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
             />
             <span>
               <span className="block text-sm font-extrabold text-brand-950">
-                This pharmacy is inside a hospital
+                {t("This pharmacy is inside a hospital")}
               </span>
               <span className="mt-1 block text-[13px] leading-5 text-brand-950/65">
-                Adds purchase price and sale price to your stock. Both are
-                shown publicly on your website.
+                {t("Adds purchase price and sale price to your stock. Both are shown publicly on your website.")}
               </span>
             </span>
           </label>
           {user ? (
             <div className="mt-5 border-t border-brand-950/8 pt-5">
               <h3 className="text-sm font-extrabold text-brand-950">
-                Upload your licence
+                {t("Upload your licence")}
               </h3>
               <p className="mb-4 mt-1 text-[13px] leading-5 text-brand-950/65">
-                Add a photo or PDF of your drug licence and any other document.
-                They appear on your website straight away.
+                {t("Add a photo or PDF of your drug licence and any other document. They appear on your website straight away.")}
               </p>
               <LicenceUploads
                 owner={{ userId: user.id, pharmacyId: pharmacy.id }}
@@ -673,8 +670,8 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
         <SectionCard
           id="pharmacist"
           icon={<UserRoundCheck className="size-5" />}
-          title="Registered pharmacist"
-          description="Name, registration number and photo are shown publicly."
+          title={t("Registered pharmacist")}
+          description={t("Name, registration number and photo are shown publicly.")}
         >
           <div className="flex flex-col gap-4 rounded-2xl border border-brand-950/8 bg-paper-50/60 p-4 sm:flex-row sm:items-center">
             <div className="relative h-[124px] w-[104px] shrink-0 overflow-hidden rounded-3xl bg-brand-100 ring-1 ring-brand-950/8">
@@ -682,7 +679,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={previewPhoto}
-                  alt="Pharmacist photo preview"
+                  alt={t("Pharmacist photo preview")}
                   className="size-full object-cover"
                 />
               ) : (
@@ -692,7 +689,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
               )}
               {pendingPhoto ? (
                 <span className="absolute left-1.5 top-1.5 rounded-full bg-brand-900/85 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.1em] text-white">
-                  New
+                  {t("New")}
                 </span>
               ) : null}
             </div>
@@ -700,27 +697,26 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-2 text-xs font-extrabold text-brand-900">
                 <Camera className="size-4 text-brand-600" />
-                Pharmacist photo
+                {t("Pharmacist photo")}
               </p>
               <p className="mt-1 max-w-md text-[11.5px] leading-5 text-brand-950/45">
-                A clear, recent passport-style photo works best. JPG, PNG or
-                WebP, up to 5 MB. The image is resized before saving.
+                {t("A clear, recent passport-style photo works best. JPG, PNG or WebP, up to 5 MB. The image is resized before saving.")}
               </p>
               {!previewPhoto ? (
                 <p className="mt-2 flex items-center gap-1.5 text-[13px] font-bold text-amber-800">
                   <AlertCircle className="size-4 shrink-0" />
-                  Photo not uploaded. Please upload it.
+                  {t("Photo not uploaded. Please upload it.")}
                 </p>
               ) : null}
               {pendingPhoto ? (
                 <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800 ring-1 ring-inset ring-amber-600/15">
                   <ImagePlus className="size-3.5" />
-                  New photo selected — save changes to publish it.
+                  {t("New photo selected — save changes to publish it.")}
                 </p>
               ) : null}
               {errors.photo ? (
                 <p className="mt-2 text-[11.5px] font-semibold text-rose-600">
-                  {errors.photo}
+                  {t(errors.photo)}
                 </p>
               ) : null}
 
@@ -740,7 +736,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                   className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-brand-950/10 bg-white px-3.5 text-xs font-extrabold text-brand-900 shadow-sm transition hover:border-brand-700/25 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
                 >
                   <Upload className="size-3.5 text-brand-600" />
-                  {pendingPhoto ? "Choose a different photo" : "Upload photo"}
+                  {pendingPhoto ? t("Choose a different photo") : t("Upload photo")}
                 </button>
                 {pendingPhoto ? (
                   <button
@@ -752,7 +748,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                     disabled={saving}
                     className="inline-flex h-10 items-center justify-center rounded-xl px-3.5 text-xs font-extrabold text-brand-950/50 transition hover:bg-white hover:text-brand-900 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-brand-500"
                   >
-                    Cancel new photo
+                    {t("Cancel new photo")}
                   </button>
                 ) : null}
               </div>
@@ -762,7 +758,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
           <div className="mt-5 grid gap-4 md:grid-cols-2">
             <Field
               id="profile-pharmacistName"
-              label="Pharmacist's name"
+              label={t("Pharmacist's name")}
               required
               error={errors.pharmacistName}
             >
@@ -773,7 +769,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                 onChange={(event) =>
                   update("pharmacistName", event.target.value)
                 }
-                placeholder="Full name as on the registration"
+                placeholder={t("Full name as on the registration")}
                 autoComplete="off"
                 aria-invalid={Boolean(errors.pharmacistName)}
                 className={inputClass(Boolean(errors.pharmacistName))}
@@ -782,7 +778,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
 
             <Field
               id="profile-pharmacistRegistrationNumber"
-              label="Registration number"
+              label={t("Registration number")}
               required
               error={errors.pharmacistRegistrationNumber}
             >
@@ -793,7 +789,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                 onChange={(event) =>
                   update("pharmacistRegistrationNumber", event.target.value)
                 }
-                placeholder="State pharmacy council registration no."
+                placeholder={t("State pharmacy council registration no.")}
                 autoComplete="off"
                 aria-invalid={Boolean(errors.pharmacistRegistrationNumber)}
                 className={inputClass(Boolean(errors.pharmacistRegistrationNumber))}
@@ -802,8 +798,8 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
 
             <Field
               id="profile-pharmacistQualification"
-              label="Qualification"
-              helper="For example: B.Pharm, Registered Pharmacist."
+              label={t("Qualification")}
+              helper={t("For example: B.Pharm, Registered Pharmacist.")}
               className="md:col-span-2"
             >
               <input
@@ -813,7 +809,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                 onChange={(event) =>
                   update("pharmacistQualification", event.target.value)
                 }
-                placeholder="Qualification shown on the public page"
+                placeholder={t("Qualification shown on the public page")}
                 autoComplete="off"
                 className={inputClass()}
               />
@@ -824,13 +820,13 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
         <SectionCard
           id="address"
           icon={<MapPin className="size-5" />}
-          title="Pharmacy address"
-          description="The premises address shown on your public page and used for directions."
+          title={t("Pharmacy address")}
+          description={t("The premises address shown on your public page and used for directions.")}
         >
           <div className="grid gap-4 md:grid-cols-2">
             <Field
               id="profile-addressLine1"
-              label="Address line 1"
+              label={t("Address line 1")}
               required
               error={errors.addressLine1}
               className="md:col-span-2"
@@ -842,7 +838,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                 onChange={(event) =>
                   update("addressLine1", event.target.value)
                 }
-                placeholder="Shop / building number and street"
+                placeholder={t("Shop / building number and street")}
                 autoComplete="address-line1"
                 aria-invalid={Boolean(errors.addressLine1)}
                 className={inputClass(Boolean(errors.addressLine1))}
@@ -851,8 +847,8 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
 
             <Field
               id="profile-addressLine2"
-              label="Address line 2"
-              helper="Optional landmark or locality."
+              label={t("Address line 2")}
+              helper={t("Optional landmark or locality.")}
               className="md:col-span-2"
             >
               <input
@@ -862,7 +858,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                 onChange={(event) =>
                   update("addressLine2", event.target.value)
                 }
-                placeholder="Landmark, locality or market"
+                placeholder={t("Landmark, locality or market")}
                 autoComplete="address-line2"
                 className={inputClass()}
               />
@@ -870,7 +866,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
 
             <Field
               id="profile-city"
-              label="City / district"
+              label={t("City / district")}
               required
               error={errors.city}
             >
@@ -879,7 +875,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                 type="text"
                 value={form.city}
                 onChange={(event) => update("city", event.target.value)}
-                placeholder="City or district"
+                placeholder={t("City or district")}
                 autoComplete="address-level2"
                 aria-invalid={Boolean(errors.city)}
                 className={inputClass(Boolean(errors.city))}
@@ -888,7 +884,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
 
             <Field
               id="profile-state"
-              label="State"
+              label={t("State")}
               required
               error={errors.state}
             >
@@ -901,16 +897,16 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                 style={selectStyle}
                 className={cn(inputClass(Boolean(errors.state)), "appearance-none pr-10")}
               >
-                <option value="">Select state</option>
+                <option value="">{t("Select state")}</option>
                 {INDIAN_STATES.map((state) => (
-                  <option key={state}>{state}</option>
+                  <option key={state} value={state}>{t(state)}</option>
                 ))}
               </select>
             </Field>
 
             <Field
               id="profile-pincode"
-              label="PIN code"
+              label={t("PIN code")}
               required
               error={errors.pincode}
             >
@@ -920,7 +916,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                 inputMode="numeric"
                 value={form.pincode}
                 onChange={(event) => update("pincode", event.target.value)}
-                placeholder="6-digit PIN code"
+                placeholder={t("6-digit PIN code")}
                 autoComplete="postal-code"
                 aria-invalid={Boolean(errors.pincode)}
                 className={inputClass(Boolean(errors.pincode))}
@@ -948,12 +944,12 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
             </span>
             <div>
               <p className="text-[13px] font-extrabold text-brand-950">
-                {saved ? "All changes saved" : "Ready when you are"}
+                {saved ? t("All changes saved") : t("Ready when you are")}
               </p>
               <p className="mt-0.5 text-[11.5px] leading-5 text-brand-950/45">
                 {saved
-                  ? "Your public page now shows the details above."
-                  : "Saved details appear on your public page straight away."}
+                  ? t("Your public page now shows the details above.")
+                  : t("Saved details appear on your public page straight away.")}
               </p>
             </div>
           </div>
@@ -966,7 +962,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
               className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-brand-950/10 bg-white px-4.5 text-[13px] font-extrabold text-brand-900 transition hover:bg-paper-50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-brand-500"
             >
               <RotateCcw className="size-4 text-brand-600" />
-              Reset changes
+              {t("Reset changes")}
             </button>
             <button
               type="submit"
@@ -976,12 +972,12 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
               {saving ? (
                 <>
                   <Spinner className="size-4" />
-                  Saving…
+                  {t("Saving…")}
                 </>
               ) : (
                 <>
                   <Save className="size-4" />
-                  Save changes
+                  {t("Save changes")}
                 </>
               )}
             </button>

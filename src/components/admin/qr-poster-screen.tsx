@@ -16,6 +16,7 @@ import {
   ScanLine,
   Smartphone,
 } from "lucide-react";
+import { T, useLanguage } from "@/components/providers/language-provider";
 import { useApp } from "@/components/providers/app-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { Spinner } from "@/components/ui/loader";
@@ -54,6 +55,7 @@ export function QrPosterScreen() {
 }
 
 function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [siteUrl, setSiteUrl] = useState("");
   const [posterQr, setPosterQr] = useState("");
@@ -148,15 +150,13 @@ function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-brand-600">
-            Counter display
+            {t("Counter display")}
           </p>
           <h1 className="mt-2 text-[2rem] font-extrabold leading-none tracking-[-0.04em] text-brand-950 sm:text-[2.35rem]">
-            QR poster
+            {t("QR poster")}
           </h1>
           <p className="mt-2.5 max-w-xl text-[13.5px] leading-6 text-brand-950/55">
-            Put this poster at your billing counter. Customers scan it to open
-            your public page with your licence, pharmacist and weekly medicine
-            stock.
+            {t("Put this poster at your billing counter. Customers scan it to open your public page with your licence, pharmacist and weekly medicine stock.")}
           </p>
         </div>
 
@@ -168,7 +168,7 @@ function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
             className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-brand-950/10 bg-white px-4.5 text-[13px] font-extrabold text-brand-900 shadow-sm transition hover:border-brand-700/20 disabled:cursor-wait disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           >
             <Printer className="size-4 text-brand-600" />
-            Print poster
+            {t("Print poster")}
           </button>
           <button
             type="button"
@@ -183,7 +183,7 @@ function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
             ) : (
               <Download className="size-4" />
             )}
-            {downloading ? "Creating PNG…" : "Download PNG"}
+            {downloading ? t("Creating PNG…") : t("Download PNG")}
           </button>
         </div>
       </div>
@@ -201,19 +201,17 @@ function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
           <div className="relative flex flex-col items-center">
             <div className="mb-4 flex items-center gap-2 rounded-full bg-white/70 px-3 py-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.13em] text-brand-800 ring-1 ring-inset ring-brand-950/6 backdrop-blur-sm">
               <ScanLine className="size-3.5" />
-              Poster preview · A4 portrait
+              {t("Poster preview · A4 portrait")}
             </div>
 
             <PosterPreview
               pharmacy={pharmacy}
               qrDataUrl={posterQr}
-              scanTarget={displayUrl(siteUrl) || "Loading address…"}
+              scanTarget={displayUrl(siteUrl) || t("Loading address…")}
             />
 
             <p className="mt-4 max-w-md text-center text-[11.5px] leading-5 text-brand-950/45">
-              The printed poster fills an A4 sheet with a 10 mm margin. The PNG
-              download is 1200 × 1600 px, ready for WhatsApp or a local print
-              shop.
+              {t("The printed poster fills an A4 sheet with a 10 mm margin. The PNG download is 1200 × 1600 px, ready for WhatsApp or a local print shop.")}
             </p>
           </div>
         </section>
@@ -226,10 +224,10 @@ function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
               </span>
               <div>
                 <h2 className="text-[16px] font-extrabold tracking-[-0.02em] text-brand-950">
-                  Your public link
+                  {t("Your public link")}
                 </h2>
                 <p className="mt-0.5 text-[12px] leading-5 text-brand-950/50">
-                  The QR code opens this address.
+                  {t("The QR code opens this address.")}
                 </p>
               </div>
             </div>
@@ -237,13 +235,13 @@ function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
             <div className="mt-5 rounded-2xl border border-brand-950/8 bg-paper-50 p-3.5">
               <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-brand-950/40">
                 <QrCode className="size-3.5" />
-                Page address
+                {t("Page address")}
               </p>
               <p
                 ref={linkRef}
                 className="mt-1.5 select-all break-all text-[13px] font-extrabold leading-5 text-brand-800"
               >
-                {publicUrl ? displayUrl(publicUrl) : "Loading address…"}
+                {publicUrl ? displayUrl(publicUrl) : t("Loading address…")}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
@@ -259,7 +257,7 @@ function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
                   ) : (
                     <Copy className="size-3.5 text-brand-600" />
                   )}
-                  {copied ? "Copied" : "Copy link"}
+                  {copied ? t("Copied") : t("Copy link")}
                 </button>
                 <Link
                   href={`/${pharmacy.slug}`}
@@ -268,7 +266,7 @@ function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
                   className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-brand-950/10 bg-white px-3 text-[11.5px] font-extrabold text-brand-900 shadow-sm transition hover:border-brand-700/25 focus-visible:outline-2 focus-visible:outline-brand-500"
                 >
                   <ExternalLink className="size-3.5 text-brand-600" />
-                  Open page
+                  {t("Open page")}
                 </Link>
               </div>
             </div>
@@ -277,15 +275,13 @@ function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
               <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-600/15 bg-amber-50/70 px-3.5 py-3 text-[11.5px] font-semibold leading-5 text-amber-900">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0" />
                 <p>
-                  Your public page is hidden, so this QR will show an
-                  unavailable message.{" "}
+                  {t("Your public page is hidden, so this QR will show an unavailable message.")}{" "}
                   <Link
                     href={`/${pharmacy.slug}/admin/profile`}
                     className="font-extrabold underline underline-offset-2"
                   >
-                    Publish it in Pharmacy profile
-                  </Link>{" "}
-                  before printing.
+                    {t("Publish it in Pharmacy profile before printing")}
+                  </Link>
                 </p>
               </div>
             ) : null}
@@ -294,12 +290,17 @@ function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
               <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-600/15 bg-amber-50/70 px-3.5 py-3 text-[11.5px] font-semibold leading-5 text-amber-900">
                 <Smartphone className="mt-0.5 size-4 shrink-0" />
                 <p>
-                  This QR currently points to a local address, which only works
-                  on this computer. Deploy the app and set{" "}
-                  <code className="rounded bg-white/70 px-1 py-0.5 text-[10.5px] font-bold ring-1 ring-inset ring-amber-600/10">
-                    NEXT_PUBLIC_SITE_URL
-                  </code>{" "}
-                  before printing posters for customers.
+                  <T
+                    values={{
+                      setting: (
+                        <code className="rounded bg-white/70 px-1 py-0.5 text-[10.5px] font-bold ring-1 ring-inset ring-amber-600/10">
+                          NEXT_PUBLIC_SITE_URL
+                        </code>
+                      ),
+                    }}
+                  >
+                    {"This QR currently points to a local address, which only works on this computer. Deploy the app and set {setting} before printing posters for customers."}
+                  </T>
                 </p>
               </div>
             ) : null}
@@ -312,10 +313,10 @@ function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
               </span>
               <div>
                 <h2 className="text-[16px] font-extrabold tracking-[-0.02em] text-brand-950">
-                  How to use it
+                  {t("How to use it")}
                 </h2>
                 <p className="mt-0.5 text-[12px] leading-5 text-brand-950/50">
-                  A few simple steps for the counter.
+                  {t("A few simple steps for the counter.")}
                 </p>
               </div>
             </div>
@@ -323,16 +324,16 @@ function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
             <ol className="mt-5 space-y-4">
               {[
                 {
-                  title: "Print on A4 paper",
-                  body: "Use “Print poster” for a full-page A4 sheet, or download the PNG and print it at any size.",
+                  title: t("Print on A4 paper"),
+                  body: t("Use “Print poster” for a full-page A4 sheet, or download the PNG and print it at any size."),
                 },
                 {
-                  title: "Place it where customers pay",
-                  body: "A spot beside the billing counter or on the shop window works well.",
+                  title: t("Place it where customers pay"),
+                  body: t("A spot beside the billing counter or on the shop window works well."),
                 },
                 {
-                  title: "Keep stock updated weekly",
-                  body: "The QR never changes. Update your stock list every week so the page stays useful.",
+                  title: t("Keep stock updated weekly"),
+                  body: t("The QR never changes. Update your stock list every week so the page stays useful."),
                 },
               ].map((step, index) => (
                 <li key={step.title} className="flex items-start gap-3">
@@ -370,6 +371,7 @@ function PosterPreview({
     <div
       id="qr-poster-print"
       style={{ containerType: "inline-size" }}
+      lang="en"
       className="relative aspect-[3/4] w-full max-w-[560px] overflow-hidden rounded-3xl bg-paper-50 text-brand-950 shadow-lift ring-1 ring-brand-950/10"
     >
       {/* Navy header */}

@@ -10,6 +10,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
 import { Modal } from "@/components/ui/modal";
 import { Spinner } from "@/components/ui/loader";
 import { STATUS_META } from "@/lib/constants";
@@ -32,6 +33,7 @@ const EXAMPLE: MedicineInput = {
   packSize: "15 tablets",
   category: "Fever & Pain",
   status: "in_stock",
+  quantity: 40,
   prescriptionRequired: false,
   purchasePrice: 12.5,
   salePrice: 16,
@@ -59,7 +61,7 @@ async function downloadStock({ medicines, inHospital, slug }: Pharmacy) {
     ],
     {
       stickyRowsCount: 1,
-      columns: [28, 40, 28, 20, 24, 14, 22, 16, 16]
+      columns: [28, 40, 28, 20, 24, 14, 18, 22, 16, 16]
         .slice(0, headings.length)
         .map((width) => ({ width })),
     },
@@ -87,6 +89,7 @@ function StockImportDialog({
   onClose,
   onImport,
 }: Omit<StockImportProps, "open">) {
+  const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
   const [parsed, setParsed] = useState<StockFile | null>(null);
   const [markMissing, setMarkMissing] = useState(false);
@@ -124,7 +127,7 @@ function StockImportDialog({
 
     try {
       setParsed(
-        readStockTable(await readTable(file), pharmacy.medicines, showPrices),
+        readStockTable(await readTable(file), pharmacy.medicines, showPrices, t),
       );
     } catch {
       setFileError(
@@ -182,8 +185,8 @@ function StockImportDialog({
     <Modal
       open
       onClose={handleClose}
-      title="Weekly stock update"
-      description="Update your whole stock list from one Excel file."
+      title={t("Weekly stock update")}
+      description={t("Update your whole stock list from one Excel file.")}
       size="lg"
       closeOnBackdrop={!importing}
       footer={
@@ -194,7 +197,7 @@ function StockImportDialog({
             disabled={importing}
             className="inline-flex h-11 items-center justify-center rounded-2xl border border-brand-950/10 bg-white px-5 text-sm font-extrabold text-brand-900 transition hover:bg-paper-50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-brand-500"
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="button"
@@ -207,14 +210,14 @@ function StockImportDialog({
             {importing ? (
               <>
                 <Spinner className="size-4" />
-                Updating…
+                {t("Updating…")}
               </>
             ) : (
               <>
                 <Upload className="size-4" />
                 {parsed && parsed.rows.length > 0
-                  ? `Save ${parsed.rows.length} medicine${parsed.rows.length === 1 ? "" : "s"}`
-                  : "Save stock"}
+                  ? t("Save medicines ({count})", { count: parsed.rows.length })
+                  : t("Save stock")}
               </>
             )}
           </button>
@@ -228,19 +231,18 @@ function StockImportDialog({
               <ol className="list-inside list-decimal">
                 <li>
                   {pharmacy.medicines.length
-                    ? "Download your current stock as an Excel file."
-                    : "Download the Excel file. It has one example row to replace."}
+                    ? t("Download your current stock as an Excel file.")
+                    : t("Download the Excel file. It has one example row to replace.")}
                 </li>
                 <li>
                   {showPrices
-                    ? "Change status or prices, and add new medicines at the bottom."
-                    : "Change status, and add new medicines at the bottom."}
+                    ? t("Change status, quantity or prices, and add new medicines at the bottom.")
+                    : t("Change status or quantity, and add new medicines at the bottom.")}
                 </li>
-                <li>Upload it here. Blank cells keep what you already have.</li>
+                <li>{t("Upload it here. Blank cells keep what you already have.")}</li>
               </ol>
               <p className="mt-2 text-[12px] leading-5 text-brand-950/60">
-                A stock report from your billing software also works if it has
-                the medicine name and quantity. Zero means out of stock.
+                {t("A stock report from your billing software also works if it has the medicine name and quantity. Zero means out of stock.")}
               </p>
             </div>
             <button
@@ -251,7 +253,7 @@ function StockImportDialog({
               className="inline-flex h-10 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-brand-950/10 bg-white px-3.5 text-xs font-extrabold text-brand-900 shadow-sm transition hover:bg-paper-50 focus-visible:outline-2 focus-visible:outline-brand-500"
             >
               <Download className="size-4 text-brand-600" />
-              Download Excel
+              {t("Download Excel")}
             </button>
           </div>
         </div>
@@ -290,10 +292,10 @@ function StockImportDialog({
               <FileSpreadsheet className="size-5" />
             </span>
             <span className="mt-3 text-[13px] font-extrabold text-brand-950">
-              {fileName ? "Choose a different file" : "Choose an Excel file"}
+              {fileName ? t("Choose a different file") : t("Choose an Excel file")}
             </span>
             <span className="mt-1 text-[11.5px] text-brand-950/45">
-              or drag and drop it here · .xlsx or .csv, up to 5 MB
+              {t("or drag and drop it here · .xlsx or .csv, up to 5 MB")}
             </span>
           </label>
 
@@ -303,7 +305,7 @@ function StockImportDialog({
               className="mt-3 flex items-start gap-2.5 rounded-2xl bg-rose-50 px-3.5 py-3 text-[12.5px] font-semibold leading-5 text-rose-700 ring-1 ring-inset ring-rose-600/10"
             >
               <AlertCircle className="mt-0.5 size-4 shrink-0" />
-              <p className="flex-1">{fileError}</p>
+              <p className="flex-1">{t(fileError)}</p>
             </div>
           ) : null}
         </div>
@@ -317,19 +319,19 @@ function StockImportDialog({
               </p>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10.5px] font-extrabold text-emerald-700 ring-1 ring-inset ring-emerald-600/15">
                 <CheckCircle2 className="size-3" />
-                {updateCount} updated · {newCount} new
+                {t("{updated} updated · {added} new", { updated: updateCount, added: newCount })}
               </span>
               {parsed.errors.length > 0 ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-[10.5px] font-extrabold text-rose-700 ring-1 ring-inset ring-rose-600/15">
                   <AlertCircle className="size-3" />
-                  {parsed.errors.length} to check
+                  {t("{count} to check", { count: parsed.errors.length })}
                 </span>
               ) : null}
               <button
                 type="button"
                 onClick={clearFile}
                 disabled={importing}
-                aria-label="Remove selected file"
+                aria-label={t("Remove selected file")}
                 className="grid size-7 place-items-center rounded-lg text-brand-950/40 transition hover:bg-white hover:text-brand-950 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-brand-500"
               >
                 <X className="size-4" />
@@ -340,14 +342,14 @@ function StockImportDialog({
               <div className="rounded-2xl border border-amber-600/15 bg-amber-50/70 p-3.5">
                 <p className="flex items-center gap-2 text-xs font-extrabold text-amber-900">
                   <AlertCircle className="size-4 shrink-0" />
-                  Rows to check
+                  {t("Rows to check")}
                 </p>
                 <ul className="mt-2 space-y-1 text-[11.5px] leading-5 text-amber-900/75">
                   {parsed.errors.slice(0, 6).map((error, index) => (
                     <li key={`${error}-${index}`}>• {error}</li>
                   ))}
                   {parsed.errors.length > 6 ? (
-                    <li>• …and {parsed.errors.length - 6} more.</li>
+                    <li>• {t("…and {count} more.", { count: parsed.errors.length - 6 })}</li>
                   ) : null}
                 </ul>
               </div>
@@ -363,11 +365,9 @@ function StockImportDialog({
                 />
                 <span className="text-[13px] leading-5 text-brand-950/70">
                   <span className="block font-extrabold text-brand-950">
-                    Mark medicines missing from this file as out of stock
+                    {t("Mark medicines missing from this file as out of stock")}
                   </span>
-                  {parsed.missing.length} on your website{" "}
-                  {parsed.missing.length === 1 ? "is" : "are"} not in this file.
-                  Leave this off to keep them unchanged.
+                  {t("Not in this file: {count}. Leave this off to keep them unchanged.", { count: parsed.missing.length })}
                 </span>
               </label>
             ) : null}
@@ -375,24 +375,28 @@ function StockImportDialog({
             {previewRows.length > 0 ? (
               <div>
                 <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-brand-950/40">
-                  Preview {parsed.rows.length > previewRows.length
-                    ? `(first ${previewRows.length} of ${parsed.rows.length})`
-                    : ""}
+                  {parsed.rows.length > previewRows.length
+                    ? t("Preview (first {shown} of {total})", {
+                        shown: previewRows.length,
+                        total: parsed.rows.length,
+                      })
+                    : t("Preview")}
                 </p>
                 <div className="overflow-x-auto rounded-2xl border border-brand-950/8">
                   <table className="w-full min-w-[560px] border-collapse text-left">
                     <thead>
                       <tr className="bg-paper-50 text-[10px] font-extrabold uppercase tracking-[0.1em] text-brand-950/40">
-                        <th className="px-3.5 py-2.5">Medicine</th>
-                        <th className="px-3.5 py-2.5">Salt</th>
-                        <th className="px-3.5 py-2.5">Pack</th>
+                        <th className="px-3.5 py-2.5">{t("Medicine")}</th>
+                        <th className="px-3.5 py-2.5">{t("Salt")}</th>
+                        <th className="px-3.5 py-2.5">{t("Pack")}</th>
                         {showPrices ? (
                           <>
-                            <th className="px-3.5 py-2.5">Purchase</th>
-                            <th className="px-3.5 py-2.5">Sale</th>
+                            <th className="px-3.5 py-2.5">{t("Purchase")}</th>
+                            <th className="px-3.5 py-2.5">{t("Sale")}</th>
                           </>
                         ) : null}
-                        <th className="px-3.5 py-2.5">Status</th>
+                        <th className="px-3.5 py-2.5">{t("Quantity")}</th>
+                        <th className="px-3.5 py-2.5">{t("Status")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-brand-950/6">
@@ -402,7 +406,7 @@ function StockImportDialog({
                             {row.name}
                             {row.id ? null : (
                               <span className="ml-2 rounded-md bg-brand-50 px-1.5 py-0.5 text-[11px] text-brand-700">
-                                New
+                                {t("New")}
                               </span>
                             )}
                           </td>
@@ -419,15 +423,18 @@ function StockImportDialog({
                                     key={column}
                                     className="px-3.5 py-3 tabular-nums text-brand-950/70"
                                   >
-                                    {price == null ? "Missing" : formatPrice(price)}
+                                    {price == null ? t("Missing") : formatPrice(price)}
                                   </td>
                                 ),
                               )
                             : null}
+                          <td className="px-3.5 py-3 tabular-nums text-brand-950/70">
+                            {row.quantity?.toLocaleString("en-IN") ?? "—"}
+                          </td>
                           <td className="px-3.5 py-3">
                             <span
                               className={cn(
-                                "inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[10.5px] font-extrabold",
+                                "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[10.5px] font-extrabold",
                                 STATUS_META[row.status].badge,
                               )}
                             >
@@ -437,7 +444,7 @@ function StockImportDialog({
                                   STATUS_META[row.status].dot,
                                 )}
                               />
-                              {STATUS_META[row.status].label}
+                              {t(STATUS_META[row.status].label)}
                             </span>
                           </td>
                         </tr>
@@ -448,8 +455,7 @@ function StockImportDialog({
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-brand-950/12 bg-paper-50/50 px-4 py-6 text-center text-[12.5px] leading-5 text-brand-950/50">
-                No valid medicine rows were found. Fix the issues above and
-                upload the file again.
+                {t("No valid medicine rows were found. Fix the issues above and upload the file again.")}
               </div>
             )}
           </div>
@@ -461,13 +467,12 @@ function StockImportDialog({
             className="flex items-start gap-2.5 rounded-2xl bg-rose-50 px-3.5 py-3 text-[12.5px] font-semibold leading-5 text-rose-700 ring-1 ring-inset ring-rose-600/10"
           >
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
-            <p>{importError}</p>
+            <p>{t(importError)}</p>
           </div>
         ) : null}
 
         <p className="text-[11.5px] leading-5 text-brand-950/40">
-          Saving the file refreshes the stock &ldquo;last updated&rdquo; date
-          shown on your public page.
+          {t("Saving the file refreshes the stock “last updated” date shown on your public page.")}
         </p>
       </div>
     </Modal>

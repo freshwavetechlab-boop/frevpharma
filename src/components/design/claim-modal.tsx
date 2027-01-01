@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
+import { T, useLanguage } from "@/components/providers/language-provider";
 import { useApp } from "@/components/providers/app-provider";
 import { Spinner } from "@/components/ui/loader";
 import { Modal } from "@/components/ui/modal";
@@ -32,6 +33,7 @@ export function ClaimModal({
   draft: Draft;
   onChange: (patch: Partial<Draft>) => void;
 }) {
+  const { t } = useLanguage();
   const { name, city, state, pincode, design, ownerName, phone, email, address } =
     draft;
   const { mode } = useApp();
@@ -65,7 +67,7 @@ export function ClaimModal({
       : !city.trim() || !state || !/^[1-9]\d{5}$/.test(pincode)
         ? "Close this and fill in your city, state and 6-digit PIN code."
       : slugError
-        ? `Website address: ${slugError}`
+        ? t("Website address: {problem}", { problem: t(slugError) })
         : (getContactError(draft) ??
           (accepted ? null : "Please accept the terms to continue."));
     if (problem) {
@@ -118,23 +120,33 @@ export function ClaimModal({
 
   if (sent) {
     return (
-      <Modal open={open} onClose={onClose} title="Request sent" size="sm">
+      <Modal open={open} onClose={onClose} title={t("Request sent")} size="sm">
         <CheckCircle2 className="size-10 text-accent" />
         <p className="mt-4 text-sm leading-6 text-brand-950/75">
-          Our team will check your payment and design, then message you on WhatsApp at{" "}
-          <strong className="text-brand-950">{phone.trim()}</strong>. Once
-          approved, you create a login with{" "}
-          <strong className="break-words text-brand-950">{email.trim()}</strong>{" "}
-          and the website is yours to run.
+          <T
+            values={{
+              phone: <strong className="text-brand-950">{phone.trim()}</strong>,
+              email: (
+                <strong className="break-words text-brand-950">{email.trim()}</strong>
+              ),
+            }}
+          >
+            {"Our team will check your payment and design, then message you on WhatsApp at {phone}. Once approved, you create a login with {email} and the website is yours to run."}
+          </T>
         </p>
         {mode === "demo" ? (
           <p className="mt-4 rounded-lg bg-amber-50 px-3.5 py-3 text-[12.5px] font-semibold leading-5 text-amber-900">
-            Demo mode: this request is saved in this browser only. Nothing was
-            sent. See it on the{" "}
-            <Link href="/team" className="underline underline-offset-2">
-              team page
-            </Link>
-            .
+            <T
+              values={{
+                team: (
+                  <Link href="/team" className="underline underline-offset-2">
+                    {t("team page")}
+                  </Link>
+                ),
+              }}
+            >
+              {"Demo mode: this request is saved in this browser only. Nothing was sent. See it on the {team}."}
+            </T>
           </p>
         ) : null}
         <button
@@ -142,7 +154,7 @@ export function ClaimModal({
           onClick={onClose}
           className={`${secondaryButton} mt-6 w-full`}
         >
-          Back to my design
+          {t("Back to my design")}
         </button>
       </Modal>
     );
@@ -153,8 +165,8 @@ export function ClaimModal({
       <Modal
         open={open}
         onClose={onClose}
-        title="Payment"
-        description="Pay, upload the screenshot, then send your request."
+        title={t("Payment")}
+        description={t("Pay, upload the screenshot, then send your request.")}
         size="lg"
         closeOnBackdrop={false}
       >
@@ -178,8 +190,8 @@ export function ClaimModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Make it yours"
-      description="Check your details, then pay. Our team checks the request and hands you the website."
+      title={t("Make it yours")}
+      description={t("Check your details, then pay. Our team checks the request and hands you the website.")}
       size="lg"
       closeOnBackdrop={false}
     >
@@ -190,7 +202,7 @@ export function ClaimModal({
         >
           <div className="sm:col-span-2">
             <label htmlFor="claim-name" className={fieldLabel}>
-              Pharmacy name
+              {t("Pharmacy name")}
             </label>
             <input
               id="claim-name"
@@ -203,7 +215,7 @@ export function ClaimModal({
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="claim-slug" className={fieldLabel}>
-              Website address
+              {t("Website address")}
             </label>
             <input
               id="claim-slug"
@@ -236,16 +248,21 @@ export function ClaimModal({
               className="mt-0.5 size-4.5 shrink-0 accent-brand-500"
             />
             <span>
-              I&apos;m responsible for everything I publish on this website, and
-              I accept the{" "}
-              <Link
-                href="/terms"
-                target="_blank"
-                className="font-extrabold text-brand-600 underline underline-offset-2"
+              <T
+                values={{
+                  terms: (
+                    <Link
+                      href="/terms"
+                      target="_blank"
+                      className="font-extrabold text-brand-600 underline underline-offset-2"
+                    >
+                      {t("terms")}
+                    </Link>
+                  ),
+                }}
               >
-                terms
-              </Link>
-              .
+                {"I'm responsible for everything I publish on this website, and I accept the {terms}."}
+              </T>
             </span>
           </label>
           {error ? (
@@ -253,7 +270,7 @@ export function ClaimModal({
               role="alert"
               className="rounded-lg bg-rose-50 px-3.5 py-3 text-[12.5px] font-semibold leading-5 text-rose-700 sm:col-span-2"
             >
-              {error}
+              {t(error)}
             </p>
           ) : null}
           <button
@@ -262,7 +279,7 @@ export function ClaimModal({
             className={`${primaryButton} sm:col-span-2`}
           >
             {sending ? <Spinner className="size-4" /> : null}
-            {sending ? "Checking…" : "Continue to payment"}
+            {sending ? t("Checking…") : t("Continue to payment")}
           </button>
         </form>
     </Modal>

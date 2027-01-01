@@ -3,6 +3,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/noto-sans-devanagari";
 import "./globals.css";
 import { AppProvider } from "@/components/providers/app-provider";
+import { LanguageProvider } from "@/components/providers/language-provider";
 import { ToastProvider } from "@/components/providers/toast-provider";
 
 // The public page sets its own document title from the pharmacy name once
@@ -33,9 +34,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <AppProvider>
-          <ToastProvider>{children}</ToastProvider>
-        </AppProvider>
+        <LanguageProvider>
+          <AppProvider>
+            <ToastProvider>{children}</ToastProvider>
+          </AppProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

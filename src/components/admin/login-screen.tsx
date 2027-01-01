@@ -10,6 +10,7 @@ import {
   EyeOff,
   KeyRound,
 } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
 import { useApp } from "@/components/providers/app-provider";
 import { AuthFrame } from "@/components/ui/auth-frame";
 import { Spinner } from "@/components/ui/loader";
@@ -24,6 +25,7 @@ export function LoginScreen({
   /** Where to go after signing in; null when the page itself takes over. */
   next?: string | null;
 }) {
+  const { t } = useLanguage();
   const { mode, ready, user, signIn, signUp } = useApp();
   const router = useRouter();
   const isDemo = mode === "demo";
@@ -84,30 +86,29 @@ export function LoginScreen({
 
   return (
     <AuthFrame
-      title={signup ? "Create your password" : "Login"}
-      titleHindi={signup ? "पासवर्ड बनाएँ" : "लॉगिन"}
+      title={signup ? t("Create your password") : t("Login")}
       // Not for the team, or someone who has already been approved.
       tab={next === null ? "login" : undefined}
-      notesTitle="Please note"
+      notesTitle={t("Please note")}
       notes={
         signup
           ? [
-              "Use the same email as in your approved request.",
-              "Choose a password of at least 8 characters.",
-              "We email you a link. Open it to confirm your address, then log in.",
+              t("Use the same email as in your approved request."),
+              t("Choose a password of at least 8 characters."),
+              t("We email you a link. Open it to confirm your address, then log in."),
             ]
           : [
-              "Log in with the email and password of your approved website.",
-              "Each login opens only its own pharmacy's website.",
-              "Never share your password. Our team will not ask for it.",
+              t("Log in with the email and password of your approved website."),
+              t("Each login opens only its own pharmacy's website."),
+              t("Never share your password. Our team will not ask for it."),
             ]
       }
     >
       {isDemo ? (
         <p className="mb-5 border-l-4 border-amber-500 bg-amber-50 px-3.5 py-3 text-[13px] font-semibold text-amber-900">
           {signup
-            ? "Demo mode: use the email from your approved request. No real account is created."
-            : "Demo mode: the sample pharmacy's login is filled in."}
+            ? t("Demo mode: use the email from your approved request. No real account is created.")
+            : t("Demo mode: the sample pharmacy's login is filled in.")}
         </p>
       ) : null}
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -116,7 +117,7 @@ export function LoginScreen({
             htmlFor="login-email"
             className={fieldLabel}
           >
-            Email address
+            {t("Email address")}
           </label>
           <input
             id="login-email"
@@ -137,7 +138,7 @@ export function LoginScreen({
             htmlFor="login-password"
             className={fieldLabel}
           >
-            Password
+            {t("Password")}
           </label>
           <div className="relative">
             <input
@@ -148,7 +149,7 @@ export function LoginScreen({
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder={
-                signup ? "At least 8 characters" : "Enter your password"
+                signup ? t("At least 8 characters") : t("Enter your password")
               }
               disabled={submitting}
               className={`${textInput} pr-12 disabled:opacity-60`}
@@ -156,7 +157,7 @@ export function LoginScreen({
             <button
               type="button"
               onClick={() => setShowPassword((current) => !current)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label={showPassword ? t("Hide password") : t("Show password")}
               className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-xl text-brand-950/40 transition hover:bg-brand-50 hover:text-brand-950 focus-visible:outline-2 focus-visible:outline-brand-500"
             >
               {showPassword ? (
@@ -174,7 +175,7 @@ export function LoginScreen({
             className="flex items-start gap-2.5 rounded-2xl bg-rose-50 px-3.5 py-3 text-[12.5px] font-semibold leading-5 text-rose-700 ring-1 ring-inset ring-rose-600/10"
           >
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
-            <p>{error}</p>
+            <p>{t(error)}</p>
           </div>
         ) : null}
 
@@ -183,8 +184,7 @@ export function LoginScreen({
             role="status"
             className="rounded-2xl bg-emerald-50 px-3.5 py-3 text-[12.5px] font-semibold leading-5 text-emerald-800 ring-1 ring-inset ring-emerald-600/15"
           >
-            Check your email and open the link we sent to {email.trim()}
-            . Then log in to open your website.
+            {t("Check your email and open the link we sent to {email}. Then log in to open your website.", { email: email.trim() })}
           </p>
         ) : null}
 
@@ -196,15 +196,15 @@ export function LoginScreen({
           {submitting ? (
             <>
               <Spinner className="size-4" />
-              {signup ? "Creating account…" : "Signing in…"}
+              {signup ? t("Creating account…") : t("Signing in…")}
             </>
           ) : (
             <>
               {signup
-                ? "Continue"
+                ? t("Continue")
                 : isDemo
-                  ? "Enter demo dashboard"
-                  : "Sign in"}
+                  ? t("Enter demo dashboard")
+                  : t("Sign in")}
               <ArrowRight className="size-4" />
             </>
           )}
@@ -213,12 +213,12 @@ export function LoginScreen({
 
       {signup ? (
         <p className="mt-5 text-[13px] text-brand-950/70">
-          Already have a login?{" "}
+          {t("Already have a login?")}{" "}
           <Link
             href="/admin"
             className="font-extrabold text-brand-700 underline underline-offset-2"
           >
-            Log in
+            {t("Log in")}
           </Link>
         </p>
       ) : null}
@@ -228,16 +228,15 @@ export function LoginScreen({
             <KeyRound className="mt-0.5 size-4 shrink-0 text-amber-700" />
             <div className="min-w-0 flex-1">
               <p className="text-xs font-extrabold text-amber-900">
-                Demo credentials
+                {t("Demo credentials")}
               </p>
               <p className="mt-1 break-all text-[11.5px] leading-5 text-amber-900/70">
                 {DEMO_CREDENTIALS.email}
                 <br />
-                Password: {DEMO_CREDENTIALS.password}
+                {t("Password")}: {DEMO_CREDENTIALS.password}
               </p>
               <p className="mt-1.5 text-[11px] leading-5 text-amber-900/55">
-                Data is saved in this browser only. No account is
-                created.
+                {t("Data is saved in this browser only. No account is created.")}
               </p>
             </div>
           </div>
@@ -248,7 +247,7 @@ export function LoginScreen({
               onClick={fillDemoCredentials}
               className="mt-2.5 inline-flex text-[11.5px] font-extrabold text-amber-900 underline decoration-amber-700/30 underline-offset-2 transition hover:decoration-amber-700"
             >
-              Fill demo details
+              {t("Fill demo details")}
             </button>
           )}
         </div>

@@ -20,7 +20,12 @@ export function readLocalPharmacy(): Pharmacy {
       ...seed,
       ...parsed,
       design: parseDesign(parsed.design),
-      medicines: parsed.medicines,
+      // Stock saved before quantities had a third status, "low_stock".
+      medicines: parsed.medicines.map((medicine) => ({
+        ...medicine,
+        status: medicine.status === "out_of_stock" ? "out_of_stock" : "in_stock",
+        quantity: medicine.quantity ?? null,
+      })),
     };
   } catch {
     return seed;

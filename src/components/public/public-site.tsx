@@ -23,10 +23,11 @@ import {
   Sparkles,
   UserRoundCheck,
 } from "lucide-react";
+import { T, useLanguage } from "@/components/providers/language-provider";
 import { BrandMark, Logo } from "@/components/ui/brand";
 import { Spinner } from "@/components/ui/loader";
 import { useQrDataUrl } from "@/components/ui/qr-code";
-import { COMPANY, STOCK_STATUSES, STATUS_META, STORAGE_KEYS } from "@/lib/constants";
+import { COMPANY, STOCK_STATUSES, STATUS_META } from "@/lib/constants";
 import {
   fillTemplate,
   getDictionary,
@@ -71,31 +72,7 @@ function displayPhone(phone: string) {
 
 export default function PublicSite({ slug }: { slug: string }) {
   const { ready, pharmacy, error, retry } = usePublicPharmacy(slug);
-  const [language, setLanguage] = useState<Language>("en");
-
-  useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEYS.language);
-    if (stored === "en" || stored === "hi") {
-      const timer = window.setTimeout(() => setLanguage(stored), 0);
-      return () => window.clearTimeout(timer);
-    }
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = language === "hi" ? "hi" : "en";
-    return () => {
-      document.documentElement.lang = "en";
-    };
-  }, [language]);
-
-  const changeLanguage = (next: Language) => {
-    setLanguage(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.language, next);
-    } catch {
-      // Language preference still applies for this visit.
-    }
-  };
+  const { t } = useLanguage();
 
   if (!ready) {
     return <PublicSkeleton />;
@@ -107,26 +84,15 @@ export default function PublicSite({ slug }: { slug: string }) {
 
   return (
     <>
-      <title>{`${pharmacy.name} · Public information page`}</title>
-      <PharmacyPage
-        pharmacy={pharmacy}
-        language={language}
-        onLanguageChange={changeLanguage}
-      />
+      <title>{`${pharmacy.name} · ${t("Public information page")}`}</title>
+      <PharmacyPage pharmacy={pharmacy} />
     </>
   );
 }
 
 /** The site itself. Also rendered as the live preview on the design screen. */
-export function PharmacyPage({
-  pharmacy,
-  language,
-  onLanguageChange,
-}: {
-  pharmacy: Pharmacy;
-  language: Language;
-  onLanguageChange: (language: Language) => void;
-}) {
+export function PharmacyPage({ pharmacy }: { pharmacy: Pharmacy }) {
+  const { language } = useLanguage();
   const t = getDictionary(language);
   const { design } = pharmacy;
   const stock = (
@@ -143,12 +109,7 @@ export function PharmacyPage({
       style={{ "--site-hue": design.hue ?? undefined } as CSSProperties}
     >
       {pharmacy.isDemo ? <DemoBar t={t} /> : null}
-      <SiteHeader
-        pharmacy={pharmacy}
-        language={language}
-        onLanguageChange={onLanguageChange}
-        t={t}
-      />
+      <SiteHeader pharmacy={pharmacy} t={t} />
       {!pharmacy.isPublished || pharmacy.paused ? (
         <PreviewBanner pharmacy={pharmacy} />
       ) : null}
@@ -223,17 +184,7 @@ function SiteLogo({
   );
 }
 
-function SiteHeader({
-  pharmacy,
-  language,
-  onLanguageChange,
-  t,
-}: {
-  pharmacy: Pharmacy;
-  language: Language;
-  onLanguageChange: (language: Language) => void;
-  t: Dictionary;
-}) {
+function SiteHeader({ pharmacy, t }: { pharmacy: Pharmacy; t: Dictionary }) {
   return (
     <header className="sticky top-0 z-40 border-b border-brand-950/8 bg-paper-50/85 backdrop-blur-xl">
       <div className="container-page flex h-16 items-center justify-between gap-3">
@@ -243,7 +194,7 @@ function SiteHeader({
             <span className="size-1.5 rounded-full bg-brand-500" />
             {t.publicPageLabel}
           </span>
-          <LanguageToggle language={language} onChange={onLanguageChange} />
+          <LanguageToggle />
           <Link
             href={adminPath(pharmacy)}
             aria-label={t.ownerLogin}
@@ -259,23 +210,29 @@ function SiteHeader({
 }
 
 function PreviewBanner({ pharmacy }: { pharmacy: Pharmacy }) {
+  const { t } = useLanguage();
   return (
     <div className="border-b border-amber-300/50 bg-amber-50">
       <div className="container-page flex items-start gap-2.5 py-3 text-[12.5px] font-semibold leading-5 text-amber-900 sm:items-center">
         <Info className="mt-0.5 size-4 shrink-0 sm:mt-0" />
         {pharmacy.paused ? (
-          <p>This website is paused, so visitors can&apos;t see it.</p>
+          <p>{t("This website is paused, so visitors can't see it.")}</p>
         ) : (
         <p>
-          Preview mode — this page is hidden from the public until you publish it
-          in{" "}
-          <Link
-            href={`${adminPath(pharmacy)}/profile`}
-            className="font-extrabold underline underline-offset-2"
+          <T
+            values={{
+              profile: (
+                <Link
+                  href={`${adminPath(pharmacy)}/profile`}
+                  className="font-extrabold underline underline-offset-2"
+                >
+                  {t("Pharmacy profile")}
+                </Link>
+              ),
+            }}
           >
-            Pharmacy profile
-          </Link>
-          .
+            {"Preview mode — this page is hidden from the public until you publish it in {profile}."}
+          </T>
         </p>
         )}
       </div>
@@ -627,7 +584,7 @@ function InfoCards({
                 />
               ))}
             </div>
-            <div className="mt-3 grid grid-cols-3 gap-2">
+            <div className="mt-3 grid grid-cols-2 gap-2">
               {STOCK_STATUSES.map((status) => (
                 <div
                   key={status}
@@ -863,7 +820,7 @@ function SiteFooter({ pharmacy, t }: { pharmacy: Pharmacy; t: Dictionary }) {
           <div className="flex flex-wrap items-center gap-3">
             {pharmacy.isDemo ? (
               <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-white/55">
-                Demo data
+                <T>Demo data</T>
               </span>
             ) : null}
             <Link
@@ -882,6 +839,7 @@ function SiteFooter({ pharmacy, t }: { pharmacy: Pharmacy; t: Dictionary }) {
 }
 
 export function PublicSkeleton() {
+  const { t } = useLanguage();
   return (
     <div className="min-h-dvh bg-paper-50">
       <div className="h-9 bg-brand-950" />
@@ -909,7 +867,7 @@ export function PublicSkeleton() {
       </div>
       <div className="container-page flex items-center justify-center gap-2 pb-10 text-xs font-semibold text-brand-950/40">
         <Spinner className="size-4" />
-        Loading public information…
+        {t("Loading public information…")}
       </div>
     </div>
   );
@@ -924,6 +882,7 @@ function UnavailableState({
   error: string | null;
   onRetry: () => void;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="relative grid min-h-dvh place-items-center overflow-hidden bg-paper-50 px-5 py-12">
       <div
@@ -931,23 +890,23 @@ function UnavailableState({
         className="bg-dot-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
       />
       <div className="relative w-full max-w-lg rounded-3xl border border-brand-950/8 bg-white p-7 text-center shadow-lift sm:p-10">
-        <div className="flex justify-center">
+        <div className="flex flex-wrap items-center justify-center gap-4">
           <Logo />
+          <LanguageToggle />
         </div>
         <span className="mx-auto mt-8 grid size-14 place-items-center rounded-2xl bg-amber-50 text-amber-700">
           <ShieldAlert className="size-6" />
         </span>
         <h1 className="mt-5 text-balance text-2xl font-extrabold tracking-[-0.03em] text-brand-950">
-          This pharmacy page isn&apos;t available right now
+          {t("This pharmacy page isn't available right now")}
         </h1>
         <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-brand-950/60">
-          It may be hidden by the pharmacy, or the public page hasn&apos;t been
-          set up yet. If you are the owner, sign in to check the page status.
+          {t("It may be hidden by the pharmacy, or the public page hasn't been set up yet. If you are the owner, sign in to check the page status.")}
         </p>
 
         {error ? (
           <p className="mx-auto mt-4 max-w-sm break-words rounded-xl bg-rose-50 px-3.5 py-2.5 text-xs leading-5 text-rose-700 ring-1 ring-inset ring-rose-600/10">
-            {error}
+            {t(error)}
           </p>
         ) : null}
 
@@ -958,13 +917,13 @@ function UnavailableState({
             className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-brand-800 px-5 text-sm font-extrabold text-white transition hover:bg-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           >
             <RefreshCw className="size-4" />
-            Try again
+            {t("Try again")}
           </button>
           <Link
             href={`/${slug}/admin`}
             className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-brand-950/10 bg-paper-50 px-5 text-sm font-extrabold text-brand-900 transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           >
-            Owner login
+            {t("Owner login")}
             <ArrowRight className="size-4" />
           </Link>
         </div>

@@ -9,6 +9,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
 import { cn } from "@/lib/utils";
 
 const emptySubscribe = () => () => {};
@@ -39,6 +40,7 @@ export function Modal({
   size?: keyof typeof sizeClasses;
   closeOnBackdrop?: boolean;
 }) {
+  const { t } = useLanguage();
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -79,7 +81,7 @@ export function Modal({
     <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6">
       <button
         type="button"
-        aria-label="Close dialog"
+        aria-label={t("Close dialog")}
         tabIndex={-1}
         onClick={() => {
           if (closeOnBackdrop) onClose();
@@ -118,7 +120,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={t("Close dialog")}
             className="grid size-9 shrink-0 place-items-center rounded-xl text-brand-950/50 transition hover:bg-brand-50 hover:text-brand-950 focus-visible:outline-2 focus-visible:outline-brand-500"
           >
             <X className="size-[18px]" />

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { AlertCircle, Check } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
 import { Modal } from "@/components/ui/modal";
 import { Spinner } from "@/components/ui/loader";
 import { CATEGORIES, STATUS_META, STOCK_STATUSES } from "@/lib/constants";
@@ -20,6 +21,7 @@ interface FormState {
   packSize: string;
   category: string;
   status: StockStatus;
+  quantity: string;
   prescriptionRequired: boolean;
   purchasePrice: string;
   salePrice: string;
@@ -32,6 +34,7 @@ const emptyForm: FormState = {
   packSize: "",
   category: "Fever & Pain",
   status: "in_stock",
+  quantity: "",
   prescriptionRequired: false,
   purchasePrice: "",
   salePrice: "",
@@ -54,6 +57,7 @@ function formStateFromMedicine(medicine: Medicine | null): FormState {
     packSize: medicine.packSize,
     category: medicine.category || "Fever & Pain",
     status: medicine.status,
+    quantity: String(medicine.quantity ?? ""),
     prescriptionRequired: medicine.prescriptionRequired,
     purchasePrice: String(medicine.purchasePrice ?? ""),
     salePrice: String(medicine.salePrice ?? ""),
@@ -88,6 +92,7 @@ function MedicineFormDialog({
   onClose,
   onSubmit,
 }: Omit<MedicineFormModalProps, "open">) {
+  const { t } = useLanguage();
   const [form, setForm] = useState<FormState>(() =>
     formStateFromMedicine(medicine),
   );
@@ -122,6 +127,13 @@ function MedicineFormDialog({
       nextErrors.packSize = "Enter the pack size, e.g. 15 tablets.";
     }
     if (!form.category.trim()) nextErrors.category = "Choose a category.";
+    const quantity =
+      form.status === "in_stock" ? parsePrice(form.quantity) : null;
+    if (Number.isNaN(quantity)) {
+      nextErrors.quantity = "Enter a number of packs, e.g. 40.";
+    } else if (quantity === 0) {
+      nextErrors.quantity = "Choose Out of stock when no packs are left.";
+    }
     const purchasePrice = parsePrice(form.purchasePrice);
     const salePrice = parsePrice(form.salePrice);
     if (Number.isNaN(purchasePrice)) {
@@ -146,6 +158,7 @@ function MedicineFormDialog({
           packSize: form.packSize,
           category: form.category,
           status: form.status,
+          quantity,
           prescriptionRequired: form.prescriptionRequired,
           purchasePrice,
           salePrice,
@@ -166,11 +179,11 @@ function MedicineFormDialog({
     <Modal
       open
       onClose={handleClose}
-      title={medicine ? "Edit medicine" : "Add medicine"}
+      title={medicine ? t("Edit medicine") : t("Add medicine")}
       description={
         medicine
-          ? "Update the details or stock status shown on your public page."
-          : "Add a medicine to your weekly stock list. It appears on the public page immediately."
+          ? t("Update the details or stock status shown on your public page.")
+          : t("Add a medicine to your weekly stock list. It appears on the public page immediately.")
       }
       size="lg"
       closeOnBackdrop={!saving}
@@ -182,7 +195,7 @@ function MedicineFormDialog({
             disabled={saving}
             className="inline-flex h-11 items-center justify-center rounded-2xl border border-brand-950/10 bg-white px-5 text-sm font-extrabold text-brand-900 transition hover:bg-paper-50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-brand-500"
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="submit"
@@ -193,11 +206,11 @@ function MedicineFormDialog({
             {saving ? (
               <>
                 <Spinner className="size-4" />
-                Saving…
+                {t("Saving…")}
               </>
             ) : (
               <>
-                {medicine ? "Save changes" : "Add medicine"}
+                {medicine ? t("Save changes") : t("Add medicine")}
                 <Check className="size-4" />
               </>
             )}
@@ -212,42 +225,42 @@ function MedicineFormDialog({
             className="flex items-start gap-2.5 rounded-2xl bg-rose-50 px-3.5 py-3 text-[12.5px] font-semibold leading-5 text-rose-700 ring-1 ring-inset ring-rose-600/10"
           >
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
-            <p>{formError}</p>
+            <p>{t(formError)}</p>
           </div>
         ) : null}
 
         <div className="grid gap-4 sm:grid-cols-[1.15fr_0.85fr]">
           <div>
             <label htmlFor="medicine-name" className={labelClass}>
-              Medicine / brand name <span className="text-rose-500">*</span>
+              {t("Medicine / brand name")} <span className="text-rose-500">*</span>
             </label>
             <input
               id="medicine-name"
               type="text"
               value={form.name}
               onChange={(event) => update("name", event.target.value)}
-              placeholder="e.g. Dolo 650"
+              placeholder={t("e.g. Dolo 650")}
               autoComplete="off"
               aria-invalid={Boolean(errors.name)}
               className={cn(inputClass, errors.name && "border-rose-400 bg-rose-50/40")}
             />
             {errors.name ? (
               <p className="mt-1.5 text-[11.5px] font-semibold text-rose-600">
-                {errors.name}
+                {t(errors.name)}
               </p>
             ) : null}
           </div>
 
           <div>
             <label htmlFor="medicine-pack" className={labelClass}>
-              Pack size <span className="text-rose-500">*</span>
+              {t("Pack size")} <span className="text-rose-500">*</span>
             </label>
             <input
               id="medicine-pack"
               type="text"
               value={form.packSize}
               onChange={(event) => update("packSize", event.target.value)}
-              placeholder="e.g. 15 tablets"
+              placeholder={t("e.g. 15 tablets")}
               autoComplete="off"
               aria-invalid={Boolean(errors.packSize)}
               className={cn(
@@ -257,7 +270,7 @@ function MedicineFormDialog({
             />
             {errors.packSize ? (
               <p className="mt-1.5 text-[11.5px] font-semibold text-rose-600">
-                {errors.packSize}
+                {t(errors.packSize)}
               </p>
             ) : null}
           </div>
@@ -265,7 +278,7 @@ function MedicineFormDialog({
 
         <div>
           <label htmlFor="medicine-generic" className={labelClass}>
-            Generic name / salt composition{" "}
+            {t("Generic name / salt composition")}{" "}
             <span className="text-rose-500">*</span>
           </label>
           <input
@@ -273,7 +286,7 @@ function MedicineFormDialog({
             type="text"
             value={form.genericName}
             onChange={(event) => update("genericName", event.target.value)}
-            placeholder="e.g. Paracetamol 650 mg"
+            placeholder={t("e.g. Paracetamol 650 mg")}
             autoComplete="off"
             aria-invalid={Boolean(errors.genericName)}
             className={cn(
@@ -283,11 +296,11 @@ function MedicineFormDialog({
           />
           {errors.genericName ? (
             <p className="mt-1.5 text-[11.5px] font-semibold text-rose-600">
-              {errors.genericName}
+              {t(errors.genericName)}
             </p>
           ) : (
             <p className="mt-1.5 text-[11px] leading-4 text-brand-950/40">
-              Shown under the medicine name on the public page.
+              {t("Shown under the medicine name on the public page.")}
             </p>
           )}
         </div>
@@ -295,9 +308,9 @@ function MedicineFormDialog({
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="medicine-manufacturer" className={labelClass}>
-              Manufacturer{" "}
+              {t("Manufacturer")}{" "}
               {showPrices ? null : (
-                <span className="font-semibold text-brand-950/35">(optional)</span>
+                <span className="font-semibold text-brand-950/35">{t("(optional)")}</span>
               )}
             </label>
             <input
@@ -305,7 +318,7 @@ function MedicineFormDialog({
               type="text"
               value={form.manufacturer}
               onChange={(event) => update("manufacturer", event.target.value)}
-              placeholder="e.g. Micro Labs Ltd"
+              placeholder={t("e.g. Micro Labs Ltd")}
               autoComplete="off"
               className={inputClass}
             />
@@ -313,7 +326,7 @@ function MedicineFormDialog({
 
           <div>
             <label htmlFor="medicine-category" className={labelClass}>
-              Category <span className="text-rose-500">*</span>
+              {t("Category")} <span className="text-rose-500">*</span>
             </label>
             <select
               id="medicine-category"
@@ -328,7 +341,7 @@ function MedicineFormDialog({
               {Array.from(new Set([...CATEGORIES, form.category])).map(
                 (category) => (
                   <option key={category} value={category}>
-                    {category}
+                    {t(category)}
                   </option>
                 ),
               )}
@@ -340,7 +353,7 @@ function MedicineFormDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="medicine-purchasePrice" className={labelClass}>
-                Purchase price per pack (₹)
+                {t("Purchase price per pack (₹)")}
               </label>
               <input
                 id="medicine-purchasePrice"
@@ -348,7 +361,7 @@ function MedicineFormDialog({
                 inputMode="decimal"
                 value={form.purchasePrice}
                 onChange={(event) => update("purchasePrice", event.target.value)}
-                placeholder="e.g. 24.50"
+                placeholder={t("e.g. 24.50")}
                 autoComplete="off"
                 aria-invalid={Boolean(errors.purchasePrice)}
                 className={cn(
@@ -358,18 +371,18 @@ function MedicineFormDialog({
               />
               {errors.purchasePrice ? (
                 <p className="mt-1.5 text-[11.5px] font-semibold text-rose-600">
-                  {errors.purchasePrice}
+                  {t(errors.purchasePrice)}
                 </p>
               ) : (
                 <p className="mt-1.5 text-[11px] leading-4 text-brand-950/60">
-                  What your pharmacy pays (PTR).
+                  {t("What your pharmacy pays (PTR).")}
                 </p>
               )}
             </div>
 
             <div>
               <label htmlFor="medicine-salePrice" className={labelClass}>
-                Sale price per pack (₹)
+                {t("Sale price per pack (₹)")}
               </label>
               <input
                 id="medicine-salePrice"
@@ -377,7 +390,7 @@ function MedicineFormDialog({
                 inputMode="decimal"
                 value={form.salePrice}
                 onChange={(event) => update("salePrice", event.target.value)}
-                placeholder="e.g. 32"
+                placeholder={t("e.g. 32")}
                 autoComplete="off"
                 aria-invalid={Boolean(errors.salePrice)}
                 className={cn(
@@ -387,11 +400,11 @@ function MedicineFormDialog({
               />
               {errors.salePrice ? (
                 <p className="mt-1.5 text-[11.5px] font-semibold text-rose-600">
-                  {errors.salePrice}
+                  {t(errors.salePrice)}
                 </p>
               ) : (
                 <p className="mt-1.5 text-[11px] leading-4 text-brand-950/60">
-                  What the patient pays (PTC).
+                  {t("What the patient pays (PTC).")}
                 </p>
               )}
             </div>
@@ -400,12 +413,12 @@ function MedicineFormDialog({
 
         <div>
           <p className={labelClass}>
-            Stock status <span className="text-rose-500">*</span>
+            {t("Stock status")} <span className="text-rose-500">*</span>
           </p>
           <div
             role="group"
-            aria-label="Stock status"
-            className="grid grid-cols-3 gap-2"
+            aria-label={t("Stock status")}
+            className="grid grid-cols-2 gap-2"
           >
             {STOCK_STATUSES.map((status) => {
               const meta = STATUS_META[status];
@@ -429,16 +442,44 @@ function MedicineFormDialog({
                       active ? "bg-white/80" : meta.dot,
                     )}
                   />
-                  {meta.label}
+                  {t(meta.label)}
                 </button>
               );
             })}
           </div>
-          <p className="mt-2 text-[11px] leading-4 text-brand-950/40">
-            Use low stock when only a few packs are left, or out of stock when
-            it is unavailable.
-          </p>
         </div>
+
+        {form.status === "in_stock" ? (
+          <div>
+            <label htmlFor="medicine-quantity" className={labelClass}>
+              {t("Quantity (packs)")}{" "}
+              <span className="font-semibold text-brand-950/35">{t("(optional)")}</span>
+            </label>
+            <input
+              id="medicine-quantity"
+              type="text"
+              inputMode="decimal"
+              value={form.quantity}
+              onChange={(event) => update("quantity", event.target.value)}
+              placeholder={t("e.g. 40")}
+              autoComplete="off"
+              aria-invalid={Boolean(errors.quantity)}
+              className={cn(
+                inputClass,
+                errors.quantity && "border-rose-400 bg-rose-50/40",
+              )}
+            />
+            {errors.quantity ? (
+              <p className="mt-1.5 text-[11.5px] font-semibold text-rose-600">
+                {t(errors.quantity)}
+              </p>
+            ) : (
+              <p className="mt-1.5 text-[11px] leading-4 text-brand-950/60">
+                {t("Shown on the public page. Leave blank to show only “In stock”.")}
+              </p>
+            )}
+          </div>
+        ) : null}
 
         <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-brand-950/8 bg-paper-50/50 p-3.5 transition hover:border-brand-700/20">
           <input
@@ -462,11 +503,10 @@ function MedicineFormDialog({
           </span>
           <span>
             <span className="block text-[13px] font-extrabold text-brand-950">
-              Prescription required
+              {t("Prescription required")}
             </span>
             <span className="mt-0.5 block text-[11.5px] leading-5 text-brand-950/45">
-              Shows a small &ldquo;Rx&rdquo; badge next to this medicine on the
-              public page.
+              {t("Shows a small “Rx” badge next to this medicine on the public page.")}
             </span>
           </span>
         </label>

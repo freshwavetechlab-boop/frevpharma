@@ -1,3 +1,4 @@
+import { useLanguage } from "@/components/providers/language-provider";
 import { fieldLabel, textInput } from "@/components/ui/styles";
 import type { Draft } from "@/lib/draft";
 
@@ -11,11 +12,12 @@ export function ContactFields({
   contact: Contact;
   onChange: (patch: Partial<Contact>) => void;
 }) {
+  const { t } = useLanguage();
   return (
     <>
       <div className="sm:col-span-2">
         <label htmlFor="contact-name" className={fieldLabel}>
-          Full name
+          {t("Full name")}
         </label>
         <input
           id="contact-name"
@@ -28,7 +30,7 @@ export function ContactFields({
       </div>
       <div>
         <label htmlFor="contact-email" className={fieldLabel}>
-          Email (you&apos;ll log in with this)
+          {t("Email (you'll log in with this)")}
         </label>
         <input
           id="contact-email"
@@ -42,7 +44,7 @@ export function ContactFields({
       </div>
       <div>
         <label htmlFor="contact-phone" className={fieldLabel}>
-          Phone number (WhatsApp)
+          {t("Phone number (WhatsApp)")}
         </label>
         <input
           id="contact-phone"
@@ -56,7 +58,7 @@ export function ContactFields({
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="contact-address" className={fieldLabel}>
-          Pharmacy address
+          {t("Pharmacy address")}
         </label>
         <textarea
           id="contact-address"
@@ -65,7 +67,7 @@ export function ContactFields({
           maxLength={200}
           rows={2}
           autoComplete="street-address"
-          placeholder="Shop number, street and area"
+          placeholder={t("Shop number, street and area")}
           className={`${textInput} h-auto py-2.5`}
         />
       </div>

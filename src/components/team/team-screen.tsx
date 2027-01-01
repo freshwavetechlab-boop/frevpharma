@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ExternalLink, Eye, MessageCircle, RefreshCw } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
 import { LoginScreen } from "@/components/admin/login-screen";
 import { DesignPreview } from "@/components/design/design-preview";
 import { useApp } from "@/components/providers/app-provider";
 import { useToast } from "@/components/providers/toast-provider";
+import { LanguageToggle } from "@/components/public/language-toggle";
 import { Logo } from "@/components/ui/brand";
 import { FullPageLoader } from "@/components/ui/loader";
 import { Modal } from "@/components/ui/modal";
@@ -27,6 +29,7 @@ import {
 import { todayInIndia } from "@/lib/dates";
 import { getSlugError } from "@/lib/design";
 import { createPreviewPharmacy } from "@/lib/seed";
+import type { Translate } from "@/lib/i18n";
 import type { SiteRequest } from "@/lib/types";
 import { cn, formatDateTime, getPharmacyUrl, getSiteOrigin } from "@/lib/utils";
 
@@ -42,16 +45,23 @@ function siteState(request: SiteRequest) {
     : { label: "Waiting for owner", tone: "bg-brand-50 text-brand-700" };
 }
 
-function inviteLink(request: SiteRequest) {
+function inviteLink(request: SiteRequest, t: Translate) {
   const text = [
-    `Hello ${request.ownerName}, your website for ${request.pharmacyName} is ready.`,
-    `Create your login here with ${request.email}: ${getSiteOrigin()}/signup`,
-    `Your address: ${getPharmacyUrl(request.slug)}`,
+    t("Hello {name}, your website for {pharmacy} is ready.", {
+      name: request.ownerName,
+      pharmacy: request.pharmacyName,
+    }),
+    t("Create your login here with {email}: {link}", {
+      email: request.email,
+      link: `${getSiteOrigin()}/signup`,
+    }),
+    t("Your address: {link}", { link: getPharmacyUrl(request.slug) }),
   ].join("\n");
   return `https://wa.me/91${request.phone}?text=${encodeURIComponent(text)}`;
 }
 
 export function TeamScreen() {
+  const { t } = useLanguage();
   const { mode, ready, user, signOut } = useApp();
   const { toast } = useToast();
   const [allowed, setAllowed] = useState<boolean | null>(null);
@@ -119,9 +129,9 @@ export function TeamScreen() {
     }
   };
 
-  if (!ready) return <FullPageLoader label="Checking your session…" />;
+  if (!ready) return <FullPageLoader label={t("Checking your session…")} />;
   if (!isDemo && !user) return <LoginScreen next="/team" />;
-  if (allowed === null && !error) return <FullPageLoader label="Loading requests…" />;
+  if (allowed === null && !error) return <FullPageLoader label={t("Loading requests…")} />;
 
   const pending = requests.filter((item) => item.status === "pending");
   const customers = requests.filter((item) => item.status === "approved");
@@ -132,14 +142,15 @@ export function TeamScreen() {
       <header className="border-b border-brand-950/10 bg-white">
         <div className="container-page flex h-18 items-center justify-between gap-3">
           <Logo />
-          <div className="flex gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <LanguageToggle />
             <button
               type="button"
               onClick={() => void load()}
               className={secondaryButton}
             >
               <RefreshCw className="size-4" />
-              <span className="hidden sm:inline">Refresh</span>
+              <span className="hidden sm:inline">{t("Refresh")}</span>
             </button>
             {isDemo ? null : (
               <button
@@ -147,7 +158,7 @@ export function TeamScreen() {
                 onClick={() => void signOut()}
                 className={secondaryButton}
               >
-                Sign out
+                {t("Sign out")}
               </button>
             )}
           </div>
@@ -156,14 +167,12 @@ export function TeamScreen() {
 
       <main className="container-page py-8 pb-16">
         <h1 className="text-[2rem] font-extrabold leading-none tracking-[-0.04em] text-brand-950">
-          Team
+          {t("Team")}
         </h1>
 
         {isDemo ? (
           <p className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-[13px] font-semibold leading-5 text-amber-900">
-            Demo mode: requests come from this browser only and this page is
-            open to anyone. It needs a team login once Supabase is connected.
-            Approving a site replaces the previous one.
+            {t("Demo mode: requests come from this browser only and this page is open to anyone. It needs a team login once Supabase is connected. Approving a site replaces the previous one.")}
           </p>
         ) : null}
 
@@ -172,24 +181,24 @@ export function TeamScreen() {
             role="alert"
             className="mt-6 rounded-lg bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700"
           >
-            Couldn&apos;t load requests. {error}
+            {t("Couldn't load requests.")} {t(error)}
           </p>
         ) : null}
 
         {allowed === false ? (
           <p className="mt-6 text-sm leading-6 text-brand-950/70">
-            {user?.email} isn&apos;t a team account.
+            {t("{email} isn't a team account.", { email: user?.email ?? "" })}
           </p>
         ) : null}
 
         {allowed ? (
           <>
             <h2 className="mt-9 text-lg font-extrabold text-brand-950">
-              New requests ({pending.length})
+              {t("New requests")} ({pending.length})
             </h2>
             {pending.length === 0 ? (
               <p className="mt-2 text-sm text-brand-950/65">
-                Nothing to check right now.
+                {t("Nothing to check right now.")}
               </p>
             ) : (
               <ul className="mt-4 grid gap-4 lg:grid-cols-2">
@@ -206,7 +215,7 @@ export function TeamScreen() {
                       )
                     }
                     onDecline={() => {
-                      if (window.confirm(`Decline ${request.pharmacyName}?`)) {
+                      if (window.confirm(t("Decline {name}?", { name: request.pharmacyName }))) {
                         void run("Request declined", () =>
                           declineRequest(request.id),
                         );
@@ -218,7 +227,7 @@ export function TeamScreen() {
             )}
 
             <h2 className="mt-12 text-lg font-extrabold text-brand-950">
-              Customers ({customers.length})
+              {t("Customers")} ({customers.length})
             </h2>
             <ul className="mt-4 divide-y divide-brand-950/10 rounded-3xl border border-brand-950/10 bg-white empty:hidden">
               {customers.map((request) => (
@@ -237,7 +246,7 @@ export function TeamScreen() {
                     if (
                       paused &&
                       !window.confirm(
-                        `Pause ${request.pharmacyName}? Visitors won't see it until you resume it.`,
+                        t("Pause {name}? Visitors won't see it until you resume it.", { name: request.pharmacyName }),
                       )
                     ) {
                       return;
@@ -253,7 +262,7 @@ export function TeamScreen() {
             {declined.length > 0 ? (
               <details className="mt-10 text-sm text-brand-950/70">
                 <summary className="cursor-pointer font-extrabold text-brand-950">
-                  Declined ({declined.length})
+                  {t("Declined")} ({declined.length})
                 </summary>
                 <ul className="mt-3 space-y-1.5">
                   {declined.map((request) => (
@@ -273,7 +282,7 @@ export function TeamScreen() {
         open={preview !== null}
         onClose={() => setPreview(null)}
         title={preview?.pharmacyName ?? ""}
-        description="Their design, with sample stock and licence details."
+        description={t("Their design, with sample stock and licence details.")}
         size="xl"
       >
         {preview ? (
@@ -292,14 +301,14 @@ export function TeamScreen() {
       <Modal
         open={proof !== null}
         onClose={() => setProof(null)}
-        title={`Payment from ${proof?.name ?? ""}`}
-        description="Check that the money reached your account. A screenshot alone can be faked."
+        title={t("Payment from {name}", { name: proof?.name ?? "" })}
+        description={t("Check that the money reached your account. A screenshot alone can be faked.")}
       >
         {proof ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={proof.url}
-            alt={`Payment screenshot from ${proof.name}`}
+            alt={t("Payment screenshot from {name}", { name: proof.name })}
             className="mx-auto max-h-[65dvh] object-contain"
           />
         ) : null}
@@ -323,6 +332,7 @@ function PendingCard({
   onApprove: (slug: string) => void;
   onDecline: () => void;
 }) {
+  const { t, locale } = useLanguage();
   const [slug, setSlug] = useState(request.slug);
   const slugError = getSlugError(slug);
   const fieldId = `slug-${request.id}`;
@@ -340,7 +350,7 @@ function PendingCard({
               request.city,
               request.state,
               request.pincode,
-              formatDateTime(request.createdAt),
+              formatDateTime(request.createdAt, locale),
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -348,14 +358,14 @@ function PendingCard({
         </div>
         <button type="button" onClick={onPreview} className={secondaryButton}>
           <Eye className="size-4" />
-          Design
+          {t("Design")}
         </button>
       </div>
 
       <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[13px] leading-5">
-        <dt className="text-brand-950/60">Owner</dt>
+        <dt className="text-brand-950/60">{t("Owner")}</dt>
         <dd className="break-words font-bold text-brand-950">{request.ownerName}</dd>
-        <dt className="text-brand-950/60">WhatsApp</dt>
+        <dt className="text-brand-950/60">{t("WhatsApp")}</dt>
         <dd>
           <a
             href={`https://wa.me/91${request.phone}`}
@@ -366,31 +376,31 @@ function PendingCard({
             {request.phone}
           </a>
         </dd>
-        <dt className="text-brand-950/60">Email</dt>
+        <dt className="text-brand-950/60">{t("Email")}</dt>
         <dd className="break-all font-bold text-brand-950">{request.email}</dd>
-        <dt className="text-brand-950/60">Payment</dt>
+        <dt className="text-brand-950/60">{t("Payment")}</dt>
         <dd>
           <button
             type="button"
             onClick={onProof}
             className="font-bold text-brand-600 underline underline-offset-2"
           >
-            View screenshot
+            {t("View screenshot")}
           </button>
         </dd>
-        <dt className="text-brand-950/60">Payment ID</dt>
+        <dt className="text-brand-950/60">{t("Payment ID")}</dt>
         <dd
           className={cn(
             "break-all font-bold",
             request.paymentRef ? "text-brand-950" : "text-amber-800",
           )}
         >
-          {request.paymentRef || "Not given"}
+          {request.paymentRef || t("Not given")}
         </dd>
       </dl>
 
       <label htmlFor={fieldId} className={`${fieldLabel} mt-4`}>
-        Website address
+        {t("Website address")}
       </label>
       <input
         id={fieldId}
@@ -400,7 +410,7 @@ function PendingCard({
         className={textInput}
       />
       {slugError ? (
-        <p className="mt-1.5 text-xs font-semibold text-rose-700">{slugError}</p>
+        <p className="mt-1.5 text-xs font-semibold text-rose-700">{t(slugError)}</p>
       ) : null}
 
       <div className="mt-4 flex gap-2.5">
@@ -410,7 +420,7 @@ function PendingCard({
           onClick={() => onApprove(slug)}
           className={`${primaryButton} flex-1`}
         >
-          Approve
+          {t("Approve")}
         </button>
         <button
           type="button"
@@ -418,7 +428,7 @@ function PendingCard({
           onClick={onDecline}
           className={secondaryButton}
         >
-          Decline
+          {t("Decline")}
         </button>
       </div>
     </li>
@@ -436,6 +446,7 @@ function CustomerRow({
   onPaidUntil: (date: string) => void;
   onPause: (paused: boolean) => void;
 }) {
+  const { t } = useLanguage();
   const state = siteState(request);
   const overdue = request.paidUntil !== "" && request.paidUntil < todayInIndia();
   const paused = request.site?.paused ?? false;
@@ -453,7 +464,7 @@ function CustomerRow({
               state.tone,
             )}
           >
-            {state.label}
+            {t(state.label)}
           </span>
         </div>
         <p className="mt-1 break-all text-[13px] leading-5 text-brand-950/65">
@@ -471,7 +482,7 @@ function CustomerRow({
       </div>
       <label className="text-xs font-extrabold text-brand-900">
         <span className={overdue ? "text-rose-700" : undefined}>
-          {overdue ? "Payment overdue" : "Paid until"}
+          {overdue ? t("Payment overdue") : t("Paid until")}
         </span>
         <input
           type="date"
@@ -483,13 +494,13 @@ function CustomerRow({
       </label>
       <div className="flex flex-wrap gap-2.5">
         <a
-          href={inviteLink(request)}
+          href={inviteLink(request, t)}
           target="_blank"
           rel="noreferrer"
           className={secondaryButton}
         >
           <MessageCircle className="size-4" />
-          Send login link
+          {t("Send login link")}
         </a>
         <button
           type="button"
@@ -497,7 +508,7 @@ function CustomerRow({
           onClick={() => onPause(!paused)}
           className={secondaryButton}
         >
-          {paused ? "Resume" : "Pause"}
+          {paused ? t("Resume") : t("Pause")}
         </button>
       </div>
     </li>

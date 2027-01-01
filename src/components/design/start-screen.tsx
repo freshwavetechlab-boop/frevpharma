@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { ArrowLeft, Eye, Sparkles } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
 import { PharmacyPage } from "@/components/public/public-site";
+import { LanguageToggle } from "@/components/public/language-toggle";
 import { Logo } from "@/components/ui/brand";
 import { FullPageLoader } from "@/components/ui/loader";
 import {
@@ -25,6 +27,7 @@ const POPUP_DELAY_MS = 6000;
 
 /** Visitors design a site here without an account. */
 export function StartScreen() {
+  const { t } = useLanguage();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [previewing, setPreviewing] = useState(false);
   const [claiming, setClaiming] = useState(false);
@@ -49,7 +52,7 @@ export function StartScreen() {
     return () => window.clearTimeout(timer);
   }, [previewing, prompted]);
 
-  if (!draft) return <FullPageLoader label="Opening the designer…" />;
+  if (!draft) return <FullPageLoader label={t("Opening the designer…")} />;
 
   const update = (patch: Partial<Draft>) =>
     setDraft((current) => (current ? { ...current, ...patch } : current));
@@ -66,34 +69,32 @@ export function StartScreen() {
   const claimButton = (
     <button type="button" onClick={openClaim} className={primaryButton}>
       <Sparkles className="size-4" />
-      Make it yours
+      {t("Make it yours")}
     </button>
   );
 
   return (
     <>
       {previewing ? (
-        <div className="pb-24">
+        <div className="pb-36 sm:pb-24">
           <div inert>
-            <PharmacyPage
-              pharmacy={pharmacy}
-              language="en"
-              onLanguageChange={() => undefined}
-            />
+            <PharmacyPage pharmacy={pharmacy} />
           </div>
           <div className="fixed inset-x-0 bottom-0 z-50 border-t border-brand-950/10 bg-white shadow-lift">
-            <div className="container-page flex items-center justify-between gap-3 py-3">
+            <div className="container-page flex flex-wrap items-center justify-between gap-3 py-3">
+              <div className="order-first flex w-full justify-center sm:order-none sm:w-auto">
+                <LanguageToggle />
+              </div>
               <button
                 type="button"
                 onClick={() => setPreviewing(false)}
                 className={secondaryButton}
               >
                 <ArrowLeft className="size-4" />
-                Edit
+                {t("Edit")}
               </button>
               <p className="hidden text-[13px] font-semibold text-brand-950/65 md:block">
-                This is what your customers will see. Stock and licence details
-                are samples.
+                {t("This is what your customers will see. Stock and licence details are samples.")}
               </p>
               {claimButton}
             </div>
@@ -102,9 +103,10 @@ export function StartScreen() {
       ) : (
         <div className="min-h-dvh bg-paper-50">
           <header className="border-b border-brand-950/10 bg-white">
-            <div className="container-page flex h-18 items-center justify-between gap-3">
+            <div className="container-page flex h-18 items-center justify-between gap-2">
               <Logo />
-              <div className="flex gap-2.5">
+              <div className="flex items-center gap-1.5 sm:gap-2.5">
+                <LanguageToggle />
                 <button
                   type="button"
                   onClick={() => {
@@ -114,7 +116,7 @@ export function StartScreen() {
                   className={secondaryButton}
                 >
                   <Eye className="size-4" />
-                  Preview
+                  <span className="sr-only sm:not-sr-only">{t("Preview")}</span>
                 </button>
                 <span className="hidden sm:inline-flex">{claimButton}</span>
               </div>
@@ -123,11 +125,10 @@ export function StartScreen() {
 
           <main className="container-page py-8 pb-28 sm:pb-12">
             <h1 className="text-[2rem] font-extrabold leading-none tracking-[-0.04em] text-brand-950 sm:text-[2.35rem]">
-              Design your website
+              {t("Design your website")}
             </h1>
             <p className="mt-2.5 max-w-xl text-sm leading-6 text-brand-950/65">
-              No account needed. Your design is kept in this browser until you
-              send it to us.
+              {t("No account needed. Your design is kept in this browser until you send it to us.")}
             </p>
 
             <div className="mt-7 grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
@@ -135,7 +136,7 @@ export function StartScreen() {
                 <div className="space-y-4 rounded-3xl border border-brand-950/10 bg-white p-5 shadow-soft">
                   <div>
                     <label htmlFor="start-name" className={fieldLabel}>
-                      Pharmacy name
+                      {t("Pharmacy name")}
                     </label>
                     <input
                       id="start-name"
@@ -143,13 +144,13 @@ export function StartScreen() {
                       onChange={(event) => update({ name: event.target.value })}
                       maxLength={120}
                       autoComplete="organization"
-                      placeholder="e.g. Sharma Medical Store"
+                      placeholder={t("e.g. Sharma Medical Store")}
                       className={textInput}
                     />
                   </div>
                   <div>
                     <label htmlFor="start-city" className={fieldLabel}>
-                      City
+                      {t("City")}
                     </label>
                     <input
                       id="start-city"
@@ -157,13 +158,13 @@ export function StartScreen() {
                       onChange={(event) => update({ city: event.target.value })}
                       maxLength={80}
                       autoComplete="address-level2"
-                      placeholder="City or district"
+                      placeholder={t("City or district")}
                       className={textInput}
                     />
                   </div>
                   <div>
                     <label htmlFor="start-state" className={fieldLabel}>
-                      State
+                      {t("State")}
                     </label>
                     <select
                       id="start-state"
@@ -172,15 +173,15 @@ export function StartScreen() {
                       autoComplete="address-level1"
                       className={textInput}
                     >
-                      <option value="">Select state</option>
+                      <option value="">{t("Select state")}</option>
                       {INDIAN_STATES.map((state) => (
-                        <option key={state}>{state}</option>
+                        <option key={state} value={state}>{t(state)}</option>
                       ))}
                     </select>
                   </div>
                   <div>
                     <label htmlFor="start-pincode" className={fieldLabel}>
-                      PIN code
+                      {t("PIN code")}
                     </label>
                     <input
                       id="start-pincode"
@@ -192,7 +193,7 @@ export function StartScreen() {
                       }
                       inputMode="numeric"
                       autoComplete="postal-code"
-                      placeholder="6-digit PIN code"
+                      placeholder={t("6-digit PIN code")}
                       className={textInput}
                     />
                   </div>

@@ -218,3 +218,11 @@
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* Letter spacing breaks up Hindi words, and tight headings cut into the marks. */
+:lang(hi) {
+  letter-spacing: normal;
+}
+:is(h1, h2, h3):lang(hi) {
+  line-height: 1.3;
+}

@@ -1,5 +1,6 @@
 import clsx, { type ClassValue } from "clsx";
 import { todayInIndia } from "./dates.ts";
+import type { Translate } from "./i18n.ts";
 import type { Medicine, Pharmacy, StockStatus } from "./types";
 
 export function cn(...inputs: ClassValue[]) {
@@ -90,11 +91,13 @@ export function getStockUpdateInfo(stockUpdatedAt: string, now = new Date()) {
   };
 }
 
-export function formatRelativeUpdate(stockUpdatedAt: string, now = new Date()) {
-  const { hours, days } = getStockUpdateInfo(stockUpdatedAt, now);
-  if (hours < 1) return "Just now";
-  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
-  return `${days} day${days === 1 ? "" : "s"} ago`;
+export function formatRelativeUpdate(stockUpdatedAt: string, t: Translate) {
+  const { hours, days } = getStockUpdateInfo(stockUpdatedAt);
+  if (hours < 1) return t("just now");
+  if (hours < 24) {
+    return t(hours === 1 ? "{count} hour ago" : "{count} hours ago", { count: hours });
+  }
+  return t(days === 1 ? "{count} day ago" : "{count} days ago", { count: days });
 }
 
 export function addDays(value: Date, days: number) {
@@ -109,11 +112,19 @@ export function getCounts(medicines: Medicine[]): Record<StockStatus, number> {
       counts[medicine.status] += 1;
       return counts;
     },
-    { in_stock: 0, low_stock: 0, out_of_stock: 0 },
+    { in_stock: 0, out_of_stock: 0 },
   );
 }
 
-/** Rupees typed by a person or read from a CSV. Null when blank, NaN when invalid. */
+/** "40 packs", or nothing when the pharmacy gave no quantity. */
+export function formatQuantity(quantity: number | null, t: Translate) {
+  if (quantity == null) return "";
+  return quantity === 1
+    ? t("1 pack")
+    : t("{count} packs", { count: quantity.toLocaleString("en-IN") });
+}
+
+/** Rupees or a quantity, typed by a person or read from a file. Null when blank, NaN when invalid. */
 export function parsePrice(value: string) {
   const text = value.trim().replace(/^(₹|rs\.?|inr)\s*/i, "");
   if (!text) return null;

@@ -11,7 +11,8 @@ Websites for retail pharmacies in India, sold by Frevo Technologies.
    dated stock photos, then publish.
 
 Owners are responsible for their own content; the team does not verify it (see
-`/terms`). Pages are bilingual (English / Hindi).
+`/terms`). Every page has an English / Hindi switch; new text goes
+through `t("…")` and needs a line in `src/lib/hindi.ts` (`npm test` checks).
 
 Each public page shows the pharmacy's name, drug licence details, registered
 pharmacist (name, registration number, photo) and a weekly-updated medicine
@@ -156,7 +157,9 @@ In your Supabase project open **SQL Editor** and run, in order:
    requests.
 10. `supabase/migrations/20270106000000_payment_screenshot.sql` — payment
     screenshot on requests.
-11. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
+11. `supabase/migrations/20270107000000_stock_quantity.sql` — two stock statuses
+    and a quantity.
+12. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
    (`Sharma Medical Store (Demo)`, id `00000000-0000-4000-8000-000000000001`,
    slug `demo`) and its 28 sample medicines. Re-running it is safe: existing
    rows are kept.
@@ -228,8 +231,9 @@ Addresses can't be changed after approval. Reserved addresses are listed in both
 ## Medicine stock and weekly Excel update
 
 Each medicine has: name, generic name / salt, manufacturer (optional), pack
-size, category, stock status (`in_stock`, `low_stock`, `out_of_stock`) and a
-"prescription required" flag.
+size, category, stock status (`in_stock` or `out_of_stock`), an optional
+quantity in packs, and a "prescription required" flag. Status and quantity are
+both public; an out-of-stock medicine has no quantity.
 
 **Hospital pharmacies** tick "This pharmacy is inside a hospital" in the
 profile. Each medicine then also has a purchase price and a sale price per
@@ -247,7 +251,9 @@ needs checking, and the whole file is saved in one step or not at all.
   "Mark medicines missing from this file as out of stock".
 - Only the name is needed for existing medicines; new ones also need a generic
   name and pack size.
-- Status can be text or a quantity (`0` is out of stock). Common billing
+- A quantity of `0` or less means out of stock, a higher one means in stock.
+  Changing the status to "Out of stock" clears the quantity. Repeated rows
+  (batches) are added up. Common billing
   software headings such as `Item Name`, `Closing Stock`, `Salt`, `PTR` are
   recognised, also below a title row. See `src/lib/stock-import.ts`.
 - Purchase and sale prices are read for hospital pharmacies only.
@@ -316,7 +322,8 @@ src/
   lib/
     constants.ts               Categories, statuses, demo credentials, storage keys
     design.ts                  Page design defaults, address rules
-    i18n.ts                    English + Hindi dictionary
+    i18n.ts                    Public page text (English + Hindi) and translate()
+    hindi.ts                   Hindi for all other pages, keyed by the English
     types.ts                   Shared types
     utils.ts                   Formatting, validation, date helpers
     seed.ts                    Demo seed pharmacy generator
@@ -336,6 +343,7 @@ supabase/
   migrations/20270104000000_document_types.sql
   migrations/20270105000000_request_address.sql
   migrations/20270106000000_payment_screenshot.sql
+  migrations/20270107000000_stock_quantity.sql
   seed.sql
 public/
   pharmacist-demo.svg          Placeholder pharmacist photo (demo seed)

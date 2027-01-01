@@ -8,6 +8,7 @@ import {
   SearchX,
   X,
 } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
 import { CATEGORIES, STATUS_META, STOCK_STATUSES } from "@/lib/constants";
 import {
   fillTemplate,
@@ -15,11 +16,10 @@ import {
   type Language,
 } from "@/lib/i18n";
 import type { Medicine, Pharmacy } from "@/lib/types";
-import { cn, formatDate, formatPrice } from "@/lib/utils";
+import { cn, formatDate, formatPrice, formatQuantity } from "@/lib/utils";
 
 const statusIconStyles: Record<Medicine["status"], string> = {
   in_stock: "bg-emerald-50 text-emerald-600",
-  low_stock: "bg-amber-50 text-amber-600",
   out_of_stock: "bg-rose-50 text-rose-500",
 };
 
@@ -33,6 +33,7 @@ export function MedicineBrowser({
   t: Dictionary;
 }) {
   const [query, setQuery] = useState("");
+  const { t: translate } = useLanguage();
   const [category, setCategory] = useState("All");
   const [availableOnly, setAvailableOnly] = useState(false);
   const deferredQuery = useDeferredValue(query);
@@ -140,7 +141,7 @@ export function MedicineBrowser({
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  aria-label="Clear search"
+                  aria-label={translate("Clear search")}
                   className="absolute right-3 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-lg text-brand-950/40 transition hover:bg-brand-50 hover:text-brand-950 focus-visible:outline-2 focus-visible:outline-brand-500"
                 >
                   <X className="size-4" />
@@ -176,7 +177,7 @@ export function MedicineBrowser({
           <div
             className="no-scrollbar -mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1"
             role="group"
-            aria-label="Filter by category"
+            aria-label={translate("Filter by category")}
           >
             <button
               type="button"
@@ -318,7 +319,7 @@ export function MedicineBrowser({
                       <span
                         className={cn(
                           "inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-extrabold",
-                          pharmacy.inHospital && "sm:min-w-28",
+                          pharmacy.inHospital && "sm:min-w-40",
                           statusMeta.badge,
                         )}
                       >
@@ -328,7 +329,12 @@ export function MedicineBrowser({
                             statusMeta.dot,
                           )}
                         />
-                        {t.status[medicine.status]}
+                        {[
+                          t.status[medicine.status],
+                          formatQuantity(medicine.quantity, translate),
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </span>
                     </div>
                   </li>

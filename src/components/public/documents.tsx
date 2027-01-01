@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ArrowUpRight, FileX } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
 import { listFiles } from "@/lib/data/files";
 import type { Dictionary } from "@/lib/i18n";
 import type { PharmacyFile } from "@/lib/types";
@@ -17,6 +18,7 @@ export function Documents({
   showEmpty: boolean;
   t: Dictionary;
 }) {
+  const { t: translate } = useLanguage();
   const [files, setFiles] = useState<PharmacyFile[] | null>(null);
 
   useEffect(() => {
@@ -57,7 +59,7 @@ export function Documents({
               <object
                 data={file.url}
                 type="application/pdf"
-                aria-label={file.label}
+                aria-label={translate(file.label)}
                 className="h-96 w-full bg-paper-100"
               />
             ) : (
@@ -65,7 +67,7 @@ export function Documents({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={file.url}
-                  alt={file.label}
+                  alt={translate(file.label)}
                   loading="lazy"
                   className="h-96 w-full bg-paper-100 object-contain"
                 />
@@ -77,7 +79,7 @@ export function Documents({
               rel="noreferrer"
               className="flex items-start justify-between gap-4 border-t border-brand-950/8 p-4 text-sm font-extrabold text-brand-950 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500"
             >
-              <span className="min-w-0 break-words">{file.label}</span>
+              <span className="min-w-0 break-words">{translate(file.label)}</span>
               <span className="inline-flex shrink-0 items-center gap-1 text-brand-600">
                 {t.openDocument}
                 <ArrowUpRight className="size-4" />

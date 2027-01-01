@@ -87,6 +87,7 @@ function cleanMedicineInput(input: MedicineInput): MedicineInput {
     packSize: input.packSize.trim(),
     category: input.category,
     status: input.status,
+    quantity: input.status === "in_stock" ? input.quantity : null,
     prescriptionRequired: Boolean(input.prescriptionRequired),
     purchasePrice: input.purchasePrice,
     salePrice: input.salePrice,
