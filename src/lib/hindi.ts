@@ -119,7 +119,6 @@ export const HINDI: Record<string, string> = {
   "New user registration": "नया उपयोगकर्ता पंजीकरण",
   "Full name": "पूरा नाम",
   "Email (you'll log in with this)": "ईमेल (इसी से आप लॉगिन करेंगे)",
-  "Phone number (WhatsApp)": "फ़ोन नंबर (WhatsApp)",
   "Pharmacy address": "फ़ार्मेसी का पता",
   "Shop number, street and area": "दुकान नंबर, गली और इलाका",
   "Enter your full name.": "अपना पूरा नाम डालें।",

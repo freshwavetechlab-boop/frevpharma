@@ -46,7 +46,7 @@ export function ContactFields({
       </div>
       <div>
         <label htmlFor="contact-phone" className={fieldLabel}>
-          {t("Phone number (WhatsApp)")}
+          {t("Phone number")}
         </label>
         <input
           id="contact-phone"
