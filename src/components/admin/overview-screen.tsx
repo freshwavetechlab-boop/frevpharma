@@ -16,7 +16,6 @@ import {
   ListChecks,
   Pill,
   ShieldCheck,
-  Store,
   UserRoundCheck,
 } from "lucide-react";
 import { useApp } from "@/components/providers/app-provider";
@@ -602,12 +601,6 @@ export function OverviewScreen() {
           })}
         </div>
       </section>
-
-      <p className="mt-6 flex items-start gap-2 text-[11.5px] leading-5 text-brand-950/40">
-        <Store className="mt-0.5 size-3.5 shrink-0" />
-        This page is a public information page, not an online pharmacy. It does
-        not sell or deliver medicines.
-      </p>
     </div>
   );
 }

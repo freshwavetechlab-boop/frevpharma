@@ -23,8 +23,6 @@ export interface Dictionary {
   stockCardTitle: string;
   stockCardSubtitle: string;
   updatedOn: string;
-  disclaimerTitle: string;
-  disclaimerBody: string;
   stockEyebrow: string;
   stockTitle: string;
   stockSubtitle: string;
@@ -86,9 +84,6 @@ const en: Dictionary = {
   stockCardTitle: "Weekly medicine stock",
   stockCardSubtitle: "Updated by the pharmacy every week.",
   updatedOn: "Last updated {date}",
-  disclaimerTitle: "Please note",
-  disclaimerBody:
-    "This page shares pharmacy information and stock status only. It is not an online pharmacy. Call ahead to confirm availability, and carry a valid prescription for prescription medicines.",
   stockEyebrow: "Medicine stock",
   stockTitle: "What's available this week",
   stockSubtitle:
@@ -106,7 +101,7 @@ const en: Dictionary = {
   packLabel: "Pack",
   rxRequired: "Prescription required",
   stockFootnote:
-    "Availability is indicative and may change during the day. This list is not an offer to sell online.",
+    "Availability is indicative and may change during the day.",
   visitEyebrow: "Visit the pharmacy",
   visitTitle: "Find us at the counter",
   addressLabel: "Address",
@@ -119,7 +114,7 @@ const en: Dictionary = {
   onThisPageStock: "Weekly medicine stock",
   onThisPageVisit: "Address & contact",
   footerInfo:
-    "This is a public information page for {name}. It is not an online pharmacy; no medicines are sold through this website. Prescription medicines are dispensed only against a valid prescription.",
+    "This is a public information page for {name}. Prescription medicines are dispensed only against a valid prescription.",
   footerDemo:
     "Demo listing: the pharmacy name, licence number, registration number, photo and stock are sample data for illustration.",
   footerRights:
@@ -170,9 +165,6 @@ const hi: Dictionary = {
   stockCardTitle: "साप्ताहिक दवा स्टॉक",
   stockCardSubtitle: "फ़ार्मेसी द्वारा हर सप्ताह अपडेट किया जाता है।",
   updatedOn: "अंतिम अपडेट: {date}",
-  disclaimerTitle: "कृपया ध्यान दें",
-  disclaimerBody:
-    "यह पृष्ठ केवल फ़ार्मेसी की जानकारी और स्टॉक की स्थिति दिखाता है। यह ऑनलाइन फ़ार्मेसी नहीं है। उपलब्धता की पुष्टि के लिए पहले कॉल करें और पर्चे वाली दवाओं के लिए वैध पर्चा साथ लाएँ।",
   stockEyebrow: "दवाओं का स्टॉक",
   stockTitle: "इस सप्ताह क्या उपलब्ध है",
   stockSubtitle:
@@ -190,7 +182,7 @@ const hi: Dictionary = {
   packLabel: "पैक",
   rxRequired: "पर्चा आवश्यक",
   stockFootnote:
-    "उपलब्धता सांकेतिक है और दिन में बदल सकती है। यह सूची ऑनलाइन बिक्री का प्रस्ताव नहीं है।",
+    "उपलब्धता सांकेतिक है और दिन में बदल सकती है।",
   visitEyebrow: "फ़ार्मेसी पर आएँ",
   visitTitle: "काउंटर पर हमें खोजें",
   addressLabel: "पता",
@@ -203,7 +195,7 @@ const hi: Dictionary = {
   onThisPageStock: "साप्ताहिक दवा स्टॉक",
   onThisPageVisit: "पता और संपर्क",
   footerInfo:
-    "यह {name} का सार्वजनिक जानकारी पृष्ठ है। यह ऑनलाइन फ़ार्मेसी नहीं है; इस वेबसाइट से कोई दवा नहीं बेची जाती। पर्चे वाली दवाएँ केवल वैध पर्चे पर दी जाती हैं।",
+    "यह {name} का सार्वजनिक जानकारी पृष्ठ है। पर्चे वाली दवाएँ केवल वैध पर्चे पर दी जाती हैं।",
   footerDemo:
     "डेमो लिस्टिंग: फ़ार्मेसी का नाम, लाइसेंस नंबर, पंजीकरण संख्या, फ़ोटो और स्टॉक केवल उदाहरण के लिए नमूना डेटा हैं।",
   footerRights:

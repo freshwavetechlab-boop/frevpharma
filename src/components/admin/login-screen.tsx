@@ -14,7 +14,6 @@ import {
   LockKeyhole,
   Pill,
   QrCode,
-  ShieldCheck,
 } from "lucide-react";
 import { useApp } from "@/components/providers/app-provider";
 import { Logo } from "@/components/ui/brand";
@@ -174,13 +173,6 @@ export function LoginScreen({
           </ul>
         </div>
 
-        <div className="relative flex items-center gap-2 text-[11.5px] leading-5 text-white/35">
-          <ShieldCheck className="size-4 shrink-0" />
-          <p>
-            Not affiliated with any government
-            body.
-          </p>
-        </div>
       </aside>
 
       <main className="relative flex min-h-dvh flex-col px-5 py-6 sm:px-8 lg:px-10 lg:py-8 xl:px-16">
@@ -376,15 +368,11 @@ export function LoginScreen({
 
             <p className="mx-auto mt-5 max-w-sm text-center text-[11.5px] leading-5 text-brand-950/40">
               Your public page shows the drug licence, registered pharmacist
-              and weekly medicine stock. Medicines are not sold online.
+              and weekly medicine stock.
             </p>
           </div>
         </div>
 
-        <p className="relative text-center text-[11px] leading-5 text-brand-950/35 lg:hidden">
-          Not affiliated with any government
-          body.
-        </p>
       </main>
     </div>
   );

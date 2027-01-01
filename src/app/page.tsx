@@ -83,25 +83,18 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-brand-950/10">
-        <div className="container-page flex flex-col gap-4 py-7 text-xs leading-5 text-brand-950/65 md:flex-row md:justify-between">
-          <p className="max-w-xl">
-            Pharmacies publish their own details and are responsible for them.
-            Medicines are not sold through these websites. FrevoPharma is not
-            affiliated with any government body.
-          </p>
-          <div className="flex shrink-0 gap-5">
-            <Link href="/terms" className={footerLink}>
-              Terms
-            </Link>
-            <a
-              href={COMPANY.url}
-              target="_blank"
-              rel="noreferrer"
-              className={footerLink}
-            >
-              By {COMPANY.shortName}
-            </a>
-          </div>
+        <div className="container-page flex gap-5 py-7 text-xs leading-5">
+          <Link href="/terms" className={footerLink}>
+            Terms
+          </Link>
+          <a
+            href={COMPANY.url}
+            target="_blank"
+            rel="noreferrer"
+            className={footerLink}
+          >
+            By {COMPANY.shortName}
+          </a>
         </div>
       </footer>
     </div>

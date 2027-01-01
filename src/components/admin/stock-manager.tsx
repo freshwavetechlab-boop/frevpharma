@@ -534,7 +534,7 @@ export function StockManager() {
         <div className="border-t border-brand-950/8 bg-paper-50/60 px-4 py-4 sm:px-6">
           <p className="text-[11.5px] leading-5 text-brand-950/45">
             Changes are saved immediately. The public page shows stock status
-            only — it does not sell medicines online.
+            only.
           </p>
         </div>
       </section>

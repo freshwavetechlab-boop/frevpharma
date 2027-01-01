@@ -10,7 +10,6 @@ import {
   Download,
   ExternalLink,
   FileImage,
-  Info,
   Link2,
   Printer,
   QrCode,
@@ -352,15 +351,6 @@ function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
               ))}
             </ol>
           </section>
-
-          <div className="flex items-start gap-2.5 rounded-2xl border border-brand-950/8 bg-white/70 px-4 py-3.5 text-[11.5px] leading-5 text-brand-950/50">
-            <Info className="mt-0.5 size-4 shrink-0 text-brand-600" />
-            <p>
-              The poster is an information aid only. It invites customers to
-              check your licence, pharmacist and stock list — it does not sell
-              medicines online.
-            </p>
-          </div>
         </aside>
       </div>
     </div>
