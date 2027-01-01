@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { T, useLanguage } from "@/components/providers/language-provider";
 import { LanguageToggle } from "@/components/public/language-toggle";
@@ -8,20 +7,17 @@ import { useApp } from "@/components/providers/app-provider";
 import { Logo } from "@/components/ui/brand";
 import { primaryButton, secondaryButton } from "@/components/ui/styles";
 import { COMPANY } from "@/lib/constants";
-import { isTeamMember } from "@/lib/data/requests";
 
 /** Shown to a signed-in person whose email has no approved website. */
-export function SetupScreen({ onSignOut }: { onSignOut: () => void }) {
+export function SetupScreen({
+  team,
+  onSignOut,
+}: {
+  team: boolean;
+  onSignOut: () => void;
+}) {
   const { t } = useLanguage();
-  const { mode, user, refresh } = useApp();
-  const [team, setTeam] = useState(false);
-
-  useEffect(() => {
-    if (mode === "demo") return;
-    isTeamMember()
-      .then(setTeam)
-      .catch(() => undefined);
-  }, [mode]);
+  const { user, refresh } = useApp();
 
   return (
     <div className="grid min-h-dvh place-items-center bg-paper-50 px-5 py-12">

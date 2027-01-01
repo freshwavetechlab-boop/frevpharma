@@ -15,6 +15,7 @@ import {
   RefreshCw,
   RotateCcw,
   Store,
+  Users,
 } from "lucide-react";
 import { T, useLanguage } from "@/components/providers/language-provider";
 import { useApp } from "@/components/providers/app-provider";
@@ -25,6 +26,7 @@ import { Spinner, FullPageLoader } from "@/components/ui/loader";
 import { Modal } from "@/components/ui/modal";
 import { primaryButton, secondaryButton } from "@/components/ui/styles";
 import { COMPANY } from "@/lib/constants";
+import { isTeamMember } from "@/lib/data/requests";
 import { cn } from "@/lib/utils";
 import { LoginScreen } from "./login-screen";
 import { SetupScreen } from "./setup-screen";
@@ -64,6 +66,17 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [resetOpen, setResetOpen] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  // The login the check was made for, so the next login never inherits it.
+  const [teamUserId, setTeamUserId] = useState<string | null>(null);
+  const userId = user?.id;
+  const isTeam = Boolean(userId) && teamUserId === userId;
+
+  useEffect(() => {
+    if (mode === "demo" || !userId) return;
+    isTeamMember()
+      .then((member) => setTeamUserId(member ? userId : null))
+      .catch(() => undefined);
+  }, [mode, userId]);
 
   useEffect(() => {
     if (ready && user && pharmacy && !slug) {
@@ -115,6 +128,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     if (!error) {
       return (
         <SetupScreen
+          team={isTeam}
           onSignOut={() => {
             void handleSignOut();
           }}
@@ -278,6 +292,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
         <div className="relative mt-auto space-y-3 pt-8">
           <LanguageToggle />
+          {isTeam ? (
+            <Link
+              href="/team"
+              className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[12.5px] font-bold text-white/70 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
+            >
+              <Users className="size-4" />
+              {t("Open team page")}
+            </Link>
+          ) : null}
           <Link
             href={`/${pharmacy.slug}`}
             target="_blank"
@@ -357,6 +380,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
               >
                 <RotateCcw className="size-4" />
               </button>
+            ) : null}
+            {isTeam ? (
+              <Link
+                href="/team"
+                aria-label={t("Open team page")}
+                title={t("Open team page")}
+                className="grid size-9 place-items-center rounded-xl border border-brand-950/10 bg-white/70 text-brand-900 shadow-sm transition hover:bg-white focus-visible:outline-2 focus-visible:outline-brand-500"
+              >
+                <Users className="size-4" />
+              </Link>
             ) : null}
             <Link
               href={`/${pharmacy.slug}`}

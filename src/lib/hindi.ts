@@ -822,7 +822,6 @@ export const HINDI: Record<string, string> = {
   Refresh: "रीफ़्रेश",
   "Demo mode: requests come from this browser only and this page is open to anyone. It needs a team login once Supabase is connected.": "डेमो मोड: अनुरोध केवल इस ब्राउज़र से आते हैं और यह पृष्ठ सबके लिए खुला है। Supabase जुड़ने पर टीम लॉगिन ज़रूरी होगा।",
   "Couldn't load requests.": "अनुरोध लोड नहीं हो पाए।",
-  "{email} isn't a team account.": "{email} टीम का खाता नहीं है।",
   "Payments to check": "जाँचने के लिए भुगतान",
   "Nothing to check right now.": "अभी जाँचने के लिए कुछ नहीं है।",
   "Approved. The website is live.": "मंज़ूर हो गया। वेबसाइट लाइव है।",

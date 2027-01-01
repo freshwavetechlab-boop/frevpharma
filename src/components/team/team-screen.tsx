@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ExternalLink, Eye, Mail, RefreshCw } from "lucide-react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { LoginScreen } from "@/components/admin/login-screen";
@@ -139,6 +140,8 @@ export function TeamScreen() {
 
   if (!ready) return <FullPageLoader label={t("Checking your session…")} />;
   if (!isDemo && !user) return <LoginScreen next="/team" />;
+  // Owners don't learn that this page exists. The database refuses them anyway.
+  if (allowed === false) notFound();
   if (allowed === null && !error) return <FullPageLoader label={t("Loading requests…")} />;
 
   const needle = search.trim().toLowerCase();
@@ -174,7 +177,12 @@ export function TeamScreen() {
             {isDemo ? null : (
               <button
                 type="button"
-                onClick={() => void signOut()}
+                onClick={() => {
+                  // Nothing may be left on screen for the next login.
+                  setAllowed(null);
+                  setRequests([]);
+                  void signOut();
+                }}
                 className={secondaryButton}
               >
                 {t("Sign out")}
@@ -201,12 +209,6 @@ export function TeamScreen() {
             className="mt-6 rounded-lg bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700"
           >
             {t("Couldn't load requests.")} {t(error)}
-          </p>
-        ) : null}
-
-        {allowed === false ? (
-          <p className="mt-6 text-sm leading-6 text-brand-950/70">
-            {t("{email} isn't a team account.", { email: user?.email ?? "" })}
           </p>
         ) : null}
 
