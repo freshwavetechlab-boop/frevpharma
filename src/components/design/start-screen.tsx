@@ -72,6 +72,19 @@ export function StartScreen() {
       {t("Make it yours")}
     </button>
   );
+  const previewButton = (
+    <button
+      type="button"
+      onClick={() => {
+        setPreviewing(true);
+        window.scrollTo(0, 0);
+      }}
+      className={secondaryButton}
+    >
+      <Eye className="size-4" />
+      {t("Preview")}
+    </button>
+  );
 
   return (
     <>
@@ -105,21 +118,7 @@ export function StartScreen() {
           <header className="border-b border-brand-950/10 bg-white">
             <div className="container-page flex min-h-18 flex-wrap items-center justify-between gap-2 py-3">
               <Logo />
-              <div className="flex items-center gap-1.5 sm:gap-2.5">
-                <LanguageToggle />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPreviewing(true);
-                    window.scrollTo(0, 0);
-                  }}
-                  className={secondaryButton}
-                >
-                  <Eye className="size-4" />
-                  <span className="sr-only sm:not-sr-only">{t("Preview")}</span>
-                </button>
-                <span className="hidden sm:inline-flex">{claimButton}</span>
-              </div>
+              <LanguageToggle />
             </div>
           </header>
 
@@ -198,6 +197,11 @@ export function StartScreen() {
                     />
                   </div>
                 </div>
+                {/* Right under the details, and never out of sight while scrolling. */}
+                <div className="sticky bottom-4 top-4 z-10 hidden grid-cols-2 gap-2 rounded-2xl border border-brand-950/10 bg-white p-2.5 shadow-lift *:px-3 sm:grid">
+                  {previewButton}
+                  {claimButton}
+                </div>
                 <DesignControls
                   design={draft.design}
                   onChange={(patch) =>
@@ -220,7 +224,8 @@ export function StartScreen() {
             </div>
           </main>
 
-          <div className="fixed inset-x-0 bottom-0 z-40 flex border-t border-brand-950/10 bg-white p-3 *:flex-1 sm:hidden">
+          <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-brand-950/10 bg-white p-3 *:flex-1 *:px-3 sm:hidden">
+            {previewButton}
             {claimButton}
           </div>
         </div>
