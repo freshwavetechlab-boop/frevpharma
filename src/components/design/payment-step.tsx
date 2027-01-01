@@ -13,7 +13,8 @@ import {
 } from "@/components/ui/styles";
 import { COMPANY } from "@/lib/constants";
 import { compressImage } from "@/lib/image";
-import { getPayment, UPI_ID } from "@/lib/payment";
+import { getPaymentLink, SITE_PRICE, UPI_ID } from "@/lib/payment";
+import { parsePrice } from "@/lib/utils";
 
 const payLink =
   "mt-3 block text-xs font-extrabold text-[#00529b] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500";
@@ -31,6 +32,8 @@ async function readScreenshot(file: File) {
 export interface PaymentDetails {
   paymentProof: string;
   paymentRef: string;
+  /** As typed. */
+  paymentAmount: string;
 }
 
 /** Pay with the company's QR, attach the screenshot, then send both to the team. */
@@ -50,8 +53,9 @@ export function PaymentStep({
   onSend: () => void;
 }) {
   const { t } = useLanguage();
-  const payment = getPayment();
-  const qr = useQrDataUrl(payment.link, { width: 480, dark: "#000000" });
+  const amount = parsePrice(details.paymentAmount);
+  const link = getPaymentLink(amount);
+  const qr = useQrDataUrl(link, { width: 480, dark: "#000000" });
   const [reading, setReading] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const problem = fileError ?? error;
@@ -79,11 +83,18 @@ export function PaymentStep({
           <p className="mt-0.5 text-xs font-bold">{t("Any UPI app")}</p>
         </div>
         <div className="p-4">
-          {payment.amount ? (
-            <p className="mb-3 text-2xl font-extrabold tabular-nums">
-              ₹{payment.amount.toLocaleString("en-IN")}
-            </p>
-          ) : null}
+          <label htmlFor="payment-amount" className={`${fieldLabel} text-left`}>
+            {t("Amount (₹)")}
+          </label>
+          <input
+            id="payment-amount"
+            value={details.paymentAmount}
+            onChange={(event) => onChange({ paymentAmount: event.target.value })}
+            inputMode="decimal"
+            maxLength={12}
+            autoComplete="off"
+            className={`${textInput} mb-4`}
+          />
           <div className="mx-auto grid aspect-square w-full max-w-[200px] place-items-center">
             {qr ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -97,10 +108,10 @@ export function PaymentStep({
           <p className="mt-3 text-[13px] font-extrabold">{COMPANY.name}</p>
           <p className="mt-0.5 text-xs font-extrabold text-[#00529b]">YES BANK</p>
           <p className="mt-1 break-all text-xs text-brand-950/70">{UPI_ID}</p>
-          <a href={encodeURI(payment.link)} className={`${payLink} sm:hidden`}>
+          <a href={encodeURI(link)} className={`${payLink} sm:hidden`}>
             {t("On this phone? Open a UPI app")}
           </a>
-          {payment.amount ? null : (
+          {SITE_PRICE ? null : (
             <a href={`mailto:${COMPANY.email}`} className={payLink}>
               {t("Ask us the price")}
             </a>
@@ -112,6 +123,10 @@ export function PaymentStep({
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
+          if (!amount || amount <= 0) {
+            setFileError("Enter the amount you paid.");
+            return;
+          }
           if (!details.paymentProof) {
             setFileError("Upload your payment screenshot first.");
             return;

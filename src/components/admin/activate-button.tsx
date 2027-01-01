@@ -7,7 +7,9 @@ import { PaymentStep, type PaymentDetails } from "@/components/design/payment-st
 import { Modal } from "@/components/ui/modal";
 import { primaryButton } from "@/components/ui/styles";
 import { requestActivation } from "@/lib/data/requests";
+import { SITE_PRICE } from "@/lib/payment";
 import type { Pharmacy } from "@/lib/types";
+import { parsePrice } from "@/lib/utils";
 
 /**
  * Opens the payment popup. The owner can pay any time after logging in, however
@@ -26,6 +28,7 @@ export function ActivateButton({
   const [payment, setPayment] = useState<PaymentDetails>({
     paymentProof: "",
     paymentRef: "",
+    paymentAmount: SITE_PRICE,
   });
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +45,7 @@ export function ActivateButton({
         pharmacy.id,
         payment.paymentRef.trim(),
         payment.paymentProof,
+        parsePrice(payment.paymentAmount),
       );
       setOpen(false);
       await refresh();

@@ -4,12 +4,12 @@ const BANK_QR =
 
 export const UPI_ID = "yespay.smessi10397301@yesbankltd";
 
-/** The payment QR. With a price set, the customer's UPI app fills it in. */
-export function getPayment(priceText = process.env.NEXT_PUBLIC_SITE_PRICE ?? "") {
-  const price = Number(priceText);
-  const amount = price > 0 ? price : null;
-  return {
-    link: amount ? BANK_QR.replace("am=0", `am=${amount}&cu=INR`) : BANK_QR,
-    amount,
-  };
+/** Fills in the amount field, once there is a fixed price. */
+export const SITE_PRICE = process.env.NEXT_PUBLIC_SITE_PRICE ?? "";
+
+/** The payment QR. With an amount, the customer's UPI app fills it in. */
+export function getPaymentLink(amount: number | null) {
+  return amount && amount > 0
+    ? BANK_QR.replace("am=0", `am=${amount.toFixed(2)}&cu=INR`)
+    : BANK_QR;
 }

@@ -49,7 +49,7 @@ const PROOF = "data:image/jpeg;base64,AAAA";
 const siteId = async (slug) =>
   (await db.query("select id from public.pharmacies where slug = $1", [slug])).rows[0]?.id;
 const pay = async (uid, slug = "pune-care") =>
-  as(uid, "select public.request_activation($1, '', $2)", [await siteId(slug), PROOF]);
+  as(uid, "select public.request_activation($1, '', $2, 4999.5)", [await siteId(slug), PROOF]);
 const requestId = async (slug) =>
   (await db.query("select id from public.site_requests where slug = $1", [slug])).rows[0]?.id;
 const approve = async (uid, slug) =>
@@ -119,6 +119,7 @@ test("a website is public only after the team confirms the payment", async () =>
   assert.equal(await alertDue(), false);
   await assert.rejects(pay(null), /permission denied/);
   await assert.rejects(as(OWNER, "select public.request_activation($1, '', '')", [id]), /screenshot/);
+  await assert.rejects(as(OWNER, "select public.request_activation($1, '', $2, -1)", [id, PROOF]), /check your details/);
 
   await pay(OWNER);
   assert.equal((await mySite(OWNER)).activation, "pending");

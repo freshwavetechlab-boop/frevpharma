@@ -84,6 +84,8 @@ export interface SiteRequestInput {
 export interface SiteRequest extends SiteRequestInput {
   id: string;
   paymentRef: string;
+  /** What the owner says they paid. Null for payments sent without it. */
+  paymentAmount: number | null;
   status: RequestStatus;
   paidUntil: string;
   createdAt: string;

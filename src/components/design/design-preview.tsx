@@ -1,11 +1,45 @@
 "use client";
 
+import type { MouseEvent } from "react";
 import { useLanguage } from "@/components/providers/language-provider";
+import { useToast } from "@/components/providers/toast-provider";
 import { PharmacyPage } from "@/components/public/public-site";
 import type { Pharmacy } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-/** A scrollable, non-clickable copy of a pharmacy's site. */
+/**
+ * A pharmacy's site with working buttons. Links that leave the page only say
+ * so: the phone number is a sample, and the site has no address yet.
+ */
+export function PreviewPage({
+  pharmacy,
+  className,
+}: {
+  pharmacy: Pharmacy;
+  className?: string;
+}) {
+  const { t } = useLanguage();
+  const { toast } = useToast();
+
+  const holdLinks = (event: MouseEvent) => {
+    const link = (event.target as Element).closest("a");
+    if (!link || link.getAttribute("href")?.startsWith("#")) return;
+    event.preventDefault();
+    toast({
+      title: t("This is a preview"),
+      description: t("This link works once your website is live."),
+      variant: "info",
+    });
+  };
+
+  return (
+    <div onClickCapture={holdLinks} className={className}>
+      <PharmacyPage pharmacy={pharmacy} />
+    </div>
+  );
+}
+
+/** A scrollable copy of a pharmacy's site, beside the design controls. */
 export function DesignPreview({
   pharmacy,
   className,
@@ -27,9 +61,7 @@ export function DesignPreview({
     >
       {/* Breakpoints follow the window, so on wide screens the page is scaled
           down to fit the panel. */}
-      <div inert className={zoom}>
-        <PharmacyPage pharmacy={pharmacy} />
-      </div>
+      <PreviewPage pharmacy={pharmacy} className={zoom} />
     </section>
   );
 }

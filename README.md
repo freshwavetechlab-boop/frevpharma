@@ -171,7 +171,9 @@ In your Supabase project open **SQL Editor** and run, in order:
     are due.
 18. `supabase/migrations/20270114000000_several_sites.sql` — several websites
     per login. Apply together with the matching code.
-19. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
+19. `supabase/migrations/20270115000000_payment_amount.sql` — the amount the
+    owner paid. Apply before the matching code.
+20. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
    (`Sharma Medical Store (Demo)`, id `00000000-0000-4000-8000-000000000001`,
    slug `demo`) and its 28 sample medicines. Re-running it is safe: existing
    rows are kept.

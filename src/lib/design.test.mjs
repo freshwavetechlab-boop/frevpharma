@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { getPayment, UPI_ID } from "./payment.ts";
+import { getPaymentLink, UPI_ID } from "./payment.ts";
 import { cleanPhone, weekStart } from "./dates.ts";
 import { getPageChecks, parsePrice } from "./utils.ts";
 import { DOCUMENT_TYPES } from "./constants.ts";
@@ -27,10 +27,10 @@ test("untrusted design falls back to defaults", () => {
 test("the payment QR always pays the company", () => {
   const payee = "upi://pay?mc=7372&pa=yespay.smessi10397301@yesbankltd&pn=FREVO TECHNOLOGIES LLP";
   assert.ok(payee.includes(`pa=${UPI_ID}&`));
-  for (const price of ["", "0", "abc", "-5"]) {
-    assert.deepEqual(getPayment(price), { link: `${payee}&am=0`, amount: null }, price);
+  for (const amount of [null, 0, NaN, -5]) {
+    assert.equal(getPaymentLink(amount), `${payee}&am=0`);
   }
-  assert.deepEqual(getPayment("4999"), { link: `${payee}&am=4999&cu=INR`, amount: 4999 });
+  assert.equal(getPaymentLink(4999.5), `${payee}&am=4999.50&cu=INR`);
 });
 
 test("prices", () => {

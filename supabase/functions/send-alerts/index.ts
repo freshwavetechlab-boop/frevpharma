@@ -36,7 +36,7 @@ Deno.serve(async (request) => {
     .from("site_requests")
     .update({ alert_due: false })
     .eq("alert_due", true)
-    .select("id, status, slug, pharmacy_name, owner_name, phone, email, payment_ref");
+    .select("id, status, slug, pharmacy_name, owner_name, phone, email, payment_ref, payment_amount");
   if (error) {
     console.error(error.message);
     return reply({ error: "Could not read the alerts." }, 500);
@@ -73,6 +73,7 @@ FrevPharma, by Frevo Technologies LLP`,
 Owner: ${site.owner_name}
 Phone: ${site.phone}
 Email: ${site.email}
+Amount: ${site.payment_amount ? `Rs ${site.payment_amount}` : "Not given"}
 UPI transaction ID: ${site.payment_ref || "Not given"}
 
 See the screenshot and approve it:

@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Eye, Sparkles } from "lucide-react";
 import { useApp } from "@/components/providers/app-provider";
 import { useLanguage } from "@/components/providers/language-provider";
-import { PharmacyPage } from "@/components/public/public-site";
 import { LanguageToggle } from "@/components/public/language-toggle";
 import { BackLink, Logo } from "@/components/ui/brand";
 import { FullPageLoader } from "@/components/ui/loader";
@@ -21,7 +20,7 @@ import { compressImage } from "@/lib/image";
 import { createPreviewPharmacy } from "@/lib/seed";
 import { ClaimModal } from "./claim-modal";
 import { DesignControls } from "./design-controls";
-import { DesignPreview } from "./design-preview";
+import { DesignPreview, PreviewPage } from "./design-preview";
 
 /** How long a visitor looks at the full preview before the popup opens. */
 const POPUP_DELAY_MS = 6000;
@@ -92,9 +91,7 @@ export function StartScreen() {
     <>
       {previewing ? (
         <div className="pb-36 sm:pb-24">
-          <div inert>
-            <PharmacyPage pharmacy={pharmacy} />
-          </div>
+          <PreviewPage pharmacy={pharmacy} />
           <div className="fixed inset-x-0 bottom-0 z-50 border-t border-brand-950/10 bg-white shadow-lift">
             <div className="container-page flex flex-wrap items-center justify-between gap-3 py-3">
               <div className="order-first flex w-full justify-center sm:order-none sm:w-auto">

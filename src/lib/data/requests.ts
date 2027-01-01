@@ -70,6 +70,7 @@ export async function registerSite(input: SiteRequestInput, signedIn = false) {
         email,
         id: makeId(),
         paymentRef: "",
+        paymentAmount: null,
         status: "registered",
         paidUntil: "",
         createdAt: new Date().toISOString(),
@@ -110,13 +111,19 @@ export async function requestActivation(
   pharmacyId: string,
   paymentRef: string,
   paymentProof: string,
+  paymentAmount: number | null,
 ) {
   const client = getSupabaseClient();
   if (!client) {
     const own = readLocalPharmacy();
     const request = readLocal().find((item) => item.site?.id === own.id);
     if (!request) throw new Error("Something went wrong. Please try again.");
-    patchLocal(request.id, { status: "pending", paymentRef, paymentProof });
+    patchLocal(request.id, {
+      status: "pending",
+      paymentRef,
+      paymentProof,
+      paymentAmount,
+    });
     writeLocalPharmacy({ ...own, activation: "pending" });
     return;
   }
@@ -124,6 +131,7 @@ export async function requestActivation(
     p_pharmacy_id: pharmacyId,
     p_payment_ref: paymentRef,
     p_payment_proof: paymentProof,
+    p_payment_amount: paymentAmount,
   });
   check(error);
   sendAlerts(client);
@@ -182,6 +190,7 @@ interface RequestRow {
   phone: string;
   email: string;
   payment_ref: string;
+  payment_amount: number | null;
   status: SiteRequest["status"];
   paid_until: string | null;
   created_at: string;
@@ -216,7 +225,7 @@ export async function listRequests(): Promise<SiteRequest[]> {
     const { data, error } = await client
       .from("site_requests")
       .select(
-        "id, slug, pharmacy_name, city, state, pincode, address, owner_name, phone, email, payment_ref, status, paid_until, created_at, pharmacies(id, is_published, paused)",
+        "id, slug, pharmacy_name, city, state, pincode, address, owner_name, phone, email, payment_ref, payment_amount, status, paid_until, created_at, pharmacies(id, is_published, paused)",
       )
       .order("created_at", { ascending: false })
       .order("id")
@@ -241,6 +250,7 @@ export async function listRequests(): Promise<SiteRequest[]> {
     // Fetched by getRequestDesign() when the team opens it.
     design: DEFAULT_DESIGN,
     paymentRef: row.payment_ref,
+    paymentAmount: row.payment_amount,
     status: row.status,
     paidUntil: row.paid_until ?? "",
     createdAt: row.created_at,

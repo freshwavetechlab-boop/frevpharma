@@ -434,6 +434,10 @@ function PendingCard({
             {t("View screenshot")}
           </button>
         </dd>
+        <dt className="text-brand-950/60">{t("Amount (₹)")}</dt>
+        <dd className="font-bold text-brand-950">
+          {request.paymentAmount?.toLocaleString("en-IN") ?? t("Not given")}
+        </dd>
         <dt className="text-brand-950/60">{t("Payment ID")}</dt>
         <dd
           className={cn(
