@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { preload } from "react-dom";
+import inter from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/noto-sans-devanagari";
 import "./globals.css";
-import { AppProvider } from "@/components/providers/app-provider";
 import { LanguageProvider } from "@/components/providers/language-provider";
 import { ToastProvider } from "@/components/providers/toast-provider";
 
@@ -31,13 +32,13 @@ export const viewport: Viewport = {
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Otherwise the browser finds the font only after the stylesheet.
+  preload(inter, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <html lang="en">
       <body>
         <LanguageProvider>
-          <AppProvider>
-            <ToastProvider>{children}</ToastProvider>
-          </AppProvider>
+          <ToastProvider>{children}</ToastProvider>
         </LanguageProvider>
       </body>
     </html>

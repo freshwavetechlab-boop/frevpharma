@@ -230,7 +230,17 @@ export function LoginScreen({
             {t("Log in")}
           </Link>
         </p>
-      ) : null}
+      ) : next === "/team" ? null : (
+        <p className="mt-5 text-[13px] text-brand-950/70">
+          {t("New user?")}{" "}
+          <Link
+            href="/start"
+            className="font-extrabold text-brand-700 underline underline-offset-2"
+          >
+            {t("Register here")}
+          </Link>
+        </p>
+      )}
       {prefill ? (
         <div className="mt-5 rounded-2xl border border-amber-600/15 bg-amber-50/70 p-3.5">
           <div className="flex items-start gap-2.5">

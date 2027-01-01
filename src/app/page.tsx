@@ -219,9 +219,9 @@ export default function Home() {
         <div className="container-page grid items-center gap-12 py-14 lg:grid-cols-[0.95fr_1.05fr]">
           <div>
             <h1 className="text-balance text-[2.6rem] font-extrabold leading-[1.05] tracking-[-0.04em] text-brand-950 sm:text-[3.4rem]">
-              <T>Your pharmacy online,</T>{" "}
+              <T>Make and design</T>{" "}
               <span className="text-brand-500">
-                <T>the way UP FSDA asks.</T>
+                <T>your pharmacy website.</T>
               </span>
             </h1>
             <p className="mt-6 max-w-lg text-base leading-7 text-brand-950/70">
@@ -237,7 +237,7 @@ export default function Home() {
               </Link>
             </div>
           </div>
-          <SamplePreview className="h-[380px] lg:h-[440px]" />
+          <SamplePreview />
         </div>
 
         <section id="news" className="border-y border-brand-950/10 bg-white">
