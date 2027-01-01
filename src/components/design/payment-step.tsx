@@ -13,10 +13,10 @@ import {
 } from "@/components/ui/styles";
 import { COMPANY } from "@/lib/constants";
 import { compressImage } from "@/lib/image";
-import { getPayment } from "@/lib/payment";
+import { getPayment, UPI_ID } from "@/lib/payment";
 
-/** Shown until a UPI ID is set. Plain text, so no app can pay anyone with it. */
-const SAMPLE_QR = "FrevPharma sample QR. Do not pay.";
+const payLink =
+  "mt-3 block text-xs font-extrabold text-[#00529b] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500";
 
 /** The database refuses anything longer. */
 const MAX_PROOF_LENGTH = 400_000;
@@ -35,7 +35,6 @@ export interface PaymentDetails {
 
 /** Pay with the company's QR, attach the screenshot, then send both to the team. */
 export function PaymentStep({
-  slug,
   details,
   sending,
   error,
@@ -43,7 +42,6 @@ export function PaymentStep({
   onBack,
   onSend,
 }: {
-  slug: string;
   details: PaymentDetails;
   sending: boolean;
   error: string | null;
@@ -52,8 +50,8 @@ export function PaymentStep({
   onSend: () => void;
 }) {
   const { t } = useLanguage();
-  const payment = getPayment(slug);
-  const qr = useQrDataUrl(payment?.link ?? SAMPLE_QR, { width: 480 });
+  const payment = getPayment();
+  const qr = useQrDataUrl(payment.link, { width: 480, dark: "#000000" });
   const [reading, setReading] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const problem = fileError ?? error;
@@ -74,51 +72,40 @@ export function PaymentStep({
 
   return (
     <div className="grid gap-6 sm:grid-cols-[230px_minmax(0,1fr)]">
-      <section className="self-start rounded-3xl bg-brand-800 p-5 text-center text-white">
-        <h3 className="text-sm font-extrabold">{t("1. Scan and pay")}</h3>
-        {payment?.amount ? (
-          <p className="mt-1 text-2xl font-extrabold tabular-nums">
-            ₹{payment.amount.toLocaleString("en-IN")}
-          </p>
-        ) : null}
-        <div className="mx-auto mt-4 grid aspect-square w-full max-w-[200px] place-items-center rounded-lg bg-white p-2">
-          {qr ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={qr}
-              alt={
-                payment
-                  ? t("UPI payment QR code for {name}", { name: COMPANY.name })
-                  : t("Sample QR code, not for payment")
-              }
-              className="size-full"
-            />
-          ) : null}
+      {/* Yes Bank's blue and red, since the money goes to the account there. */}
+      <section className="self-start overflow-hidden rounded-3xl border border-[#00529b]/25 bg-white text-center text-brand-950">
+        <div className="border-b-4 border-[#e31b23] bg-[#00529b] px-4 py-3 text-white">
+          <h3 className="text-sm font-extrabold">{t("1. Scan and pay")}</h3>
+          <p className="mt-0.5 text-xs font-bold">{t("Any UPI app")}</p>
         </div>
-        {payment ? null : (
-          <p className="mt-3 rounded bg-amber-300 px-2 py-1.5 text-xs font-extrabold text-brand-950">
-            {t("Sample QR. Do not pay.")}
-          </p>
-        )}
-        <p className="mt-4 text-[13px] font-extrabold">{COMPANY.name}</p>
-        {payment ? (
-          <>
-            <p className="mt-0.5 break-all text-xs text-white/75">{payment.upiId}</p>
-            <a
-              href={payment.link}
-              className="mt-3 inline-block text-xs font-extrabold text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              {t("On this phone? Open a UPI app")}
-            </a>
-          </>
-        ) : (
-          <a
-            href={`mailto:${COMPANY.email}`}
-            className="mt-2 inline-block text-xs font-extrabold text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          >
-            {t("Ask us how to pay")}
+        <div className="p-4">
+          {payment.amount ? (
+            <p className="mb-3 text-2xl font-extrabold tabular-nums">
+              ₹{payment.amount.toLocaleString("en-IN")}
+            </p>
+          ) : null}
+          <div className="mx-auto grid aspect-square w-full max-w-[200px] place-items-center">
+            {qr ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={qr}
+                alt={t("UPI payment QR code for {name}", { name: COMPANY.name })}
+                className="size-full"
+              />
+            ) : null}
+          </div>
+          <p className="mt-3 text-[13px] font-extrabold">{COMPANY.name}</p>
+          <p className="mt-0.5 text-xs font-extrabold text-[#00529b]">YES BANK</p>
+          <p className="mt-1 break-all text-xs text-brand-950/70">{UPI_ID}</p>
+          <a href={encodeURI(payment.link)} className={`${payLink} sm:hidden`}>
+            {t("On this phone? Open a UPI app")}
           </a>
-        )}
+          {payment.amount ? null : (
+            <a href={`mailto:${COMPANY.email}`} className={payLink}>
+              {t("Ask us the price")}
+            </a>
+          )}
+        </div>
       </section>
 
       <form

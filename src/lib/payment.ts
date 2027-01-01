@@ -1,35 +1,15 @@
-import { COMPANY } from "./constants.ts";
+/** What the company's own Yes Bank merchant QR says, word for word. */
+const BANK_QR =
+  "upi://pay?mc=7372&pa=yespay.smessi10397301@yesbankltd&pn=FREVO TECHNOLOGIES LLP&am=0";
 
-export interface Payment {
-  /** What the QR code encodes; also works as a tap target on a phone. */
-  link: string;
-  upiId: string;
-  amount: number | null;
-}
+export const UPI_ID = "yespay.smessi10397301@yesbankltd";
 
-/**
- * The payment QR shown in "Make it yours". Null until a valid UPI ID is set,
- * so nobody can ever pay a made-up account.
- */
-export function getPayment(
-  slug: string,
-  config = {
-    upiId: process.env.NEXT_PUBLIC_UPI_ID ?? "",
-    price: process.env.NEXT_PUBLIC_SITE_PRICE ?? "",
-  },
-): Payment | null {
-  const upiId = config.upiId.trim();
-  const price = Number(config.price);
-  const amount = config.price.trim() && price > 0 ? price : null;
-
-  if (!/^[\w.-]+@[a-zA-Z0-9.-]+$/.test(upiId)) return null;
-
-  const params = [
-    `pa=${upiId}`,
-    `pn=${encodeURIComponent(COMPANY.name)}`,
-    `tn=${encodeURIComponent(`FrevPharma ${slug}`)}`,
-    "cu=INR",
-    ...(amount ? [`am=${amount}`] : []),
-  ];
-  return { link: `upi://pay?${params.join("&")}`, upiId, amount };
+/** The payment QR. With a price set, the customer's UPI app fills it in. */
+export function getPayment(priceText = process.env.NEXT_PUBLIC_SITE_PRICE ?? "") {
+  const price = Number(priceText);
+  const amount = price > 0 ? price : null;
+  return {
+    link: amount ? BANK_QR.replace("am=0", `am=${amount}&cu=INR`) : BANK_QR,
+    amount,
+  };
 }

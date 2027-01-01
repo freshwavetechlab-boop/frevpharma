@@ -73,7 +73,6 @@ export function ActivateButton({
         closeOnBackdrop={false}
       >
         <PaymentStep
-          slug={pharmacy.slug}
           details={payment}
           sending={sending}
           error={error}

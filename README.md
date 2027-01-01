@@ -116,8 +116,7 @@ restart the dev server, or rebuild/redeploy, after changing them.
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase mode | Project URL, e.g. `https://xxxx.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase mode | Public anon / publishable key (never the service-role key) |
 | `NEXT_PUBLIC_SITE_URL` | Recommended for QR | Public origin used in the QR code, copy-link and poster, e.g. `https://your-domain.com` (no trailing slash). If unset, the current browser origin is used. |
-| `NEXT_PUBLIC_UPI_ID` | Taking payments | Company UPI ID for the popup's payment QR. Empty: the popup shows a sample QR that cannot take money |
-| `NEXT_PUBLIC_SITE_PRICE` | Optional | Price in rupees, shown and pre-filled in the UPI app |
+| `NEXT_PUBLIC_SITE_PRICE` | Taking payments | Price in rupees, shown and pre-filled in the UPI app. The payee is fixed in `src/lib/payment.ts` |
 
 When `NEXT_PUBLIC_SITE_URL` is unset or points to `localhost` / `127.0.0.1`, the
 QR page shows a warning that the poster will only work on this computer.

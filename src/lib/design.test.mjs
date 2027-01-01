@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { getPayment } from "./payment.ts";
+import { getPayment, UPI_ID } from "./payment.ts";
 import { cleanPhone, weekStart } from "./dates.ts";
 import { getPageChecks, parsePrice } from "./utils.ts";
 import { DOCUMENT_TYPES } from "./constants.ts";
@@ -24,16 +24,13 @@ test("untrusted design falls back to defaults", () => {
   assert.equal(parseDesign({ hue: 0 }).hue, 0);
 });
 
-test("there is no payment QR until a valid UPI ID is set", () => {
-  const upi = getPayment("sharma-medical", { upiId: "frevo@okbank", price: "4999" });
-  assert.equal(
-    upi.link,
-    "upi://pay?pa=frevo@okbank&pn=Frevo%20Technologies%20LLP&tn=FrevPharma%20sharma-medical&cu=INR&am=4999",
-  );
-  assert.equal(getPayment("x", { upiId: "frevo@okbank", price: "abc" }).amount, null);
-  for (const upiId of ["", "nonsense", "a@b&am=1"]) {
-    assert.equal(getPayment("x", { upiId, price: "" }), null);
+test("the payment QR always pays the company", () => {
+  const payee = "upi://pay?mc=7372&pa=yespay.smessi10397301@yesbankltd&pn=FREVO TECHNOLOGIES LLP";
+  assert.ok(payee.includes(`pa=${UPI_ID}&`));
+  for (const price of ["", "0", "abc", "-5"]) {
+    assert.deepEqual(getPayment(price), { link: `${payee}&am=0`, amount: null }, price);
   }
+  assert.deepEqual(getPayment("4999"), { link: `${payee}&am=4999&cu=INR`, amount: 4999 });
 });
 
 test("prices", () => {
