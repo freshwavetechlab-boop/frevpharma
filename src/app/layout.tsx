@@ -13,7 +13,7 @@ import { ToastProvider } from "@/components/providers/toast-provider";
 // needed because the Metadata type requires `default` or `absolute` even
 // though Next's docs and runtime support a template-only object.
 const titleTemplate = {
-  template: "%s · FrevoPharma",
+  template: "%s · FrevPharma",
 } as Metadata["title"];
 
 export const metadata: Metadata = {

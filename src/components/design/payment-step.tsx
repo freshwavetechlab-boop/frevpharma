@@ -16,7 +16,7 @@ import { compressImage } from "@/lib/image";
 import { getPayment } from "@/lib/payment";
 
 /** Shown until a UPI ID is set. Plain text, so no app can pay anyone with it. */
-const SAMPLE_QR = "FrevoPharma sample QR. Do not pay.";
+const SAMPLE_QR = "FrevPharma sample QR. Do not pay.";
 
 /** The database refuses anything longer. */
 const MAX_PROOF_LENGTH = 400_000;

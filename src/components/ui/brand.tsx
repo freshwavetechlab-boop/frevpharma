@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { T } from "@/components/providers/language-provider";
 import { cn } from "@/lib/utils";
 
 export function BrandMark({ className }: { className?: string }) {
@@ -29,11 +30,13 @@ export function Logo({
   href = "/",
   className,
   markClassName,
+  tagline = false,
 }: {
   inverted?: boolean;
   href?: string;
   className?: string;
   markClassName?: string;
+  tagline?: boolean;
 }) {
   return (
     <Link
@@ -42,7 +45,7 @@ export function Logo({
         "inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500",
         className,
       )}
-      aria-label="FrevoPharma home"
+      aria-label="FrevPharma home"
     >
       <BrandMark
         className={cn(
@@ -52,11 +55,16 @@ export function Logo({
       />
       <span
         className={cn(
-          "text-[19px] font-extrabold tracking-[-0.03em]",
+          "text-[19px] font-extrabold leading-tight tracking-[-0.03em]",
           inverted ? "text-white" : "text-brand-950",
         )}
       >
-        Frevo<span className={inverted ? "text-brand-300" : "text-brand-600"}>Pharma</span>
+        Frev<span className={inverted ? "text-brand-300" : "text-brand-600"}>Pharma</span>
+        {tagline ? (
+          <span className="block text-[11.5px] font-semibold tracking-normal text-brand-950/70">
+            <T>Dedicated pharmacy technology platform</T>
+          </span>
+        ) : null}
       </span>
     </Link>
   );

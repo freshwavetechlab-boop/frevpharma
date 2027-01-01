@@ -27,7 +27,7 @@ export function getPayment(
   const params = [
     `pa=${upiId}`,
     `pn=${encodeURIComponent(COMPANY.name)}`,
-    `tn=${encodeURIComponent(`FrevoPharma ${slug}`)}`,
+    `tn=${encodeURIComponent(`FrevPharma ${slug}`)}`,
     "cu=INR",
     ...(amount ? [`am=${amount}`] : []),
   ];

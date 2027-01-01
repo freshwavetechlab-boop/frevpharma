@@ -9,7 +9,7 @@ export const STORAGE_KEYS = {
   files: "frevopharma_demo_files_v1",
 } as const;
 
-/** The company that runs FrevoPharma and receives payments. */
+/** The company that runs FrevPharma and receives payments. */
 export const COMPANY = {
   name: "Frevo Technologies LLP",
   shortName: "Frevo Technologies",

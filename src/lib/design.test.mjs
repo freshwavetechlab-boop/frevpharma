@@ -28,7 +28,7 @@ test("there is no payment QR until a valid UPI ID is set", () => {
   const upi = getPayment("sharma-medical", { upiId: "frevo@okbank", price: "4999" });
   assert.equal(
     upi.link,
-    "upi://pay?pa=frevo@okbank&pn=Frevo%20Technologies%20LLP&tn=FrevoPharma%20sharma-medical&cu=INR&am=4999",
+    "upi://pay?pa=frevo@okbank&pn=Frevo%20Technologies%20LLP&tn=FrevPharma%20sharma-medical&cu=INR&am=4999",
   );
   assert.equal(getPayment("x", { upiId: "frevo@okbank", price: "abc" }).amount, null);
   for (const upiId of ["", "nonsense", "a@b&am=1"]) {

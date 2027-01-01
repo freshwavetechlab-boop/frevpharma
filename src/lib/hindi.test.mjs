@@ -20,6 +20,7 @@ test("every piece of interface text has Hindi", () => {
   const files = readdirSync(root, { recursive: true }).filter((file) => file.endsWith(".tsx"));
   const sources = [
     ...files.map((file) => new URL(file.replaceAll("\\", "/"), root)),
+    new URL("../app/page.tsx", import.meta.url),
     new URL("../app/terms/page.tsx", import.meta.url),
     ...["files", "local"].map((name) => new URL(`./data/${name}.ts`, import.meta.url)),
   ].map((url) => readFileSync(url, "utf8"));

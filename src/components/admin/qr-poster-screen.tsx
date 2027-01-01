@@ -24,7 +24,7 @@ import { useQrDataUrl } from "@/components/ui/qr-code";
 import type { Pharmacy } from "@/lib/types";
 import { cn, getFullAddress, getPharmacyUrl } from "@/lib/utils";
 
-const BRAND_NAME = "FrevoPharma";
+const BRAND_NAME = "FrevPharma";
 const CANVAS_WIDTH = 1200;
 const CANVAS_HEIGHT = 1600;
 const INTER = '"Inter Variable", "Segoe UI", sans-serif';

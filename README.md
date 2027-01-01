@@ -1,4 +1,4 @@
-# FrevoPharma
+# FrevPharma
 
 Websites for retail pharmacies in India, sold by Frevo Technologies.
 
@@ -20,7 +20,7 @@ availability list, with a ready-to-print QR poster for the billing counter.
 Customers can check whether a medicine is in stock before visiting — **nothing
 is sold, ordered, paid for or delivered online**.
 
-> **Independent demo project.** FrevoPharma is not affiliated with, approved by
+> **Independent demo project.** FrevPharma is not affiliated with, approved by
 > or endorsed by any State Drugs Controller or government body. It does
 > not claim statutory legal compliance. The bundled pharmacy, licence numbers,
 > registration numbers, phone number and stock statuses are **placeholder
@@ -34,7 +34,7 @@ is sold, ordered, paid for or delivered online**.
 
 | Area | Route | Highlights |
 | --- | --- | --- |
-| Landing page | `/` | What FrevoPharma is, links to the designer and the example site |
+| Landing page | `/` | What FrevPharma is, links to the designer and the example site |
 | Designer | `/start` | No account: name, colours, logo, live preview, full preview, "Make it yours" popup that takes the owner's details and emails their login |
 | Team | `/team` | Check payments, approve or decline, email the login link, record "paid until", pause a site |
 | Terms | `/terms` | Owner responsibility, pausing, data kept, complaints contact |

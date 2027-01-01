@@ -824,7 +824,7 @@ function SiteFooter({ pharmacy, t }: { pharmacy: Pharmacy; t: Dictionary }) {
           <p>
             © {year} {pharmacy.name} ·{" "}
             <Link href="/" className="underline underline-offset-2">
-              FrevoPharma
+              FrevPharma
             </Link>
           </p>
           <div className="flex flex-wrap items-center gap-3">

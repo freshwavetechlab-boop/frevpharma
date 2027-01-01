@@ -235,7 +235,7 @@ export function OverviewScreen() {
       helper: checks.published
         ? "Anyone can open it without a login"
         : pharmacy.paused
-          ? "Paused by FrevoPharma. Please contact us"
+          ? "Paused by FrevPharma. Please contact us"
           : activated
             ? "Hidden — publish from profile"
             : "Activate your website first",

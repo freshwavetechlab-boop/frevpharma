@@ -59,7 +59,7 @@ export default function TermsPage() {
           </h1>
           <p className="mt-3 text-[15px] leading-7 text-brand-950/70">
             <T values={{ company: COMPANY.name }}>
-              {"FrevoPharma is run by {company}. By asking for a website you agree to these terms."}
+              {"FrevPharma is run by {company}. By asking for a website you agree to these terms."}
             </T>
           </p>
           {sections.map((section) => (
