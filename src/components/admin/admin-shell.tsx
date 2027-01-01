@@ -32,6 +32,7 @@ import { primaryButton, secondaryButton } from "@/components/ui/styles";
 import { COMPANY, STORAGE_KEYS } from "@/lib/constants";
 import { isTeamMember } from "@/lib/data/requests";
 import { cn } from "@/lib/utils";
+import { ActivateButton } from "./activate-button";
 import { LoginScreen } from "./login-screen";
 import { SetupScreen } from "./setup-screen";
 import { SiteSwitcher } from "./site-switcher";
@@ -515,8 +516,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <BackLink href={base}>{t("Back to overview")}</BackLink>
             )}
             <SiteSwitcher slug={pharmacy.slug} />
-            <div className="ml-auto lg:hidden">
-              <LanguageToggle />
+            <div className="ml-auto flex items-center gap-3">
+              {/* The overview has its own, with the details. */}
+              {pathname === base ? null : <ActivateButton pharmacy={pharmacy} />}
+              <div className="lg:hidden">
+                <LanguageToggle />
+              </div>
             </div>
           </div>
           {pharmacy.paused ? (

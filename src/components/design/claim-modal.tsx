@@ -119,7 +119,7 @@ export function ClaimModal({
               ),
             }}
           >
-            {"We sent a link to {email}. Open it to choose your password, add your documents and stock, then activate your website. Check your spam folder too."}
+            {"We sent a link to {email}. Open it to choose your password, then pay any time to activate your website. Check your spam folder too."}
           </T>
         </p>
         {mode === "demo" ? (

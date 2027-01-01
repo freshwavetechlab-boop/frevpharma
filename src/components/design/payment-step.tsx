@@ -201,6 +201,15 @@ export function PaymentStep({
             {sending ? t("Sending…") : t("Send payment")}
           </button>
         </div>
+        <div className="border-t border-brand-950/10 pt-4">
+          <h3 className="text-sm font-extrabold text-brand-950">
+            {t("3. We activate your website")}
+          </h3>
+          <p className="mt-1.5 text-[13px] leading-5 text-brand-950/70">
+            {t("We activate your website within 2 hours of receiving your payment details, during working hours.")}{" "}
+            {t("You can add or change your information any time.")}
+          </p>
+        </div>
       </form>
     </div>
   );

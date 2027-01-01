@@ -104,7 +104,7 @@ const steps = [
   },
   {
     title: "Run it yourself",
-    body: "Add your licences, pharmacist and stock. Then pay to activate your website and make it public.",
+    body: "Log in and pay any time to activate your website. Add your licences, pharmacist and stock before or after.",
   },
 ];
 

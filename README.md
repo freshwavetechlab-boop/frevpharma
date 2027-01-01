@@ -4,11 +4,12 @@ Websites for retail pharmacies in India, sold by Frevo Technologies.
 
 1. A visitor designs a site at `/start` without an account and sees a preview.
 2. "Make it yours" takes their details and emails them a login straight away.
-3. The owner logs in, fills in licences, pharmacist and stock, and presses
-   **Activate website**. That opens the company's payment QR code; they upload
-   the payment screenshot.
-4. The team checks the payment at `/team` and approves it. The website goes live
-   at an address such as `your-domain.com/sharma-medical`.
+3. The owner logs in and presses **Activate website** whenever they like. That
+   opens the company's payment QR code; they upload the payment screenshot.
+   Licences, pharmacist and stock can be added before or after.
+4. The team checks the payment at `/team` and approves it. The website
+   then goes live at an address such as `your-domain.com/sharma-medical`. Owners
+   are told this takes up to 2 hours during working hours.
 
 Owners are responsible for their own content; the team does not verify it (see
 `/terms`). Every page has an English / Hindi switch; new text goes
