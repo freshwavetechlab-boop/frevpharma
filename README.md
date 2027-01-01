@@ -139,7 +139,9 @@ In your Supabase project open **SQL Editor** and run, in order:
    bucket).
 4. `supabase/migrations/20261231120000_request_location.sql` — state and PIN
    code on requests.
-5. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
+5. `supabase/migrations/20270101000000_retail_licence_forms.sql` — retail
+   licence is Form 20/21.
+6. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
    (`Sharma Medical Store (Demo)`, id `00000000-0000-4000-8000-000000000001`,
    slug `demo`) and its 28 sample medicines. Re-running it is safe: existing
    rows are kept.
@@ -318,6 +320,7 @@ supabase/
   migrations/20261230000000_self_serve_sites.sql
   migrations/20261231000000_site_requests.sql
   migrations/20261231120000_request_location.sql
+  migrations/20270101000000_retail_licence_forms.sql
   seed.sql
 public/
   pharmacist-demo.svg          Placeholder pharmacist photo (demo seed)

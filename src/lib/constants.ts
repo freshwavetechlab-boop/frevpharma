@@ -116,7 +116,6 @@ export const INDIAN_STATES = [
 ];
 
 export const LICENCE_TYPES = [
-  "Retail Sale Licence (20B/21B)",
   "Retail Sale Licence (20/21)",
   "Hospital Pharmacy Licence",
   "Other",

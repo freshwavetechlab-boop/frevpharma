@@ -160,7 +160,7 @@ export function LicenceUploads({ owner }: { owner: Owner }) {
           if (event.key === "Enter") event.preventDefault();
         }}
         maxLength={120}
-        placeholder="e.g. Drug licence 20B"
+        placeholder="e.g. Drug licence Form 20"
         className={textInput}
       />
       <label

@@ -383,7 +383,7 @@ function PosterPreview({
           className="absolute -bottom-[40%] left-[10%] size-[34%] rounded-full bg-brand-700/50 blur-2xl"
         />
 
-        <div className="absolute inset-x-[7%] top-[4.75%] flex items-center justify-between gap-[3%]">
+        <div className="absolute inset-x-[7%] top-[14.6%] flex items-center justify-between gap-[3%]">
           <div className="flex items-center gap-[2.2%]">
             <LogoMark />
             <span className="text-[3.3cqw] font-extrabold leading-none tracking-[-0.03em]">
@@ -401,7 +401,7 @@ function PosterPreview({
           )}
         </div>
 
-        <div className="absolute inset-x-[7%] top-[12.4%]">
+        <div className="absolute inset-x-[7%] top-[38%]">
           <p className="text-[6.35cqw] font-extrabold leading-[1.04] tracking-[-0.04em] text-white">
             Check medicine
             <br />
@@ -442,13 +442,13 @@ function PosterPreview({
 
       <div className="absolute inset-x-[10%] top-[83.4%] h-px bg-brand-950/10" />
 
-      <p className="absolute inset-x-[6%] top-[85%] text-center text-[2.55cqw] font-extrabold leading-[1.25] tracking-[-0.015em] text-brand-950">
+      <p className="absolute inset-x-[6%] top-[84.4%] text-center text-[2.55cqw] font-extrabold leading-[1.25] tracking-[-0.015em] text-brand-950">
         Scan to see the weekly medicine stock list.
       </p>
-      <p className="absolute inset-x-[6%] top-[88.7%] text-center text-[2.15cqw] font-semibold leading-[1.35] text-brand-800">
+      <p className="absolute inset-x-[6%] top-[87.2%] text-center text-[2.15cqw] font-semibold leading-[1.35] text-brand-800">
         साप्ताहिक दवा स्टॉक देखने के लिए स्कैन करें।
       </p>
-      <p className="absolute inset-x-[6%] top-[90.6%] truncate text-center text-[1.75cqw] font-bold tracking-[0.01em] text-brand-950/40">
+      <p className="absolute inset-x-[6%] top-[89.8%] truncate text-center text-[2.5cqw] font-extrabold text-brand-950">
         {scanTarget}
       </p>
 
@@ -752,9 +752,9 @@ async function buildPosterPng(pharmacy: Pharmacy, siteUrl: string) {
   );
 
   // URL
-  ctx.fillStyle = "rgba(11, 20, 51, 0.42)";
-  ctx.font = `700 22px ${INTER}`;
-  ctx.fillText(displayUrl(siteUrl), W / 2, 1474);
+  ctx.fillStyle = "#0b1433";
+  ctx.font = `800 31px ${INTER}`;
+  ctx.fillText(displayUrl(siteUrl), W / 2, 1478, 1040);
 
   // Footer
   const footerHeight = pharmacy.isDemo ? 104 : 76;

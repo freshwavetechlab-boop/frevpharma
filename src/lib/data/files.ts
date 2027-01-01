@@ -4,6 +4,7 @@ import { compressImage } from "../image";
 import { getSupabaseClient } from "../supabase/client";
 import type { FileKind, PharmacyFile } from "../types";
 import { makeId } from "../utils";
+import { DEMO_DOCUMENTS, DEMO_PHARMACY_ID } from "./demo-documents";
 import { readLocalList, writeLocalList } from "./local";
 
 const BUCKET = "pharmacy-files";
@@ -14,7 +15,10 @@ interface LocalFile extends PharmacyFile {
   pharmacyId: string;
 }
 
-const readLocal = () => readLocalList<LocalFile>(STORAGE_KEYS.files);
+const readLocal = (): LocalFile[] =>
+  window.localStorage.getItem(STORAGE_KEYS.files) === null
+    ? DEMO_DOCUMENTS
+    : readLocalList<LocalFile>(STORAGE_KEYS.files);
 
 function check(error: { message: string } | null) {
   if (error) throw new Error(error.message);
@@ -74,6 +78,10 @@ export async function listFiles(
         url: URL.createObjectURL(await (await fetch(file.url)).blob()),
       })),
     );
+  }
+
+  if (pharmacyId === DEMO_PHARMACY_ID) {
+    return kind === "licence" ? DEMO_DOCUMENTS : [];
   }
 
   let query = client

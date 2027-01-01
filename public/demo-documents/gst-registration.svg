@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1200" width="850" height="1200" font-family="'Times New Roman', Times, serif">
+<rect width="850" height="1200" fill="#fffdf6"/>
+<rect x="28" y="28" width="794" height="1144" fill="none" stroke="#6b5b2e" stroke-width="3"/>
+<rect x="36" y="36" width="778" height="1128" fill="none" stroke="#6b5b2e" stroke-width="1"/>
+<text x="425" y="100" font-size="26" font-weight="700" text-anchor="middle" fill="#1c1c1c">Form GST REG-06</text>
+<text x="425" y="128" font-size="16" font-weight="400" text-anchor="middle" font-style="italic" fill="#1c1c1c">[See Rule 10(1)]</text>
+<text x="425" y="175" font-size="23" font-weight="700" text-anchor="middle" fill="#1c1c1c">Registration Certificate</text>
+<text x="85" y="222" font-size="17" font-weight="400" text-anchor="start" fill="#1c1c1c">Registration Number:</text>
+<text x="245" y="222" font-size="17" font-weight="700" text-anchor="start" fill="#1c1c1c">SAMPLE-GSTIN-0001</text>
+<path d="M85 245h680v46h-680zM130 245v46M355 245v46" fill="none" stroke="#1c1c1c"/>
+<text x="97" y="274" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">1.</text>
+<text x="142" y="274" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">Legal Name</text>
+<text x="367" y="274" font-size="16" font-weight="700" text-anchor="start" fill="#1c1c1c">Ramesh Kumar Sharma</text>
+<path d="M85 291h680v46h-680zM130 291v46M355 291v46" fill="none" stroke="#1c1c1c"/>
+<text x="97" y="320" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">2.</text>
+<text x="142" y="320" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">Trade Name, if any</text>
+<text x="367" y="320" font-size="16" font-weight="700" text-anchor="start" fill="#1c1c1c">Sharma Medical Store (Demo)</text>
+<path d="M85 337h680v46h-680zM130 337v46M355 337v46" fill="none" stroke="#1c1c1c"/>
+<text x="97" y="366" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">3.</text>
+<text x="142" y="366" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">Constitution of Business</text>
+<text x="367" y="366" font-size="16" font-weight="700" text-anchor="start" fill="#1c1c1c">Proprietorship</text>
+<path d="M85 383h680v68h-680zM130 383v68M355 383v68" fill="none" stroke="#1c1c1c"/>
+<text x="97" y="412" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">4.</text>
+<text x="142" y="412" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">Principal Place of Business</text>
+<text x="367" y="412" font-size="16" font-weight="700" text-anchor="start" fill="#1c1c1c">12, Hazratganj Main Road, Near GPO,</text>
+<text x="367" y="436" font-size="16" font-weight="700" text-anchor="start" fill="#1c1c1c">Hazratganj, Lucknow, Uttar Pradesh 226001</text>
+<path d="M85 451h680v46h-680zM130 451v46M355 451v46" fill="none" stroke="#1c1c1c"/>
+<text x="97" y="480" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">5.</text>
+<text x="142" y="480" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">Date of Liability</text>
+<text x="367" y="480" font-size="16" font-weight="700" text-anchor="start" fill="#1c1c1c">01/04/2023</text>
+<path d="M85 497h680v46h-680zM130 497v46M355 497v46" fill="none" stroke="#1c1c1c"/>
+<text x="97" y="526" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">6.</text>
+<text x="142" y="526" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">Period of Validity</text>
+<text x="367" y="526" font-size="16" font-weight="700" text-anchor="start" fill="#1c1c1c">From 01/04/2023 To Not Applicable</text>
+<path d="M85 543h680v46h-680zM130 543v46M355 543v46" fill="none" stroke="#1c1c1c"/>
+<text x="97" y="572" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">7.</text>
+<text x="142" y="572" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">Type of Registration</text>
+<text x="367" y="572" font-size="16" font-weight="700" text-anchor="start" fill="#1c1c1c">Regular</text>
+<path d="M85 589h680v46h-680zM130 589v46M355 589v46" fill="none" stroke="#1c1c1c"/>
+<text x="97" y="618" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">8.</text>
+<text x="142" y="618" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">Approving Authority</text>
+<text x="367" y="618" font-size="16" font-weight="700" text-anchor="start" fill="#1c1c1c">Sample only (name and office left blank)</text>
+<path d="M85 635h680v46h-680zM130 635v46M355 635v46" fill="none" stroke="#1c1c1c"/>
+<text x="97" y="664" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">9.</text>
+<text x="142" y="664" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">Date of issue</text>
+<text x="367" y="664" font-size="16" font-weight="700" text-anchor="start" fill="#1c1c1c">01/04/2023</text>
+<text x="85" y="721" font-size="15" font-weight="400" text-anchor="start" font-style="italic" fill="#1c1c1c">Note: The registration certificate is required to be prominently displayed at all places of</text>
+<text x="85" y="742.75" font-size="15" font-weight="400" text-anchor="start" font-style="italic" fill="#1c1c1c">business in the State.</text>
+<text x="662" y="851" font-size="14" font-weight="400" text-anchor="middle" font-style="italic" fill="#777">(signature left blank)</text>
+<path d="M560 861h205" stroke="#1c1c1c"/>
+<text x="662" y="884" font-size="17" font-weight="700" text-anchor="middle" fill="#1c1c1c">Signature</text>
+<g transform="translate(425 600) rotate(-38)" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" fill="#c62828" fill-opacity="0.17"><text font-size="190" y="40">SAMPLE</text><text font-size="40" y="100">NOT A REAL DOCUMENT</text></g>
+<rect x="37" y="1123" width="776" height="40" fill="#c62828"/><text x="425" y="1149" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#fff">SAMPLE FOR WEBSITE DEMO · NOT ISSUED BY ANY AUTHORITY</text>
+</svg>

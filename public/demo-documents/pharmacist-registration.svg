@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1200" width="850" height="1200" font-family="'Times New Roman', Times, serif">
+<rect width="850" height="1200" fill="#fffdf6"/>
+<rect x="28" y="28" width="794" height="1144" fill="none" stroke="#6b5b2e" stroke-width="3"/>
+<rect x="36" y="36" width="778" height="1128" fill="none" stroke="#6b5b2e" stroke-width="1"/>
+<text x="425" y="105" font-size="28" font-weight="700" text-anchor="middle" fill="#1c1c1c">STATE PHARMACY COUNCIL</text>
+<text x="425" y="134" font-size="16" font-weight="400" text-anchor="middle" font-style="italic" fill="#1c1c1c">(The Pharmacy Act, 1948)</text>
+<text x="425" y="190" font-size="23" font-weight="700" text-anchor="middle" fill="#1c1c1c">CERTIFICATE OF REGISTRATION</text>
+<rect x="350" y="222" width="150" height="180" fill="#eef1f8" stroke="#1c1c1c"/><circle cx="425" cy="290" r="32" fill="#9aa7c7"/><path d="M370 402c0-45 25-66 55-66s55 21 55 66z" fill="#9aa7c7"/>
+<text x="85" y="450" font-size="18" font-weight="400" text-anchor="start" fill="#1c1c1c">This is to certify that the person named below is entered in the Register of</text>
+<text x="85" y="476.1" font-size="18" font-weight="400" text-anchor="start" fill="#1c1c1c">Pharmacists of the State.</text>
+<path d="M85 512.2h680v46h-680zM130 512.2v46M355 512.2v46" fill="none" stroke="#1c1c1c"/>
+<text x="97" y="541.2" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">1.</text>
+<text x="142" y="541.2" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">Name</text>
+<text x="367" y="541.2" font-size="16" font-weight="700" text-anchor="start" fill="#1c1c1c">Anjali Verma</text>
+<path d="M85 558.2h680v46h-680zM130 558.2v46M355 558.2v46" fill="none" stroke="#1c1c1c"/>
+<text x="97" y="587.2" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">2.</text>
+<text x="142" y="587.2" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">Registration No.</text>
+<text x="367" y="587.2" font-size="16" font-weight="700" text-anchor="start" fill="#1c1c1c">UP-PH-SAMPLE-12345</text>
+<path d="M85 604.2h680v46h-680zM130 604.2v46M355 604.2v46" fill="none" stroke="#1c1c1c"/>
+<text x="97" y="633.2" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">3.</text>
+<text x="142" y="633.2" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">Qualification</text>
+<text x="367" y="633.2" font-size="16" font-weight="700" text-anchor="start" fill="#1c1c1c">B.Pharm</text>
+<path d="M85 650.2h680v46h-680zM130 650.2v46M355 650.2v46" fill="none" stroke="#1c1c1c"/>
+<text x="97" y="679.2" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">4.</text>
+<text x="142" y="679.2" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">Date of registration</text>
+<text x="367" y="679.2" font-size="16" font-weight="700" text-anchor="start" fill="#1c1c1c">15/07/2019</text>
+<path d="M85 696.2h680v46h-680zM130 696.2v46M355 696.2v46" fill="none" stroke="#1c1c1c"/>
+<text x="97" y="725.2" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">5.</text>
+<text x="142" y="725.2" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">Valid up to</text>
+<text x="367" y="725.2" font-size="16" font-weight="700" text-anchor="start" fill="#1c1c1c">31/12/2029</text>
+<path d="M85 742.2h680v46h-680zM130 742.2v46M355 742.2v46" fill="none" stroke="#1c1c1c"/>
+<text x="97" y="771.2" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">6.</text>
+<text x="142" y="771.2" font-size="16" font-weight="400" text-anchor="start" fill="#1c1c1c">Place of work</text>
+<text x="367" y="771.2" font-size="16" font-weight="700" text-anchor="start" fill="#1c1c1c">Sharma Medical Store (Demo), Lucknow</text>
+<path d="M560 908.2h205" stroke="#1c1c1c"/>
+<text x="662" y="898.2" font-size="14" font-weight="400" text-anchor="middle" font-style="italic" fill="#777">(signature left blank)</text>
+<text x="662" y="931.2" font-size="17" font-weight="700" text-anchor="middle" fill="#1c1c1c">Registrar</text>
+<g transform="translate(425 600) rotate(-38)" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" fill="#c62828" fill-opacity="0.17"><text font-size="190" y="40">SAMPLE</text><text font-size="40" y="100">NOT A REAL DOCUMENT</text></g>
+<rect x="37" y="1123" width="776" height="40" fill="#c62828"/><text x="425" y="1149" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#fff">SAMPLE FOR WEBSITE DEMO · NOT ISSUED BY ANY AUTHORITY</text>
+</svg>
