@@ -97,6 +97,18 @@ export const HINDI: Record<string, string> = {
   Continue: "आगे बढ़ें",
   "Enter demo dashboard": "डेमो डैशबोर्ड खोलें",
   "Sign in": "लॉगिन करें",
+  "Forgot your password?": "पासवर्ड भूल गए?",
+  "Set your password": "अपना पासवर्ड बनाएँ",
+  "Get a password link": "पासवर्ड का लिंक पाएँ",
+  "New password": "नया पासवर्ड",
+  "Save password and log in": "पासवर्ड सेव करें और लॉगिन करें",
+  "Email me a link": "मुझे लिंक ईमेल करें",
+  "If {email} has a login with us, a link is on its way. Check your spam folder too.":
+    "अगर हमारे यहाँ {email} का लॉगिन है, तो लिंक भेज दिया गया है। अपना स्पैम फ़ोल्डर भी देखें।",
+  "This link has expired or was already used. Enter your email to get a new one.":
+    "यह लिंक पुराना हो गया है या इस्तेमाल हो चुका है। नया लिंक पाने के लिए अपना ईमेल लिखें।",
+  "Demo mode: no emails or passwords are used here.":
+    "डेमो मोड: यहाँ कोई ईमेल या पासवर्ड इस्तेमाल नहीं होता।",
   "Already have a login?": "पहले से लॉगिन है?",
   "Log in": "लॉगिन करें",
   "Demo credentials": "डेमो लॉगिन",
@@ -780,6 +792,11 @@ export const HINDI: Record<string, string> = {
   "{email} isn't a team account.": "{email} टीम का खाता नहीं है।",
   "New requests": "नए अनुरोध",
   "Nothing to check right now.": "अभी जाँचने के लिए कुछ नहीं है।",
+  Approved: "मंज़ूर हो गया",
+  "Login link emailed to the owner": "मालिक को लॉगिन लिंक ईमेल कर दिया गया",
+  "The email to the owner could not be sent. Try “Email login link” in a few minutes.":
+    "मालिक को ईमेल नहीं भेजा जा सका। कुछ मिनट बाद “लॉगिन लिंक ईमेल करें” दबाएँ।",
+  "Email login link": "लॉगिन लिंक ईमेल करें",
   "Approved. Now send the owner their link.":
     "मंज़ूर हो गया। अब मालिक को उनका लिंक भेजें।",
   "Decline {name}?": "{name} को अस्वीकार करें?",

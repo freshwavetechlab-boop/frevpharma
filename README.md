@@ -163,7 +163,8 @@ In your Supabase project open **SQL Editor** and run, in order:
     before payment, one website per email, and the public stock list.
 13. `supabase/migrations/20270109000000_private_prices.sql` — prices are
     readable only through that list. Deploy the app first.
-14. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
+14. `supabase/migrations/20270111000000_team_emails.sql` — team members by email.
+15. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
    (`Sharma Medical Store (Demo)`, id `00000000-0000-4000-8000-000000000001`,
    slug `demo`) and its 28 sample medicines. Re-running it is safe: existing
    rows are kept.
@@ -190,13 +191,27 @@ Restart `npm run dev`. The demo mode badge disappears.
 
 ### 4. Add team members
 
-Each team member signs up at `/signup`, confirms their email, then you run this
-in the SQL editor. They then sign in at `/team`.
+List their email in the SQL editor. They sign up at `/signup`, confirm the email,
+then open `/team`.
 
 ```sql
-insert into public.platform_admins (user_id)
-select id from auth.users where email = 'person@example.com';
+insert into public.platform_admin_emails (email) values ('person@example.com');
 ```
+
+### Approval emails
+
+Approving a request calls the `invite-owner` Edge Function
+(`supabase/functions/invite-owner`, deployed with `verify_jwt` off because it
+checks the caller itself). It emails the owner their address, username and a
+one-time button to choose a password at `/account`. In the dashboard:
+
+1. **Authentication → SMTP Settings**: set a custom sender. The built-in one
+   doesn't deliver to customers. For Gmail: host `smtp.gmail.com`, port `465`,
+   the Gmail address as username and sender, and a Google app password.
+2. **Authentication → Email Templates**: paste `supabase/templates/invite.html`
+   into **Invite user** and `recovery.html` into **Reset password**.
+3. **Authentication → Providers → Email**: set the OTP expiry to `86400` so the
+   button works for a day.
 
 ### 5. What happens to a request
 

@@ -54,6 +54,18 @@ const approve = async (email, slug) => {
   return as(TEAM, "select public.approve_site_request($1, $2)", [rows[0].id, slug]);
 };
 
+test("team access needs a listed and confirmed email", async () => {
+  const isAdmin = async () => (await as(OTHER, "select public.is_platform_admin() a"))[0].a;
+  assert.equal(await isAdmin(), false);
+  await db.exec("insert into public.platform_admin_emails values ('other@x.in')");
+  assert.equal(await isAdmin(), true);
+  await db.query("update auth.users set email_confirmed_at = null where id = $1", [OTHER]);
+  assert.equal(await isAdmin(), false);
+  await db.query("update auth.users set email_confirmed_at = now() where id = $1", [OTHER]);
+  await db.exec("delete from public.platform_admin_emails");
+  await assert.rejects(as(OTHER, "insert into public.platform_admin_emails values ('other@x.in')"), /permission denied/);
+});
+
 test("only one visitor can reach payment for an address", async () => {
   await reserve("pune-health", "owner@x.in", A);
   await reserve("pune-health", "owner@x.in", A); // Same visitor, page reloaded.

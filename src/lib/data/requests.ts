@@ -263,6 +263,16 @@ export async function approveRequest(request: SiteRequest, slug: string) {
   check(error);
 }
 
+/** Emails the owner their site address and a link to choose a password. */
+export async function emailOwner(id: string) {
+  const client = getSupabaseClient();
+  if (!client) return;
+  const { error } = await client.functions.invoke("invite-owner", { body: { id } });
+  if (error) {
+    throw new Error("The email to the owner could not be sent. Try “Email login link” in a few minutes.");
+  }
+}
+
 export async function declineRequest(id: string) {
   const client = getSupabaseClient();
   if (!client) return patchLocal(id, { status: "declined" });

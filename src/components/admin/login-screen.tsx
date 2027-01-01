@@ -211,6 +211,16 @@ export function LoginScreen({
         </button>
       </form>
 
+      {signup || isDemo ? null : (
+        <p className="mt-5 text-[13px]">
+          <Link
+            href="/account"
+            className="font-extrabold text-brand-700 underline underline-offset-2"
+          >
+            {t("Forgot your password?")}
+          </Link>
+        </p>
+      )}
       {signup ? (
         <p className="mt-5 text-[13px] text-brand-950/70">
           {t("Already have a login?")}{" "}

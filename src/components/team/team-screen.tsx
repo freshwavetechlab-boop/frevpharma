@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ExternalLink, Eye, MessageCircle, RefreshCw } from "lucide-react";
+import { ExternalLink, Eye, Mail, MessageCircle, RefreshCw } from "lucide-react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { LoginScreen } from "@/components/admin/login-screen";
 import { DesignPreview } from "@/components/design/design-preview";
@@ -20,6 +20,7 @@ import {
 import {
   approveRequest,
   declineRequest,
+  emailOwner,
   getPaymentProof,
   getRequestDesign,
   isTeamMember,
@@ -46,7 +47,7 @@ function siteState(request: SiteRequest) {
     : { label: "Waiting for owner", tone: "bg-brand-50 text-brand-700" };
 }
 
-function inviteLink(request: SiteRequest, t: Translate) {
+function inviteLink(request: SiteRequest, t: Translate, isDemo: boolean) {
   const text = [
     t("Hello {name}, your website for {pharmacy} is ready.", {
       name: request.ownerName,
@@ -54,7 +55,7 @@ function inviteLink(request: SiteRequest, t: Translate) {
     }),
     t("Create your login here with {email}: {link}", {
       email: request.email,
-      link: `${getSiteOrigin()}/signup`,
+      link: `${getSiteOrigin()}${isDemo ? "/signup" : "/account"}`,
     }),
     t("Your address: {link}", { link: getPharmacyUrl(request.slug) }),
   ].join("\n");
@@ -102,6 +103,7 @@ export function TeamScreen() {
       await action();
       await load();
       toast({ title: success, variant: "success" });
+      return true;
     } catch (actionError) {
       toast({
         title: "That didn't work",
@@ -111,9 +113,21 @@ export function TeamScreen() {
             : "Please try again.",
         variant: "error",
       });
+      return false;
     } finally {
       setBusy(false);
     }
+  };
+
+  const sendLogin = (request: SiteRequest) =>
+    run("Login link emailed to the owner", () => emailOwner(request.id));
+
+  const approve = async (request: SiteRequest, slug: string) => {
+    const approved = await run(
+      isDemo ? "Approved. Now send the owner their link." : "Approved",
+      () => approveRequest(request, slug),
+    );
+    if (approved && !isDemo) await sendLogin(request);
   };
 
   const openDesign = async (request: SiteRequest) => {
@@ -239,11 +253,7 @@ export function TeamScreen() {
                     busy={busy}
                     onPreview={() => void openDesign(request)}
                     onProof={() => void openProof(request)}
-                    onApprove={(slug) =>
-                      void run("Approved. Now send the owner their link.", () =>
-                        approveRequest(request, slug),
-                      )
-                    }
+                    onApprove={(slug) => void approve(request, slug)}
                     onDecline={() => {
                       if (window.confirm(t("Decline {name}?", { name: request.pharmacyName }))) {
                         void run("Request declined", () =>
@@ -265,6 +275,8 @@ export function TeamScreen() {
                   key={request.id}
                   request={request}
                   busy={busy}
+                  isDemo={isDemo}
+                  onEmail={() => void sendLogin(request)}
                   onPaidUntil={(date) =>
                     void run("Payment date saved", () =>
                       setPaidUntil(request.id, date),
@@ -468,11 +480,15 @@ function PendingCard({
 function CustomerRow({
   request,
   busy,
+  isDemo,
+  onEmail,
   onPaidUntil,
   onPause,
 }: {
   request: SiteRequest;
   busy: boolean;
+  isDemo: boolean;
+  onEmail: () => void;
   onPaidUntil: (date: string) => void;
   onPause: (paused: boolean) => void;
 }) {
@@ -523,8 +539,19 @@ function CustomerRow({
         />
       </label>
       <div className="flex flex-wrap gap-2.5">
+        {isDemo ? null : (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onEmail}
+            className={secondaryButton}
+          >
+            <Mail className="size-4" />
+            {t("Email login link")}
+          </button>
+        )}
         <a
-          href={inviteLink(request, t)}
+          href={inviteLink(request, t, isDemo)}
           target="_blank"
           rel="noreferrer"
           className={secondaryButton}
