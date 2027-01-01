@@ -15,7 +15,7 @@ export const HINDI: Record<string, string> = {
   "Circular {number}.": "परिपत्र {number}।",
   "In force since": "लागू होने की तारीख",
   "1 November 2026": "1 नवंबर 2026",
-  "From news reports. Ask your Drug Inspector for the signed order.": "समाचार रिपोर्टों के आधार पर। हस्ताक्षरित आदेश अपने औषधि निरीक्षक से माँगें।",
+  "Opens the UP government press release of 6 October 2026. The circular number and order date are from news reports; ask your Drug Inspector for the signed order.": "6 अक्टूबर 2026 की उत्तर प्रदेश सरकार की प्रेस विज्ञप्ति खुलेगी। परिपत्र संख्या और आदेश की तारीख समाचार रिपोर्टों से हैं; हस्ताक्षरित आदेश अपने औषधि निरीक्षक से माँगें।",
   "Your pharmacy online,": "आपकी फ़ार्मेसी ऑनलाइन,",
   "the way UP FSDA asks.": "जैसा यूपी FSDA चाहता है।",
   "Publish your licence, registered pharmacist and weekly medicine stock, and print the QR code for your counter. In English and Hindi.": "अपना लाइसेंस, पंजीकृत फ़ार्मासिस्ट और साप्ताहिक दवा स्टॉक दिखाएँ और काउंटर के लिए QR कोड प्रिंट करें। अंग्रेज़ी और हिंदी दोनों में।",

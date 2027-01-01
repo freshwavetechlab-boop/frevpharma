@@ -23,6 +23,10 @@ export const metadata: Metadata = {
   description: SUMMARY,
 };
 
+/** The UP government's press release about the order, 6 October 2026 (in Hindi). */
+const PRESS_RELEASE =
+  "https://information.up.gov.in/admin/UploadDocument/OtherPress/compressed_f3d52fa4-da44-44ed-a1ad-1d9c3cb8b0a9.pdf";
+
 /** Every fact below was read in the linked report. Newest first. */
 const STATESMAN =
   "https://www.thestatesman.com/cities/lucknow/licences-of-nine-hospital-pharmacies-in-lucknow-suspended-by-upfsda-1503667859.html";
@@ -184,29 +188,29 @@ export default function Home() {
             </div>
             <div className="flex flex-wrap items-center gap-3 lg:col-span-2">
               <a
-                href="https://www.pharmabiz.com/NewsDetails.aspx?aid=191210&sid=1"
+                href={PRESS_RELEASE}
                 target="_blank"
                 rel="noreferrer"
                 lang="en"
-                aria-label="Read about the order in English"
+                aria-label="Read the UP government press release about the order"
                 className={`${noticeLink} bg-white text-rose-900 hover:bg-rose-50`}
               >
                 Read
                 <ExternalLink className="size-4" />
               </a>
               <a
-                href="https://www.etvbharat.com/hi/state/all-retail-pharmacies-in-up-required-to-create-website-provide-pharmacy-information-to-patients-ups26100600423"
+                href={PRESS_RELEASE}
                 target="_blank"
                 rel="noreferrer"
                 lang="hi"
-                aria-label="पढ़ें: आदेश के बारे में हिंदी में"
+                aria-label="पढ़ें: आदेश पर उत्तर प्रदेश सरकार की प्रेस विज्ञप्ति"
                 className={`${noticeLink} border border-white/50 hover:bg-white/10`}
               >
                 पढ़ें
                 <ExternalLink className="size-4" />
               </a>
               <p className="text-[13px] leading-5 text-rose-100 lg:ml-2">
-                <T>From news reports. Ask your Drug Inspector for the signed order.</T>
+                <T>Opens the UP government press release of 6 October 2026. The circular number and order date are from news reports; ask your Drug Inspector for the signed order.</T>
               </p>
             </div>
           </div>
