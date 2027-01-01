@@ -21,6 +21,7 @@ import {
   approveRequest,
   declineRequest,
   getPaymentProof,
+  getRequestDesign,
   isTeamMember,
   listRequests,
   setPaidUntil,
@@ -69,6 +70,7 @@ export function TeamScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<SiteRequest | null>(null);
+  const [search, setSearch] = useState("");
   const [proof, setProof] = useState<{ name: string; url: string } | null>(null);
 
   const isDemo = mode === "demo";
@@ -114,6 +116,19 @@ export function TeamScreen() {
     }
   };
 
+  const openDesign = async (request: SiteRequest) => {
+    try {
+      setPreview({ ...request, design: await getRequestDesign(request) });
+    } catch (designError) {
+      toast({
+        title: "Couldn't open the design",
+        description:
+          designError instanceof Error ? designError.message : "Please try again.",
+        variant: "error",
+      });
+    }
+  };
+
   const openProof = async (request: SiteRequest) => {
     try {
       const url = await getPaymentProof(request.id);
@@ -133,14 +148,21 @@ export function TeamScreen() {
   if (!isDemo && !user) return <LoginScreen next="/team" />;
   if (allowed === null && !error) return <FullPageLoader label={t("Loading requests…")} />;
 
-  const pending = requests.filter((item) => item.status === "pending");
-  const customers = requests.filter((item) => item.status === "approved");
-  const declined = requests.filter((item) => item.status === "declined");
+  const needle = search.trim().toLowerCase();
+  const found = requests.filter((item) =>
+    [item.pharmacyName, item.ownerName, item.phone, item.email, item.slug, item.city, item.paymentRef]
+      .join(" ")
+      .toLowerCase()
+      .includes(needle),
+  );
+  const pending = found.filter((item) => item.status === "pending");
+  const customers = found.filter((item) => item.status === "approved");
+  const declined = found.filter((item) => item.status === "declined");
 
   return (
     <div className="min-h-dvh bg-paper-50">
       <header className="border-b border-brand-950/10 bg-white">
-        <div className="container-page flex h-18 items-center justify-between gap-3">
+        <div className="container-page flex min-h-18 flex-wrap items-center justify-between gap-3 py-3">
           <Logo />
           <div className="flex items-center gap-2.5">
             <LanguageToggle />
@@ -193,12 +215,20 @@ export function TeamScreen() {
 
         {allowed ? (
           <>
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={t("Search name, phone, email or address")}
+              aria-label={t("Search name, phone, email or address")}
+              className={`${textInput} mt-6 max-w-md`}
+            />
             <h2 className="mt-9 text-lg font-extrabold text-brand-950">
               {t("New requests")} ({pending.length})
             </h2>
             {pending.length === 0 ? (
               <p className="mt-2 text-sm text-brand-950/65">
-                {t("Nothing to check right now.")}
+                {needle ? t("No requests match your search.") : t("Nothing to check right now.")}
               </p>
             ) : (
               <ul className="mt-4 grid gap-4 lg:grid-cols-2">
@@ -207,7 +237,7 @@ export function TeamScreen() {
                     key={request.id}
                     request={request}
                     busy={busy}
-                    onPreview={() => setPreview(request)}
+                    onPreview={() => void openDesign(request)}
                     onProof={() => void openProof(request)}
                     onApprove={(slug) =>
                       void run("Approved. Now send the owner their link.", () =>

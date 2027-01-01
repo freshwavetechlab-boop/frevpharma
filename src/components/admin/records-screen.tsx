@@ -56,22 +56,23 @@ interface Owner {
 }
 
 /** Loads one kind of file and wraps every change with a reload and a message. */
-function useFiles({ userId, pharmacyId }: Owner, kind: FileKind) {
+function useFiles({ userId, pharmacyId }: Owner, kind: FileKind, step = Infinity) {
   const { toast } = useToast();
   const [files, setFiles] = useState<PharmacyFile[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [limit, setLimit] = useState(step);
 
   const load = useCallback(async () => {
     try {
-      setFiles(await listFiles(pharmacyId, kind));
+      setFiles(await listFiles(pharmacyId, kind, { limit }));
       setError(null);
     } catch (loadError) {
       setError(
         loadError instanceof Error ? loadError.message : "Please try again.",
       );
     }
-  }, [kind, pharmacyId]);
+  }, [kind, limit, pharmacyId]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => void load(), 0);
@@ -116,7 +117,10 @@ function useFiles({ userId, pharmacyId }: Owner, kind: FileKind) {
     }
   };
 
-  return { files, error, busy, run, upload, remove };
+  const showOlder =
+    files && files.length >= limit ? () => setLimit(files.length + step) : null;
+
+  return { files, error, busy, run, upload, remove, showOlder };
 }
 
 function takeFiles(event: ChangeEvent<HTMLInputElement>) {
@@ -245,7 +249,7 @@ export function LicenceUploads({ owner }: { owner: Owner }) {
 
 function StockPhotos({ owner }: { owner: Owner }) {
   const { t, locale } = useLanguage();
-  const { files, error, busy, upload, remove } = useFiles(owner, "stock");
+  const { files, error, busy, upload, remove, showOlder } = useFiles(owner, "stock", 60);
   const [date, setDate] = useState(todayInIndia);
 
   // Newest first already, so weeks and days come out in order too.
@@ -355,6 +359,15 @@ function StockPhotos({ owner }: { owner: Owner }) {
           </ul>
         </div>
       ))}
+      {showOlder ? (
+        <button
+          type="button"
+          onClick={showOlder}
+          className={`${secondaryButton} mt-7 w-full`}
+        >
+          {t("Show older photos")}
+        </button>
+      ) : null}
     </section>
   );
 }

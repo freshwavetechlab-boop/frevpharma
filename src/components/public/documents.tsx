@@ -14,7 +14,7 @@ export function Documents({
   t,
 }: {
   pharmacyId: string;
-  /** Say so when nothing is uploaded, instead of leaving the section out. */
+  /** Say so when nothing is shown, instead of leaving the section out. */
   showEmpty: boolean;
   t: Dictionary;
 }) {
@@ -24,7 +24,7 @@ export function Documents({
   useEffect(() => {
     if (!pharmacyId) return;
     let cancelled = false;
-    listFiles(pharmacyId, "licence", true)
+    listFiles(pharmacyId, "licence", { publicOnly: true })
       .then((next) => {
         if (!cancelled) setFiles(next);
       })
@@ -35,7 +35,7 @@ export function Documents({
     };
   }, [pharmacyId]);
 
-  // Null while loading or after an error, when "not uploaded" could be untrue.
+  // Null while loading or after an error, when "not shown" could be untrue.
   if (!files || (files.length === 0 && !showEmpty)) return null;
   return (
     <section id="documents" className="container-page scroll-mt-24 pt-6 sm:pt-8">

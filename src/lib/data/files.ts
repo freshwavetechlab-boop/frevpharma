@@ -9,6 +9,7 @@ import { readLocalList, writeLocalList } from "./local";
 
 const BUCKET = "pharmacy-files";
 const LINK_SECONDS = 60 * 60;
+const PAGE = 300;
 
 /** In demo mode `url` holds the whole file as a data: URL. */
 interface LocalFile extends PharmacyFile {
@@ -59,7 +60,7 @@ async function signRows(
 export async function listFiles(
   pharmacyId: string,
   kind: FileKind,
-  publicOnly = false,
+  { publicOnly = false, limit = Infinity } = {},
 ): Promise<PharmacyFile[]> {
   const client = getSupabaseClient();
   if (!client) {
@@ -70,7 +71,8 @@ export async function listFiles(
           file.kind === kind &&
           (file.isPublic || !publicOnly),
       )
-      .sort((a, b) => b.takenOn.localeCompare(a.takenOn));
+      .sort((a, b) => b.takenOn.localeCompare(a.takenOn))
+      .slice(0, limit);
     // Browsers refuse to open data: URLs in a new tab, but allow blob: ones.
     return Promise.all(
       files.map(async (file) => ({
@@ -84,19 +86,25 @@ export async function listFiles(
     return kind === "licence" ? DEMO_DOCUMENTS : [];
   }
 
-  let query = client
-    .from("pharmacy_files")
-    .select("id, kind, label, taken_on, path, is_public")
-    .eq("pharmacy_id", pharmacyId)
-    .eq("kind", kind);
-  if (publicOnly) query = query.eq("is_public", true);
-  // ponytail: newest 300 files; add "load older" when a shop passes that.
-  const { data, error } = await query
-    .order("taken_on", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(300);
-  check(error);
-  return signRows(client, data ?? []);
+  const files: PharmacyFile[] = [];
+  while (files.length < limit) {
+    const size = Math.min(PAGE, limit - files.length);
+    let query = client
+      .from("pharmacy_files")
+      .select("id, kind, label, taken_on, path, is_public")
+      .eq("pharmacy_id", pharmacyId)
+      .eq("kind", kind);
+    if (publicOnly) query = query.eq("is_public", true);
+    const { data, error } = await query
+      .order("taken_on", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(files.length, files.length + size - 1);
+    check(error);
+    files.push(...(await signRows(client, data ?? [])));
+    if ((data ?? []).length < size) break;
+  }
+  return files;
 }
 
 export async function addFile(

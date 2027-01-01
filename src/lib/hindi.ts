@@ -204,6 +204,12 @@ export const HINDI: Record<string, string> = {
     "यह पता आरक्षित है। कृपया दूसरा चुनें।",
   "That website address is already taken. Please choose another.":
     "यह वेबसाइट पता पहले से लिया जा चुका है। कृपया दूसरा चुनें।",
+  "Someone else is paying for that website address right now. Please choose another.":
+    "इस समय कोई और इस वेबसाइट पते के लिए भुगतान कर रहा है। कृपया दूसरा चुनें।",
+  "This email already has a website or a request with us. Each email can have one website.":
+    "इस ईमेल से पहले ही एक वेबसाइट या अनुरोध है। एक ईमेल से एक ही वेबसाइट बन सकती है।",
+  "We are receiving too many requests. Please try again in an hour.":
+    "अभी बहुत सारे अनुरोध आ रहे हैं। कृपया एक घंटे बाद फिर कोशिश करें।",
   "Could not check the website address. Please try again.":
     "वेबसाइट का पता जाँचा नहीं जा सका। कृपया फिर कोशिश करें।",
   "Could not send your request. Please try again.":
@@ -562,6 +568,7 @@ export const HINDI: Record<string, string> = {
   Date: "तारीख",
   "Add photos": "फ़ोटो जोड़ें",
   "Photos added for {date}: {count}": "{date} के लिए जोड़ी गई फ़ोटो: {count}",
+  "Show older photos": "पुरानी फ़ोटो दिखाएँ",
   "No photos yet. Take one of your shelves each day or week, and they'll be kept here by date.":
     "अभी कोई फ़ोटो नहीं। हर दिन या सप्ताह अपनी अलमारियों की फ़ोटो लें, वे तारीख के अनुसार यहाँ रहेंगी।",
   "Week of {date}": "{date} से शुरू सप्ताह",
@@ -778,6 +785,13 @@ export const HINDI: Record<string, string> = {
   "Decline {name}?": "{name} को अस्वीकार करें?",
   "Request declined": "अनुरोध अस्वीकार किया गया",
   Customers: "ग्राहक",
+  "Search name, phone, email or address": "नाम, फ़ोन, ईमेल या पता खोजें",
+  "No requests match your search.": "आपकी खोज से कोई अनुरोध नहीं मिला।",
+  "Couldn't open the design": "डिज़ाइन नहीं खुल पाया",
+  "This email already owns a website, so it could not log in to a second one. Ask the owner to send a new request with another email.":
+    "इस ईमेल की पहले से एक वेबसाइट है, इसलिए यह दूसरी में लॉगिन नहीं कर पाएगा। मालिक से दूसरे ईमेल से नया अनुरोध भेजने को कहें।",
+  "That website address is reserved for another customer. Choose another.":
+    "यह वेबसाइट पता किसी और ग्राहक के लिए रखा गया है। दूसरा चुनें।",
   "Payment date saved": "भुगतान की तारीख सेव हो गई",
   "Pause {name}? Visitors won't see it until you resume it.":
     "{name} को रोकें? फिर चालू करने तक लोग इसे नहीं देख पाएँगे।",

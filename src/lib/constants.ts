@@ -5,6 +5,7 @@ export const STORAGE_KEYS = {
   auth: "frevopharma_demo_auth_v1",
   language: "frevopharma_language_v1",
   draft: "frevopharma_draft_v1",
+  hold: "frevopharma_address_hold_v1",
   requests: "frevopharma_demo_requests_v1",
   files: "frevopharma_demo_files_v1",
 } as const;

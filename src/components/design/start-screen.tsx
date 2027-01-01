@@ -103,7 +103,7 @@ export function StartScreen() {
       ) : (
         <div className="min-h-dvh bg-paper-50">
           <header className="border-b border-brand-950/10 bg-white">
-            <div className="container-page flex h-18 items-center justify-between gap-2">
+            <div className="container-page flex min-h-18 flex-wrap items-center justify-between gap-2 py-3">
               <Logo />
               <div className="flex items-center gap-1.5 sm:gap-2.5">
                 <LanguageToggle />

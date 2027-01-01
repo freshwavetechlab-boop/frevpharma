@@ -134,7 +134,7 @@ const en: Dictionary = {
   footerSource: "Information provided by the pharmacy.",
   reportPage: "Report a problem with this page",
   documentsTitle: "Licences and documents",
-  documentsEmpty: "Licence photo not uploaded yet.",
+  documentsEmpty: "No licence photo is shown on this page.",
   openDocument: "Open",
   status: {
     in_stock: "In stock",
@@ -220,7 +220,7 @@ const hi: Dictionary = {
   footerSource: "जानकारी फ़ार्मेसी द्वारा दी गई है।",
   reportPage: "इस पेज की समस्या बताएँ",
   documentsTitle: "लाइसेंस और दस्तावेज़",
-  documentsEmpty: "लाइसेंस की फ़ोटो अभी अपलोड नहीं की गई है।",
+  documentsEmpty: "इस पृष्ठ पर लाइसेंस की कोई फ़ोटो नहीं दिखाई गई है।",
   openDocument: "खोलें",
   status: {
     in_stock: "उपलब्ध",

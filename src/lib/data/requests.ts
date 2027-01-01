@@ -1,5 +1,5 @@
 import { STORAGE_KEYS } from "../constants";
-import { parseDesign } from "../design";
+import { DEFAULT_DESIGN, parseDesign } from "../design";
 import { createBlankPharmacy } from "../seed";
 import { getSupabaseClient } from "../supabase/client";
 import type { SiteRequest, SiteRequestInput } from "../types";
@@ -34,9 +34,46 @@ function check(error: { message: string } | null) {
   if (error) throw new Error(error.message);
 }
 
+/** Proves to the database that a held address belongs to this browser. */
+function getHoldToken() {
+  let token = window.localStorage.getItem(STORAGE_KEYS.hold);
+  if (!token) {
+    token = crypto.randomUUID();
+    window.localStorage.setItem(STORAGE_KEYS.hold, token);
+  }
+  return token;
+}
+
+/**
+ * Holds the address for two hours, before anyone pays for it. Throws when the
+ * address is taken or the email already has a website.
+ */
+export async function reserveSite(slug: string, email: string) {
+  const client = getSupabaseClient();
+  if (!client) return checkLocal(slug, email);
+  const { error } = await client.rpc("reserve_site", {
+    p_slug: slug,
+    p_email: email,
+    p_token: getHoldToken(),
+  });
+  check(error);
+}
+
+/** Demo mode: the same rules as reserve_site(), within this browser. */
+function checkLocal(slug: string, email: string) {
+  const open = readLocal().filter((request) => request.status !== "declined");
+  if (slug === "demo" || open.some((request) => request.slug === slug)) {
+    throw new Error("That website address is already taken. Please choose another.");
+  }
+  if (open.some((request) => request.email === email.toLowerCase())) {
+    throw new Error("This email already has a website or a request with us. Each email can have one website.");
+  }
+}
+
 export async function submitRequest(input: SiteRequestInput) {
   const client = getSupabaseClient();
   if (!client) {
+    checkLocal(input.slug, input.email);
     const request: SiteRequest = {
       ...input,
       email: input.email.toLowerCase(),
@@ -64,17 +101,23 @@ export async function submitRequest(input: SiteRequestInput) {
     p_payment_ref: input.paymentRef,
     p_payment_proof: input.paymentProof,
     p_accept_terms: true,
+    p_token: getHoldToken(),
   });
   check(error);
+  window.localStorage.removeItem(STORAGE_KEYS.hold);
 }
 
-/** Checked before someone pays; sending the request checks it again. */
-export async function isSiteAddressFree(slug: string) {
+/** Loaded one at a time, because a design can carry a logo. */
+export async function getRequestDesign(request: SiteRequest) {
   const client = getSupabaseClient();
-  if (!client) return true;
-  const { data, error } = await client.rpc("is_site_address_free", { p_slug: slug });
+  if (!client) return request.design;
+  const { data, error } = await client
+    .from("site_requests")
+    .select("design")
+    .eq("id", request.id)
+    .single();
   check(error);
-  return data === true;
+  return parseDesign(data?.design);
 }
 
 /** Loaded one at a time, because screenshots are large. "" when there is none. */
@@ -116,7 +159,6 @@ interface RequestRow {
   owner_name: string;
   phone: string;
   email: string;
-  design: unknown;
   payment_ref: string;
   status: SiteRequest["status"];
   paid_until: string | null;
@@ -147,17 +189,24 @@ export async function listRequests(): Promise<SiteRequest[]> {
     );
   }
 
-  // ponytail: newest 200 only; add paging when there are more customers.
-  const { data, error } = await client
-    .from("site_requests")
-    .select(
-      "id, slug, pharmacy_name, city, state, pincode, address, owner_name, phone, email, design, payment_ref, status, paid_until, created_at, pharmacies(id, owner_id, is_published, paused)",
-    )
-    .order("created_at", { ascending: false })
-    .limit(200);
-  check(error);
+  // Supabase returns at most 1,000 rows a time.
+  const rows: RequestRow[] = [];
+  for (;;) {
+    const { data, error } = await client
+      .from("site_requests")
+      .select(
+        "id, slug, pharmacy_name, city, state, pincode, address, owner_name, phone, email, payment_ref, status, paid_until, created_at, pharmacies(id, owner_id, is_published, paused)",
+      )
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(rows.length, rows.length + 999);
+    check(error);
+    const page = (data ?? []) as unknown as RequestRow[];
+    rows.push(...page);
+    if (page.length < 1000) break;
+  }
 
-  return ((data ?? []) as unknown as RequestRow[]).map((row) => ({
+  return rows.map((row) => ({
     id: row.id,
     slug: row.slug,
     pharmacyName: row.pharmacy_name,
@@ -168,7 +217,8 @@ export async function listRequests(): Promise<SiteRequest[]> {
     ownerName: row.owner_name,
     phone: row.phone,
     email: row.email,
-    design: parseDesign(row.design),
+    // Fetched by getRequestDesign() when the team opens it.
+    design: DEFAULT_DESIGN,
     paymentRef: row.payment_ref,
     status: row.status,
     paidUntil: row.paid_until ?? "",

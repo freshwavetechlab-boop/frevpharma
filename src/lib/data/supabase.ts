@@ -33,7 +33,6 @@ interface PharmacyRow {
 
 interface MedicineRow {
   id: string;
-  pharmacy_id: string;
   name: string;
   generic_name: string;
   manufacturer: string;
@@ -101,11 +100,8 @@ async function hydratePharmacy(
   const medicines: Medicine[] = [];
   for (;;) {
     const { data, error } = await supabase
-      .from("medicines")
-      .select(
-        "id, pharmacy_id, name, generic_name, manufacturer, pack_size, category, status, quantity, prescription_required, purchase_price, sale_price, sort_order",
-      )
-      .eq("pharmacy_id", row.id)
+      // Leaves out prices that the pharmacy doesn't publish.
+      .rpc("list_medicines", { p_pharmacy_id: row.id })
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true })
       .order("id", { ascending: true })

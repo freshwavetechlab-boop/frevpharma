@@ -13,7 +13,7 @@ import {
   secondaryButton,
   textInput,
 } from "@/components/ui/styles";
-import { isSiteAddressFree, submitRequest } from "@/lib/data/requests";
+import { reserveSite, submitRequest } from "@/lib/data/requests";
 import { cleanPhone } from "@/lib/dates";
 import { getSlugError, slugify } from "@/lib/design";
 import { getContactError, type Draft } from "@/lib/draft";
@@ -79,10 +79,14 @@ export function ClaimModal({
     setSending(true);
     try {
       // Before they pay, not after.
-      if (await isSiteAddressFree(slug)) setPaying(true);
-      else setError("That website address is already taken. Please choose another.");
-    } catch {
-      setError("Could not check the website address. Please try again.");
+      await reserveSite(slug, email.trim());
+      setPaying(true);
+    } catch (reserveError) {
+      setError(
+        reserveError instanceof Error
+          ? reserveError.message
+          : "Could not check the website address. Please try again.",
+      );
     } finally {
       setSending(false);
     }

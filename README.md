@@ -159,7 +159,11 @@ In your Supabase project open **SQL Editor** and run, in order:
     screenshot on requests.
 11. `supabase/migrations/20270107000000_stock_quantity.sql` — two stock statuses
     and a quantity.
-12. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
+12. `supabase/migrations/20270108000000_address_holds.sql` — holds an address
+    before payment, one website per email, and the public stock list.
+13. `supabase/migrations/20270109000000_private_prices.sql` — prices are
+    readable only through that list. Deploy the app first.
+14. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
    (`Sharma Medical Store (Demo)`, id `00000000-0000-4000-8000-000000000001`,
    slug `demo`) and its 28 sample medicines. Re-running it is safe: existing
    rows are kept.
@@ -196,7 +200,8 @@ select id from auth.users where email = 'person@example.com';
 
 ### 5. What happens to a request
 
-`submit_site_request()` stores it, `approve_site_request()` creates an
+`reserve_site()` holds the address for two hours before the payment QR is shown,
+and refuses an email that already has a website. `submit_site_request()` stores it, `approve_site_request()` creates an
 unpublished site, and `claim_site()` gives it to the owner at first login.
 Addresses can't be changed after approval. Reserved addresses are listed in both
 `src/lib/design.ts` and the latest migration; add any new top-level route there
@@ -216,6 +221,8 @@ Addresses can't be changed after approval. Reserved addresses are listed in both
 
 - Public visitors can read only published, unpaused pharmacies, their medicines,
   and licence copies the owner chose to show. Stock photos are never public.
+- Purchase and sale prices are blank for everyone but the owner unless the
+  pharmacy is in a hospital (`list_medicines()`).
 - Only team accounts can read requests, approve them or pause a site. Team
   accounts cannot open licence copies or stock photos that aren't public.
 - Signed-in owners can read and update only their own pharmacy row, and read /
@@ -344,6 +351,9 @@ supabase/
   migrations/20270105000000_request_address.sql
   migrations/20270106000000_payment_screenshot.sql
   migrations/20270107000000_stock_quantity.sql
+  migrations/20270108000000_address_holds.sql
+  migrations/20270109000000_private_prices.sql
+  rules.test.mjs             Runs the migrations and checks the rules above
   seed.sql
 public/
   pharmacist-demo.svg          Placeholder pharmacist photo (demo seed)
