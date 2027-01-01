@@ -1,8 +1,8 @@
 <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#0d1440;line-height:1.6">
-  <h2>Your pharmacy website is approved</h2>
-  <p>Website: <a href="{{ .SiteURL }}/{{ .Data.slug }}">{{ .SiteURL }}/{{ .Data.slug }}</a><br>Username: {{ .Email }}</p>
-  <p>Choose a password to log in, add your licences and stock, and publish your website.</p>
+  <h2>Your pharmacy website login</h2>
+  <p>Website: {{ .RedirectTo }}<br>Username: {{ .Email }}</p>
+  <p>Choose a password to log in. Add your licences, pharmacist and stock, then activate your website to make it public.</p>
   <p><a href="{{ .SiteURL }}/account?token_hash={{ .TokenHash }}&type=invite" style="display:inline-block;background:#0d1440;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:bold">Set my password</a></p>
-  <p style="font-size:13px;color:#555">This button works once. If it has expired, open <a href="{{ .SiteURL }}/account">{{ .SiteURL }}/account</a> to get a new one.</p>
+  <p style="font-size:13px;color:#555">This button works once, for 24 hours. If it has expired, open <a href="{{ .SiteURL }}/account">{{ .SiteURL }}/account</a> to get a new one. If you didn't register, ignore this email.</p>
   <p style="font-size:13px;color:#555">FrevoPharma, by Frevo Technologies LLP</p>
 </div>

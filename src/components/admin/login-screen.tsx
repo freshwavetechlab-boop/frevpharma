@@ -91,13 +91,13 @@ export function LoginScreen({
       notes={
         signup
           ? [
-              t("Use the same email as in your approved request."),
+              t("Use the same email you registered with."),
               t("Choose a password of at least 8 characters."),
               t("We email you a link. Open it to confirm your address, then log in."),
             ]
           : [
-              t("Log in with the email and password of your approved website."),
-              t("No login yet? We email it to you once your website is approved."),
+              t("Log in with the email and password of your website."),
+              t("No login yet? Design your website and choose “Make it yours”. We email it to you."),
               t("Each login opens only its own pharmacy's website."),
               t("Never share your password. Our team will not ask for it."),
             ]
@@ -106,7 +106,7 @@ export function LoginScreen({
       {isDemo ? (
         <p className="mb-5 border-l-4 border-amber-500 bg-amber-50 px-3.5 py-3 text-[13px] font-semibold text-amber-900">
           {signup
-            ? t("Demo mode: use the email from your approved request. No real account is created.")
+            ? t("Demo mode: use the email you registered with. No real account is created.")
             : t("Demo mode: the sample pharmacy's login is filled in.")}
         </p>
       ) : null}

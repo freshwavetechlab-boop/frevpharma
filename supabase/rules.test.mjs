@@ -8,8 +8,6 @@ import { PGlite } from "@electric-sql/pglite";
 const OWNER = "00000000-0000-4000-9000-000000000001";
 const TEAM = "00000000-0000-4000-9000-000000000002";
 const OTHER = "00000000-0000-4000-9000-000000000003";
-const A = "00000000-0000-4000-a000-000000000001";
-const B = "00000000-0000-4000-a000-000000000002";
 
 const db = new PGlite();
 await db.exec(`
@@ -40,19 +38,21 @@ async function as(uid, sql, params = []) {
     return (await tx.query(sql, params)).rows;
   });
 }
-const reserve = (slug, email, token) =>
-  as(null, "select public.reserve_site($1, $2, $3)", [slug, email, token]);
-const submit = (slug, email, token) =>
+const register = (slug, email, phone = "9876543210") =>
   as(
     null,
-    `select public.submit_site_request($1, 'Shop', 'Pune', 'Maharashtra', '411001', '1 Road',
-      'Name', '9876543210', $2, '{}', '', 'data:image/jpeg;base64,AAAA', true, $3)`,
-    [slug, email, token],
+    `select public.register_site($1, 'Shop', 'Pune', 'Maharashtra', '411001', '1 Road',
+      'Name', $3, $2, '{}', true)`,
+    [slug, email, phone],
   );
-const approve = async (email, slug) => {
-  const { rows } = await db.query("select id from public.site_requests where email = $1", [email]);
-  return as(TEAM, "select public.approve_site_request($1, $2)", [rows[0].id, slug]);
-};
+const PROOF = "data:image/jpeg;base64,AAAA";
+const pay = (uid) => as(uid, "select public.request_activation('', $1)", [PROOF]);
+const requestId = async (slug) =>
+  (await db.query("select id from public.site_requests where slug = $1", [slug])).rows[0]?.id;
+const approve = async (uid, slug) =>
+  as(uid, "select public.approve_site_request($1)", [await requestId(slug)]);
+const mySite = async (uid) =>
+  (await as(uid, "select id, slug, activation, is_published from public.pharmacies where owner_id = auth.uid()"))[0];
 
 test("team access needs a listed and confirmed email", async () => {
   const isAdmin = async () => (await as(OTHER, "select public.is_platform_admin() a"))[0].a;
@@ -66,45 +66,71 @@ test("team access needs a listed and confirmed email", async () => {
   await assert.rejects(as(OTHER, "insert into public.platform_admin_emails values ('other@x.in')"), /permission denied/);
 });
 
-test("only one visitor can reach payment for an address", async () => {
-  await reserve("pune-health", "owner@x.in", A);
-  await reserve("pune-health", "owner@x.in", A); // Same visitor, page reloaded.
-  await assert.rejects(reserve("pune-health", "b@x.in", B), /Someone else is paying/);
-  await assert.rejects(submit("pune-health", "b@x.in", B), /Someone else is paying/);
+test("one address and one email per website", async () => {
+  await register("pune-health", "Owner@x.in");
+  await assert.rejects(register("pune-health", "b@x.in"), /already taken/);
+  // Registering again before logging in replaces the first try.
+  await register("pune-care", "owner@x.in");
+  assert.equal(await requestId("pune-health"), undefined);
 
-  // Choosing another address lets go of the first.
-  await reserve("pune-care", "owner@x.in", A);
-  await reserve("pune-health", "b@x.in", B);
-  await db.exec("update public.site_holds set expires_at = now() - interval '1 minute'");
-  await reserve("pune-health", "owner@x.in", A);
+  await as(OWNER, "select public.claim_site()");
+  await assert.rejects(register("second-shop", "OWNER@x.in"), /already has a website/);
+  await assert.rejects(register("pune-care", "b@x.in"), /already taken/);
 
-  await submit("pune-health", "Owner@x.in", A);
-  await assert.rejects(reserve("pune-health", "b@x.in", B), /already taken/);
-  await assert.rejects(as(null, "select * from public.site_holds"), /permission denied/);
+  // An address nobody logged in for is free again after two days.
+  await register("slow-shop", "c@x.in");
+  await db.exec("update public.site_requests set created_at = now() - interval '3 days'");
+  await register("slow-shop", "d@x.in");
+  assert.equal((await mySite(OWNER)).slug, "pune-care");
 });
 
-test("one email gets one website", async () => {
-  await assert.rejects(reserve("second-shop", "owner@x.in", A), /already has a website/);
-  await approve("owner@x.in", "pune-health");
-  await as(OWNER, "select public.claim_site()");
-  await assert.rejects(reserve("second-shop", "OWNER@x.in", A), /already has a website/);
+test("only a confirmed email gets the website", async () => {
+  await register("other-shop", "other@x.in");
+  await db.query("update auth.users set email_confirmed_at = null where id = $1", [OTHER]);
+  await as(OTHER, "select public.claim_site()");
+  assert.equal(await mySite(OTHER), undefined);
+  await db.query("update auth.users set email_confirmed_at = now() where id = $1", [OTHER]);
+  await as(OTHER, "select public.claim_site()");
+  assert.equal((await mySite(OTHER)).slug, "other-shop");
+});
 
-  // An owner whose login email is not the one on their request.
-  await db.query("update auth.users set email = 'new@x.in' where id = $1", [OWNER]);
-  await assert.rejects(reserve("second-shop", "new@x.in", A), /already has a website/);
-  await db.query(
-    `insert into public.site_requests (slug, pharmacy_name, owner_name, phone, email)
-     values ('second-shop', 'Shop', 'Name', '9876543210', 'new@x.in')`,
+test("a website is public only after the team confirms the payment", async () => {
+  const { id } = await mySite(OWNER);
+  const publish = () =>
+    as(OWNER, "update public.pharmacies set is_published = true where id = $1", [id]);
+  const visible = async () =>
+    (await as(null, "select id from public.pharmacies where id = $1", [id])).length;
+
+  await assert.rejects(publish(), /public_sites_are_activated/);
+  await assert.rejects(
+    as(OWNER, "update public.pharmacies set activation = 'approved' where id = $1", [id]),
+    /permission denied/,
   );
-  await assert.rejects(approve("new@x.in", "second-shop"), /already owns a website/);
+  await assert.rejects(approve(TEAM, "pune-care"), /already approved or no longer/);
+  await assert.rejects(pay(null), /permission denied/);
+  await assert.rejects(as(OWNER, "select public.request_activation('', '')"), /screenshot/);
 
-  // The team can't hand out an address that someone else is waiting for.
-  await submit("third-shop", "c@x.in", B);
-  await assert.rejects(approve("c@x.in", "second-shop"), /reserved for another customer/);
+  await pay(OWNER);
+  assert.equal((await mySite(OWNER)).activation, "pending");
+  assert.equal((await mySite(OTHER)).activation, "registered");
+  await assert.rejects(pay(OWNER), /already sent/);
+  await assert.rejects(publish(), /public_sites_are_activated/);
+  await assert.rejects(approve(OWNER, "pune-care"), /Only the FrevoPharma team/);
+  assert.deepEqual(await as(OWNER, "select id from public.site_requests"), []);
 
-  // Declining frees both the address and the email.
-  await as(TEAM, "update public.site_requests set status = 'declined' where slug = 'third-shop'");
-  await reserve("third-shop", "c@x.in", A);
+  // The team declines, the owner sends it again, the team approves.
+  await as(TEAM, "update public.site_requests set status = 'declined' where slug = 'pune-care'");
+  assert.equal((await mySite(OWNER)).activation, "declined");
+  await assert.rejects(register("pune-care", "b@x.in"), /already taken/);
+  await pay(OWNER);
+  assert.equal(await visible(), 0);
+  await approve(TEAM, "pune-care");
+  assert.equal(await visible(), 1);
+
+  // From here the owner decides.
+  await as(OWNER, "update public.pharmacies set is_published = false where id = $1", [id]);
+  assert.equal(await visible(), 0);
+  await publish();
 });
 
 test("owners independently control public prices for both pharmacy types", async () => {

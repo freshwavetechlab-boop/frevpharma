@@ -33,7 +33,7 @@ export interface PaymentDetails {
   paymentRef: string;
 }
 
-/** Pay with the company's QR, attach the screenshot, then send the request. */
+/** Pay with the company's QR, attach the screenshot, then send both to the team. */
 export function PaymentStep({
   slug,
   details,
@@ -198,7 +198,7 @@ export function PaymentStep({
             className={`${primaryButton} flex-1`}
           >
             {sending ? <Spinner className="size-4" /> : null}
-            {sending ? t("Sending…") : t("Send request")}
+            {sending ? t("Sending…") : t("Send payment")}
           </button>
         </div>
       </form>

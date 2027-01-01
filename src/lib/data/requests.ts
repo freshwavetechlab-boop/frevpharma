@@ -23,7 +23,10 @@ const readLocal = () =>
     address: request.address ?? "",
   }));
 
-function patchLocal(id: string, patch: Partial<SiteRequest>) {
+function patchLocal(
+  id: string,
+  patch: Partial<SiteRequest> & { paymentProof?: string },
+) {
   writeLocalList(
     STORAGE_KEYS.requests,
     readLocal().map((item) => (item.id === id ? { ...item, ...patch } : item)),
@@ -34,60 +37,49 @@ function check(error: { message: string } | null) {
   if (error) throw new Error(error.message);
 }
 
-/** Proves to the database that a held address belongs to this browser. */
-function getHoldToken() {
-  let token = window.localStorage.getItem(STORAGE_KEYS.hold);
-  if (!token) {
-    token = crypto.randomUUID();
-    window.localStorage.setItem(STORAGE_KEYS.hold, token);
-  }
-  return token;
-}
-
 /**
- * Holds the address for two hours, before anyone pays for it. Throws when the
- * address is taken or the email already has a website.
+ * "Make it yours": keeps the address and emails the owner their login. Throws
+ * when the address is taken or the email already has a website.
  */
-export async function reserveSite(slug: string, email: string) {
-  const client = getSupabaseClient();
-  if (!client) return checkLocal(slug, email);
-  const { error } = await client.rpc("reserve_site", {
-    p_slug: slug,
-    p_email: email,
-    p_token: getHoldToken(),
-  });
-  check(error);
-}
-
-/** Demo mode: the same rules as reserve_site(), within this browser. */
-function checkLocal(slug: string, email: string) {
-  const open = readLocal().filter((request) => request.status !== "declined");
-  if (slug === "demo" || open.some((request) => request.slug === slug)) {
-    throw new Error("That website address is already taken. Please choose another.");
-  }
-  if (open.some((request) => request.email === email.toLowerCase())) {
-    throw new Error("This email already has a website or a request with us. Each email can have one website.");
-  }
-}
-
-export async function submitRequest(input: SiteRequestInput) {
+export async function registerSite(input: SiteRequestInput) {
+  const email = input.email.toLowerCase();
   const client = getSupabaseClient();
   if (!client) {
-    checkLocal(input.slug, input.email);
-    const request: SiteRequest = {
-      ...input,
-      email: input.email.toLowerCase(),
-      id: makeId(),
-      status: "pending",
-      paidUntil: "",
-      createdAt: new Date().toISOString(),
-      site: null,
+    const open = readLocal().filter((request) => request.status !== "declined");
+    if (input.slug === "demo" || open.some((request) => request.slug === input.slug)) {
+      throw new Error("That website address is already taken. Please choose another.");
+    }
+    if (open.some((request) => request.email === email)) {
+      throw new Error("This email already has a website. Please log in instead.");
+    }
+    // ponytail: demo mode holds one site, so registering replaces the last one.
+    const site = {
+      ...createBlankPharmacy(input.slug, input.pharmacyName),
+      addressLine1: input.address,
+      city: input.city,
+      state: input.state,
+      pincode: input.pincode,
+      phone: input.phone,
+      design: input.design,
     };
-    writeLocalList(STORAGE_KEYS.requests, [request, ...readLocal()]);
+    writeLocalPharmacy(site);
+    writeLocalList<SiteRequest>(STORAGE_KEYS.requests, [
+      {
+        ...input,
+        email,
+        id: makeId(),
+        paymentRef: "",
+        status: "registered",
+        paidUntil: "",
+        createdAt: new Date().toISOString(),
+        site: { id: site.id, isPublished: false, paused: false },
+      },
+      ...readLocal(),
+    ]);
     return;
   }
 
-  const { error } = await client.rpc("submit_site_request", {
+  const { error } = await client.rpc("register_site", {
     p_slug: input.slug,
     p_pharmacy_name: input.pharmacyName,
     p_city: input.city,
@@ -96,15 +88,30 @@ export async function submitRequest(input: SiteRequestInput) {
     p_address: input.address,
     p_owner_name: input.ownerName,
     p_phone: input.phone,
-    p_email: input.email,
+    p_email: email,
     p_design: input.design,
-    p_payment_ref: input.paymentRef,
-    p_payment_proof: input.paymentProof,
     p_accept_terms: true,
-    p_token: getHoldToken(),
   });
   check(error);
-  window.localStorage.removeItem(STORAGE_KEYS.hold);
+  await sendLogin({ email });
+}
+
+/** The owner has paid: sends the payment to the team to check. */
+export async function requestActivation(paymentRef: string, paymentProof: string) {
+  const client = getSupabaseClient();
+  if (!client) {
+    const own = readLocalPharmacy();
+    const request = readLocal().find((item) => item.site?.id === own.id);
+    if (!request) throw new Error("Something went wrong. Please try again.");
+    patchLocal(request.id, { status: "pending", paymentRef, paymentProof });
+    writeLocalPharmacy({ ...own, activation: "pending" });
+    return;
+  }
+  const { error } = await client.rpc("request_activation", {
+    p_payment_ref: paymentRef,
+    p_payment_proof: paymentProof,
+  });
+  check(error);
 }
 
 /** Loaded one at a time, because a design can carry a logo. */
@@ -165,7 +172,6 @@ interface RequestRow {
   created_at: string;
   pharmacies: {
     id: string;
-    owner_id: string | null;
     is_published: boolean;
     paused: boolean;
   } | null;
@@ -195,7 +201,7 @@ export async function listRequests(): Promise<SiteRequest[]> {
     const { data, error } = await client
       .from("site_requests")
       .select(
-        "id, slug, pharmacy_name, city, state, pincode, address, owner_name, phone, email, payment_ref, status, paid_until, created_at, pharmacies(id, owner_id, is_published, paused)",
+        "id, slug, pharmacy_name, city, state, pincode, address, owner_name, phone, email, payment_ref, status, paid_until, created_at, pharmacies(id, is_published, paused)",
       )
       .order("created_at", { ascending: false })
       .order("id")
@@ -226,7 +232,6 @@ export async function listRequests(): Promise<SiteRequest[]> {
     site: row.pharmacies
       ? {
           id: row.pharmacies.id,
-          claimed: row.pharmacies.owner_id !== null,
           isPublished: row.pharmacies.is_published,
           paused: row.pharmacies.paused,
         }
@@ -234,53 +239,49 @@ export async function listRequests(): Promise<SiteRequest[]> {
   }));
 }
 
-export async function approveRequest(request: SiteRequest, slug: string) {
+/** Confirms the payment, which makes the website public. */
+export async function approveRequest(request: SiteRequest) {
   const client = getSupabaseClient();
-  if (!client) {
-    // ponytail: demo mode holds one site, so approving replaces the last one.
-    const site = {
-      ...createBlankPharmacy(slug, request.pharmacyName),
-      addressLine1: request.address,
-      city: request.city,
-      state: request.state,
-      pincode: request.pincode,
-      phone: request.phone,
-      design: request.design,
-    };
-    writeLocalPharmacy(site);
-    patchLocal(request.id, {
-      slug,
-      status: "approved",
-      site: { id: site.id, claimed: false, isPublished: false, paused: false },
-    });
-    return;
-  }
-
-  const { error } = await client.rpc("approve_site_request", {
-    p_id: request.id,
-    p_slug: slug,
-  });
+  if (!client) return settleLocal(request, "approved");
+  const { error } = await client.rpc("approve_site_request", { p_id: request.id });
   check(error);
 }
 
-/** Emails the owner their site address and a link to choose a password. */
-export async function emailOwner(id: string) {
+/** The payment isn't there. The owner can send it again. */
+export async function declineRequest(request: SiteRequest) {
   const client = getSupabaseClient();
-  if (!client) return;
-  const { error } = await client.functions.invoke("invite-owner", { body: { id } });
-  if (error) {
-    throw new Error("The email to the owner could not be sent. Try “Email login link” in a few minutes.");
-  }
-}
-
-export async function declineRequest(id: string) {
-  const client = getSupabaseClient();
-  if (!client) return patchLocal(id, { status: "declined" });
+  if (!client) return settleLocal(request, "declined");
   const { error } = await client
     .from("site_requests")
     .update({ status: "declined" })
-    .eq("id", id);
+    .eq("id", request.id)
+    .eq("status", "pending");
   check(error);
+}
+
+function settleLocal(request: SiteRequest, status: "approved" | "declined") {
+  patchLocal(request.id, { status });
+  const own = readLocalPharmacy();
+  if (own.id === request.site?.id) {
+    writeLocalPharmacy({
+      ...own,
+      activation: status,
+      isPublished: status === "approved",
+    });
+  }
+}
+
+/**
+ * Emails a link to choose a password. By email for someone who just registered,
+ * by id for the team.
+ */
+export async function sendLogin(target: { email: string } | { id: string }) {
+  const client = getSupabaseClient();
+  if (!client) return;
+  const { error } = await client.functions.invoke("invite-owner", { body: target });
+  if (error) {
+    throw new Error("The login email could not be sent. Please try again in 5 minutes.");
+  }
 }
 
 export async function setPaidUntil(id: string, paidUntil: string) {

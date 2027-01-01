@@ -23,6 +23,7 @@ import {
 import { useLanguage } from "@/components/providers/language-provider";
 import { useApp } from "@/components/providers/app-provider";
 import { useToast } from "@/components/providers/toast-provider";
+import { ActivateCard } from "./activate-card";
 import { STATUS_META, STOCK_STATUSES } from "@/lib/constants";
 import type { StockStatus } from "@/lib/types";
 import {
@@ -150,6 +151,7 @@ export function OverviewScreen() {
 
   const base = `/${pharmacy.slug}/admin`;
 
+  const activated = pharmacy.activation === "approved";
   const counts = getCounts(pharmacy.medicines);
   const updateInfo = getStockUpdateInfo(pharmacy.stockUpdatedAt);
   const checks = getPageChecks(pharmacy);
@@ -234,9 +236,11 @@ export function OverviewScreen() {
         ? "Anyone can open it without a login"
         : pharmacy.paused
           ? "Paused by FrevoPharma. Please contact us"
-          : "Hidden — publish from profile",
+          : activated
+            ? "Hidden — publish from profile"
+            : "Activate your website first",
       done: checks.published,
-      href: `${base}/profile`,
+      href: activated ? `${base}/profile` : base,
       icon: Globe,
     },
   ];
@@ -282,6 +286,8 @@ export function OverviewScreen() {
         </div>
       </div>
 
+      {activated ? null : <ActivateCard pharmacy={pharmacy} />}
+
       <section className="relative mt-7 overflow-hidden rounded-3xl bg-brand-900 p-6 text-white shadow-soft sm:p-7 lg:p-8">
         <div
           aria-hidden="true"
@@ -326,7 +332,9 @@ export function OverviewScreen() {
                 ? t("Customers can open your page from the counter QR code or a shared link — no app or login needed.")
                 : pharmacy.paused
                   ? t("Visitors can't see your page while it is paused.")
-                  : t("Your page is not visible to customers yet. Turn on publishing in Pharmacy profile when you're ready.")}
+                  : activated
+                    ? t("Your page is not visible to customers yet. Turn on publishing in Pharmacy profile when you're ready.")
+                    : t("Visitors can't see your page until you activate it.")}
             </p>
           </div>
 

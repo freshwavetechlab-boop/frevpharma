@@ -217,6 +217,16 @@ function PreviewBanner({ pharmacy }: { pharmacy: Pharmacy }) {
         <Info className="mt-0.5 size-4 shrink-0 sm:mt-0" />
         {pharmacy.paused ? (
           <p>{t("This website is paused, so visitors can't see it.")}</p>
+        ) : pharmacy.activation !== "approved" ? (
+          <p>
+            {t("Preview: only you can see this page until you activate it.")}{" "}
+            <Link
+              href={adminPath(pharmacy)}
+              className="font-extrabold underline underline-offset-2"
+            >
+              {t("Activate website")}
+            </Link>
+          </p>
         ) : (
         <p>
           <T

@@ -76,7 +76,7 @@ export function PasswordScreen() {
       notes={[
         token
           ? t("Choose a password of at least 8 characters.")
-          : t("Use the same email as in your approved request."),
+          : t("Use the same email you registered with."),
         t("Never share your password. Our team will not ask for it."),
       ]}
     >

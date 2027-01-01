@@ -22,7 +22,9 @@ import {
   Upload,
   UserRoundCheck,
 } from "lucide-react";
+import Link from "next/link";
 import { useLanguage } from "@/components/providers/language-provider";
+import { secondaryButton } from "@/components/ui/styles";
 import { LicenceUploads } from "@/components/admin/records-screen";
 import { useApp } from "@/components/providers/app-provider";
 import { useToast } from "@/components/providers/toast-provider";
@@ -193,6 +195,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
   const { mode, saveProfile, uploadImage, user } = useApp();
   const { toast } = useToast();
 
+  const activated = pharmacy.activation === "approved";
   const [form, setForm] = useState<ProfileFormState>(() =>
     toFormState(pharmacy),
   );
@@ -455,39 +458,48 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
               </div>
             </div>
 
-            <label className="flex shrink-0 cursor-pointer items-center gap-3 self-start rounded-2xl border border-brand-950/8 bg-paper-50/60 px-3.5 py-2.5 sm:self-auto">
-              <input
-                type="checkbox"
-                checked={form.isPublished}
-                onChange={(event) => update("isPublished", event.target.checked)}
-                className="peer sr-only"
-              />
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "relative h-6 w-11 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 peer-focus-visible:ring-offset-2",
-                  form.isPublished ? "bg-brand-600" : "bg-brand-950/15",
-                )}
-              >
+            {activated ? (
+              <label className="flex shrink-0 cursor-pointer items-center gap-3 self-start rounded-2xl border border-brand-950/8 bg-paper-50/60 px-3.5 py-2.5 sm:self-auto">
+                <input
+                  type="checkbox"
+                  checked={form.isPublished}
+                  onChange={(event) => update("isPublished", event.target.checked)}
+                  className="peer sr-only"
+                />
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "relative h-6 w-11 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 peer-focus-visible:ring-offset-2",
+                    form.isPublished ? "bg-brand-600" : "bg-brand-950/15",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition-all",
+                      form.isPublished ? "left-[22px]" : "left-0.5",
+                    )}
+                  />
+                </span>
                 <span
                   className={cn(
-                    "absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition-all",
-                    form.isPublished ? "left-[22px]" : "left-0.5",
+                    "text-xs font-extrabold",
+                    form.isPublished ? "text-brand-800" : "text-brand-950/50",
                   )}
-                />
-              </span>
-              <span
-                className={cn(
-                  "text-xs font-extrabold",
-                  form.isPublished ? "text-brand-800" : "text-brand-950/50",
-                )}
+                >
+                  {form.isPublished ? t("Published") : t("Hidden")}
+                </span>
+              </label>
+            ) : (
+              <Link
+                href={`/${pharmacy.slug}/admin`}
+                className={secondaryButton}
               >
-                {form.isPublished ? t("Published") : t("Hidden")}
-              </span>
-            </label>
+                {t("Activate website")}
+              </Link>
+            )}
           </div>
 
-          {!form.isPublished ? (
+          {activated && !form.isPublished ? (
             <p className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 px-3.5 py-2.5 text-[11.5px] font-semibold leading-5 text-amber-900 ring-1 ring-inset ring-amber-600/10">
               <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
               {t("Your public page is currently hidden. Save changes after turning this switch on to publish it.")}

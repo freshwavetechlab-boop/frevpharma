@@ -29,6 +29,7 @@ insert into public.pharmacies (
   pharmacist_registration_number,
   pharmacist_qualification,
   pharmacist_photo_url,
+  activation,
   is_published,
   is_demo,
   stock_updated_at
@@ -56,6 +57,7 @@ values (
   'UP-PH-SAMPLE-12345',
   'B.Pharm, Registered Pharmacist',
   '/pharmacist-demo.svg',
+  'approved',
   true,
   true,
   now() - interval '20 hours'

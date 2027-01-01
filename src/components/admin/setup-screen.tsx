@@ -35,7 +35,7 @@ export function SetupScreen({ onSignOut }: { onSignOut: () => void }) {
         </h1>
         <p className="mt-2 break-words text-sm leading-6 text-brand-950/70">
           <T values={{ email: <strong className="text-brand-950">{user?.email}</strong> }}>
-            {"Nothing has been approved for {email}. If you've sent a request, our team is still checking it. If you used a different email in the request, sign in with that one."}
+            {"There is no website for {email}. If you registered with a different email, log in with that one. If you didn't log in within 2 days of registering, please register again."}
           </T>
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">

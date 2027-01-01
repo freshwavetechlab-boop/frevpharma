@@ -3,12 +3,12 @@
 Websites for retail pharmacies in India, sold by Frevo Technologies.
 
 1. A visitor designs a site at `/start` without an account and sees a preview.
-2. "Make it yours" takes their details, then shows the company's payment QR code.
-   They upload the payment screenshot and send the request.
-3. The team checks the request and payment at `/team` and approves it.
-4. The owner creates a login with the same email and gets the site, at an
-   address such as `your-domain.com/sharma-medical`. They add licences, stock and
-   dated stock photos, then publish.
+2. "Make it yours" takes their details and emails them a login straight away.
+3. The owner logs in, fills in licences, pharmacist and stock, and presses
+   **Activate website**. That opens the company's payment QR code; they upload
+   the payment screenshot.
+4. The team checks the payment at `/team` and approves it. The website goes live
+   at an address such as `your-domain.com/sharma-medical`.
 
 Owners are responsible for their own content; the team does not verify it (see
 `/terms`). Every page has an English / Hindi switch; new text goes
@@ -35,10 +35,10 @@ is sold, ordered, paid for or delivered online**.
 | Area | Route | Highlights |
 | --- | --- | --- |
 | Landing page | `/` | What FrevoPharma is, links to the designer and the example site |
-| Designer | `/start` | No account: name, colours, logo, live preview, full preview, "Make it yours" popup that asks for the owner's details before the payment QR |
-| Team | `/team` | Check requests, approve or decline, email the login link, record "paid until", pause a site |
+| Designer | `/start` | No account: name, colours, logo, live preview, full preview, "Make it yours" popup that takes the owner's details and emails their login |
+| Team | `/team` | Check payments, approve or decline, email the login link, record "paid until", pause a site |
 | Terms | `/terms` | Owner responsibility, pausing, data kept, complaints contact |
-| Owner sign-up | `/signup` | Email + password; the email must match an approved request |
+| Owner sign-up | `/signup` | Email + password; the email must match a registration |
 | Licences and photos | `/<slug>/admin/records` | Licences and documents (shown on the site, can be hidden) and private stock photos by date and week |
 | Pharmacy site | `/<slug>` | One per pharmacy: owner's colours, logo and layout, licence, pharmacist, searchable stock, uploaded licences and documents, EN/HI switch. `/demo` is the sample |
 | Login | `/admin` | Email + password sign-in, then opens the owner's own dashboard; demo credentials pre-filled in demo mode |
@@ -73,8 +73,9 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3000> and choose **Design your website**, approve the
-request at <http://localhost:3000/team>, then sign up with the same email. Or use
+Open <http://localhost:3000>, choose **Design your website** and register, sign up
+with the same email, activate the site, then approve it at
+<http://localhost:3000/team>. Or use
 <http://localhost:3000/demo/admin> to manage the sample pharmacy at `/demo`.
 
 **Demo owner credentials**
@@ -89,7 +90,7 @@ Demo mode notes:
   Sample brand names are real-world products, but the stock statuses are
   illustrative only.
 - Requests, approvals and photos stay in that browser. Nothing reaches the team,
-  `/team` is open to anyone, and only one approved site is held at a time. Use
+  `/team` is open to anyone, and only one site is held at a time. Use
   Supabase mode before showing the "Make it yours" form to real customers.
 - Demo sign-up does not store the password; use `/signup` again to get back in.
 - Email and password are checked entirely in the browser and are not real
@@ -164,7 +165,9 @@ In your Supabase project open **SQL Editor** and run, in order:
     readable only through that list. Deploy the app first.
 14. `supabase/migrations/20270110000000_price_visibility.sql` — preserves existing displays and defaults new shops to private prices. Apply after step 13 and before deploying the new profile controls.
 15. `supabase/migrations/20270111000000_team_emails.sql` — team members by email.
-16. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
+16. `supabase/migrations/20270112000000_register_then_activate.sql` — login at
+    registration, payment at activation. Apply together with the matching code.
+17. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
    (`Sharma Medical Store (Demo)`, id `00000000-0000-4000-8000-000000000001`,
    slug `demo`) and its 28 sample medicines. Re-running it is safe: existing
    rows are kept.
@@ -172,8 +175,8 @@ In your Supabase project open **SQL Editor** and run, in order:
 ### 2. Allow sign-up
 
 In **Authentication → Sign In / Providers**, keep **Email** enabled and allow new
-users to sign up. **Email confirmation must stay on**: an approved site is handed
-to whoever confirms the requested email. Set **Site URL** under
+users to sign up. **Email confirmation must stay on**: a registered site is handed
+to whoever confirms its email. Set **Site URL** under
 **URL Configuration** to your domain so the confirmation link returns there.
 For more than a handful of sign-ups, configure your own SMTP server.
 
@@ -198,11 +201,11 @@ then open `/team`.
 insert into public.platform_admin_emails (email) values ('person@example.com');
 ```
 
-### Approval emails
+### Login emails
 
-Approving a request calls the `invite-owner` Edge Function
-(`supabase/functions/invite-owner`, deployed with `verify_jwt` off because it
-checks the caller itself). It emails the owner their address, username and a
+Registering calls the `invite-owner` Edge Function
+(`supabase/functions/invite-owner`, deployed with `verify_jwt` off because the
+caller has no login yet; it only emails registered owners, every 5 minutes at most). It emails the owner their address, username and a
 one-time button to choose a password at `/account`. In the dashboard:
 
 1. **Authentication → SMTP Settings**: set a custom sender. The built-in one
@@ -215,10 +218,12 @@ one-time button to choose a password at `/account`. In the dashboard:
 
 ### 5. What happens to a request
 
-`reserve_site()` holds the address for two hours before the payment QR is shown,
-and refuses an email that already has a website. `submit_site_request()` stores it, `approve_site_request()` creates an
-unpublished site, and `claim_site()` gives it to the owner at first login.
-Addresses can't be changed after approval. Reserved addresses are listed in both
+`register_site()` keeps the address and refuses an email that already has a
+website. `claim_site()` creates the hidden website at the owner's first login;
+without a login within two days the address is free again. `request_activation()`
+stores the payment and `approve_site_request()` makes the website public. The
+constraint `public_sites_are_activated` stops anyone publishing before that.
+Addresses can't be changed after registration. Reserved addresses are listed in both
 `src/lib/design.ts` and the latest migration; add any new top-level route there
 (`npm test` checks this).
 

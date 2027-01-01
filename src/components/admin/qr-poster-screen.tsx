@@ -277,10 +277,12 @@ function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
                 <p>
                   {t("Your public page is hidden, so this QR will show an unavailable message.")}{" "}
                   <Link
-                    href={`/${pharmacy.slug}/admin/profile`}
+                    href={`/${pharmacy.slug}/admin${pharmacy.activation === "approved" ? "/profile" : ""}`}
                     className="font-extrabold underline underline-offset-2"
                   >
-                    {t("Publish it in Pharmacy profile before printing")}
+                    {pharmacy.activation === "approved"
+                      ? t("Publish it in Pharmacy profile before printing")
+                      : t("Activate your website first")}
                   </Link>
                 </p>
               </div>

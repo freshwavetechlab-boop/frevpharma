@@ -21,11 +21,11 @@ const steps = [
   },
   {
     title: "Make it yours",
-    body: "Like the preview? Send us the design in one short form.",
+    body: "Like the preview? Register and we email you your login.",
   },
   {
     title: "Run it yourself",
-    body: "We check your request and hand it over. Then you add licences, stock and dated stock photos.",
+    body: "Add your licences, pharmacist and stock. Then pay to activate your website and make it public.",
   },
 ];
 

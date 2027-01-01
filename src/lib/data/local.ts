@@ -54,14 +54,13 @@ export function writeLocalList<T>(key: string, list: T[]) {
   }
 }
 
-/** A signed-up owner gets the approved site requested with their email. */
+/** A signed-up owner gets the site registered with their email. */
 export function readOwnLocalPharmacy(): Pharmacy | null {
   const pharmacy = readLocalPharmacy();
   const user = readLocalUser();
   if (user?.id !== LOCAL_OWNER_ID) return pharmacy;
   return readLocalList<SiteRequest>(STORAGE_KEYS.requests).some(
     (request) =>
-      request.status === "approved" &&
       request.slug === pharmacy.slug &&
       request.email === user.email.toLowerCase(),
   )

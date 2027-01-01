@@ -8,11 +8,9 @@ export const HINDI: Record<string, string> = {
   "Add your shop's name, colours and logo. No account needed.":
     "अपनी दुकान का नाम, रंग और लोगो जोड़ें। खाता बनाने की ज़रूरत नहीं।",
   "Make it yours": "इसे अपना बनाएँ",
-  "Like the preview? Send us the design in one short form.":
-    "प्रीव्यू पसंद आया? एक छोटा फ़ॉर्म भरकर डिज़ाइन हमें भेजें।",
+  "Like the preview? Register and we email you your login.": "प्रीव्यू पसंद आया? पंजीकरण करें और हम आपका लॉगिन ईमेल करेंगे।",
   "Run it yourself": "खुद चलाएँ",
-  "We check your request and hand it over. Then you add licences, stock and dated stock photos.":
-    "हम आपका अनुरोध जाँचकर वेबसाइट आपको सौंपते हैं। फिर आप लाइसेंस, स्टॉक और तारीख के साथ स्टॉक की फ़ोटो जोड़ते हैं।",
+  "Add your licences, pharmacist and stock. Then pay to activate your website and make it public.": "अपने लाइसेंस, फ़ार्मासिस्ट और स्टॉक जोड़ें। फिर भुगतान करके वेबसाइट चालू करें और सबको दिखाएँ।",
   "Your pharmacy's website.": "आपकी फ़ार्मेसी की वेबसाइट।",
   "Design it now.": "अभी डिज़ाइन करें।",
   "Show customers your licence, registered pharmacist and which medicines are in stock this week, in English and Hindi.":
@@ -62,20 +60,17 @@ export const HINDI: Record<string, string> = {
   "Need help? Email": "मदद चाहिए? ईमेल करें:",
   "Create your password": "अपना पासवर्ड बनाएँ",
   "Please note": "कृपया ध्यान दें",
-  "Use the same email as in your approved request.":
-    "वही ईमेल इस्तेमाल करें जो आपके मंज़ूर अनुरोध में है।",
+  "Use the same email you registered with.": "वही ईमेल इस्तेमाल करें जिससे आपने पंजीकरण किया था।",
   "Choose a password of at least 8 characters.":
     "कम से कम 8 अक्षरों का पासवर्ड चुनें।",
   "We email you a link. Open it to confirm your address, then log in.":
     "हम आपको ईमेल पर एक लिंक भेजते हैं। उसे खोलकर अपने ईमेल की पुष्टि करें, फिर लॉगिन करें।",
-  "Log in with the email and password of your approved website.":
-    "अपनी मंज़ूर वेबसाइट के ईमेल और पासवर्ड से लॉगिन करें।",
+  "Log in with the email and password of your website.": "अपनी वेबसाइट के ईमेल और पासवर्ड से लॉगिन करें।",
   "Each login opens only its own pharmacy's website.":
     "हर लॉगिन से केवल अपनी फ़ार्मेसी की वेबसाइट खुलती है।",
   "Never share your password. Our team will not ask for it.":
     "अपना पासवर्ड किसी को न बताएँ। हमारी टीम इसे नहीं माँगेगी।",
-  "Demo mode: use the email from your approved request. No real account is created.":
-    "डेमो मोड: अपने मंज़ूर अनुरोध वाला ईमेल इस्तेमाल करें। कोई असली खाता नहीं बनता।",
+  "Demo mode: use the email you registered with. No real account is created.": "डेमो मोड: पंजीकरण वाला ईमेल इस्तेमाल करें। कोई असली खाता नहीं बनता।",
   "Demo mode: the sample pharmacy's login is filled in.":
     "डेमो मोड: नमूना फ़ार्मेसी का लॉगिन पहले से भरा है।",
   "Email address": "ईमेल पता",
@@ -114,8 +109,7 @@ export const HINDI: Record<string, string> = {
   "Fill demo details": "डेमो विवरण भरें",
   "Incorrect demo email or password. Use the demo details shown on this page.":
     "डेमो ईमेल या पासवर्ड गलत है। इस पृष्ठ पर दिया गया डेमो विवरण इस्तेमाल करें।",
-  "No login yet? We email it to you once your website is approved.":
-    "अभी लॉगिन नहीं है? वेबसाइट स्वीकृत होने पर हम आपको ईमेल करेंगे।",
+  "No login yet? Design your website and choose “Make it yours”. We email it to you.": "अभी लॉगिन नहीं है? अपनी वेबसाइट डिज़ाइन करें और “इसे अपना बनाएँ” चुनें। हम लॉगिन ईमेल करेंगे।",
   "New user registration": "नया उपयोगकर्ता पंजीकरण",
   "Full name": "पूरा नाम",
   "Email (you'll log in with this)": "ईमेल (इसी से आप लॉगिन करेंगे)",
@@ -181,14 +175,27 @@ export const HINDI: Record<string, string> = {
   "Website preview": "वेबसाइट का प्रीव्यू",
 
   // Request and payment
-  "All fields are required before you pay. Once we approve your website, we email you its login.":
-    "भुगतान से पहले सभी जानकारी भरना ज़रूरी है। वेबसाइट स्वीकृत होने पर हम उसका लॉगिन आपको ईमेल करेंगे।",
+  "Payment declined": "भुगतान अस्वीकार",
+  "Registered, not active yet": "पंजीकृत, अभी चालू नहीं",
+  "Activate your website": "अपनी वेबसाइट चालू करें",
+  "Activate website": "वेबसाइट चालू करें",
+  "Activate your website first": "पहले अपनी वेबसाइट चालू करें",
+  "Only you can see your website now. Fill in these details, then activate it to make it public.": "अभी आपकी वेबसाइट केवल आपको दिखती है। ये जानकारी भरें, फिर इसे चालू करके सबको दिखाएँ।",
+  "We're checking your payment": "हम आपका भुगतान जाँच रहे हैं",
+  "Your website goes live as soon as our team confirms it. You can keep editing meanwhile.": "हमारी टीम के पुष्टि करते ही वेबसाइट लाइव हो जाएगी। तब तक आप बदलाव कर सकते हैं।",
+  "We couldn't confirm your payment. Please check it and send the screenshot again.": "हम आपके भुगतान की पुष्टि नहीं कर पाए। कृपया जाँचकर स्क्रीनशॉट फिर से भेजें।",
+  "Your payment was already sent. Reload the page to see its status.": "आपका भुगतान पहले ही भेजा जा चुका है। स्थिति देखने के लिए पेज रीलोड करें।",
+  "Drug licence photo or PDF": "ड्रग लाइसेंस की फ़ोटो या PDF",
+  "Fill in": "भरें",
+  "Done": "हो गया",
+  "Visitors can't see your page until you activate it.": "जब तक आप इसे चालू नहीं करते, लोग आपका पृष्ठ नहीं देख सकते।",
+  "Preview: only you can see this page until you activate it.": "प्रीव्यू: चालू करने तक यह पृष्ठ केवल आपको दिखता है।",
+  "Fill in every field and we email you the login to your website. You pay later, when you activate it.": "सभी जानकारी भरें और हम आपकी वेबसाइट का लॉगिन ईमेल करेंगे। भुगतान बाद में, वेबसाइट चालू करते समय करना है।",
   "Website address": "वेबसाइट का पता",
   "I'm responsible for everything I publish on this website, and I accept the {terms}.":
     "इस वेबसाइट पर मैं जो भी प्रकाशित करूँ, उसकी ज़िम्मेदारी मेरी है, और मुझे {terms} स्वीकार हैं।",
   terms: "नियम और शर्तें",
-  "Checking…": "जाँच हो रही है…",
-  "Continue to payment": "भुगतान पर आगे बढ़ें",
+  "Email me my login": "मेरा लॉगिन ईमेल करें",
   "Enter your pharmacy's name.": "अपनी फ़ार्मेसी का नाम डालें।",
   "Close this and fill in your city, state and 6-digit PIN code.":
     "इसे बंद करके अपना शहर, राज्य और 6 अंकों का पिन कोड भरें।",
@@ -202,19 +209,12 @@ export const HINDI: Record<string, string> = {
     "यह पता आरक्षित है। कृपया दूसरा चुनें।",
   "That website address is already taken. Please choose another.":
     "यह वेबसाइट पता पहले से लिया जा चुका है। कृपया दूसरा चुनें।",
-  "Someone else is paying for that website address right now. Please choose another.":
-    "इस समय कोई और इस वेबसाइट पते के लिए भुगतान कर रहा है। कृपया दूसरा चुनें।",
-  "This email already has a website or a request with us. Each email can have one website.":
-    "इस ईमेल से पहले ही एक वेबसाइट या अनुरोध है। एक ईमेल से एक ही वेबसाइट बन सकती है।",
+  "This email already has a website. Please log in instead.": "इस ईमेल की पहले से एक वेबसाइट है। कृपया लॉगिन करें।",
   "We are receiving too many requests. Please try again in an hour.":
     "अभी बहुत सारे अनुरोध आ रहे हैं। कृपया एक घंटे बाद फिर कोशिश करें।",
-  "Could not check the website address. Please try again.":
-    "वेबसाइट का पता जाँचा नहीं जा सका। कृपया फिर कोशिश करें।",
-  "Could not send your request. Please try again.":
-    "आपका अनुरोध भेजा नहीं जा सका। कृपया फिर कोशिश करें।",
+  "Could not register. Please try again.": "पंजीकरण नहीं हो सका। कृपया फिर कोशिश करें।",
   Payment: "भुगतान",
-  "Pay, upload the screenshot, then send your request.":
-    "भुगतान करें, स्क्रीनशॉट अपलोड करें, फिर अनुरोध भेजें।",
+  "Pay, upload the screenshot, then send it to us.": "भुगतान करें, स्क्रीनशॉट अपलोड करें, फिर हमें भेजें।",
   "1. Scan and pay": "1. स्कैन करके भुगतान करें",
   "UPI payment QR code for {name}": "{name} का UPI भुगतान QR कोड",
   "Sample QR code, not for payment": "नमूना QR कोड, भुगतान के लिए नहीं",
@@ -230,12 +230,10 @@ export const HINDI: Record<string, string> = {
   "UPI transaction ID (optional)": "UPI ट्रांज़ैक्शन ID (वैकल्पिक)",
   Back: "वापस",
   "Sending…": "भेजा जा रहा है…",
-  "Send request": "अनुरोध भेजें",
-  "Request sent": "अनुरोध भेज दिया गया",
-  "Our team will check your payment and design, then contact you at {phone}. Once approved, we email your login to {email} and the website is yours to run.":
-    "हमारी टीम आपका भुगतान और डिज़ाइन जाँचेगी, फिर {phone} पर आपसे संपर्क करेगी। स्वीकृति के बाद हम आपका लॉगिन {email} पर ईमेल करेंगे और वेबसाइट आपकी होगी।",
-  "Demo mode: this request is saved in this browser only. Nothing was sent. See it on the {team}.":
-    "डेमो मोड: यह अनुरोध केवल इस ब्राउज़र में सेव है। कुछ भेजा नहीं गया। इसे {team} पर देखें।",
+  "Send payment": "भुगतान भेजें",
+  "Check your email": "अपना ईमेल देखें",
+  "We sent a link to {email}. Open it to choose your password, add your documents and stock, then activate your website. Check your spam folder too.": "हमने {email} पर एक लिंक भेजा है। उसे खोलकर पासवर्ड चुनें, अपने दस्तावेज़ और स्टॉक जोड़ें, फिर वेबसाइट चालू करें। अपना स्पैम फ़ोल्डर भी देखें।",
+  "Demo mode: no email is sent. {link} here instead.": "डेमो मोड: कोई ईमेल नहीं भेजा जाता। इसके बदले यहाँ {link}।",
   "team page": "टीम पेज",
   "Back to my design": "मेरे डिज़ाइन पर वापस",
 
@@ -289,8 +287,7 @@ export const HINDI: Record<string, string> = {
   "Use this before a fresh demo. It only affects the local browser demo data and does not sign you out.":
     "नया डेमो दिखाने से पहले इसे इस्तेमाल करें। यह केवल इस ब्राउज़र के डेमो डेटा पर असर करता है और आपको लॉगआउट नहीं करता।",
   "No website here yet": "यहाँ अभी कोई वेबसाइट नहीं है",
-  "Nothing has been approved for {email}. If you've sent a request, our team is still checking it. If you used a different email in the request, sign in with that one.":
-    "{email} के लिए अभी कुछ मंज़ूर नहीं हुआ है। अगर आपने अनुरोध भेजा है, तो हमारी टीम उसे जाँच रही है। अगर अनुरोध में दूसरा ईमेल दिया था, तो उसी से लॉगिन करें।",
+  "There is no website for {email}. If you registered with a different email, log in with that one. If you didn't log in within 2 days of registering, please register again.": "{email} के लिए कोई वेबसाइट नहीं है। अगर दूसरे ईमेल से पंजीकरण किया था, तो उसी से लॉगिन करें। अगर पंजीकरण के 2 दिन के अंदर लॉगिन नहीं किया, तो फिर से पंजीकरण करें।",
   "Open team page": "टीम पेज खोलें",
   "Design a website": "वेबसाइट डिज़ाइन करें",
   "Check again": "फिर जाँचें",
@@ -772,27 +769,22 @@ export const HINDI: Record<string, string> = {
   Team: "टीम",
   "Loading requests…": "अनुरोध लोड हो रहे हैं…",
   Refresh: "रीफ़्रेश",
-  "Demo mode: requests come from this browser only and this page is open to anyone. It needs a team login once Supabase is connected. Approving a site replaces the previous one.":
-    "डेमो मोड: अनुरोध केवल इस ब्राउज़र से आते हैं और यह पृष्ठ सबके लिए खुला है। Supabase जुड़ने पर टीम लॉगिन ज़रूरी होगा। नई साइट मंज़ूर करने पर पिछली साइट बदल जाती है।",
+  "Demo mode: requests come from this browser only and this page is open to anyone. It needs a team login once Supabase is connected.": "डेमो मोड: अनुरोध केवल इस ब्राउज़र से आते हैं और यह पृष्ठ सबके लिए खुला है। Supabase जुड़ने पर टीम लॉगिन ज़रूरी होगा।",
   "Couldn't load requests.": "अनुरोध लोड नहीं हो पाए।",
   "{email} isn't a team account.": "{email} टीम का खाता नहीं है।",
-  "New requests": "नए अनुरोध",
+  "Payments to check": "जाँचने के लिए भुगतान",
   "Nothing to check right now.": "अभी जाँचने के लिए कुछ नहीं है।",
-  Approved: "मंज़ूर हो गया",
+  "Approved. The website is live.": "मंज़ूर हो गया। वेबसाइट लाइव है।",
   "Login link emailed to the owner": "मालिक को लॉगिन लिंक ईमेल कर दिया गया",
-  "The email to the owner could not be sent. Try “Email login link” in a few minutes.":
-    "मालिक को ईमेल नहीं भेजा जा सका। कुछ मिनट बाद “लॉगिन लिंक ईमेल करें” दबाएँ।",
+  "The login email could not be sent. Please try again in 5 minutes.": "लॉगिन ईमेल नहीं भेजा जा सका। कृपया 5 मिनट बाद फिर कोशिश करें।",
   "Email login link": "लॉगिन लिंक ईमेल करें",
-  "Approved. Now create the owner's login.":
-    "मंज़ूर हो गया। अब मालिक का लॉगिन बनाएँ।",
   "Decline {name}?": "{name} को अस्वीकार करें?",
   "Request declined": "अनुरोध अस्वीकार किया गया",
   Customers: "ग्राहक",
   "Search name, phone, email or address": "नाम, फ़ोन, ईमेल या पता खोजें",
   "No requests match your search.": "आपकी खोज से कोई अनुरोध नहीं मिला।",
   "Couldn't open the design": "डिज़ाइन नहीं खुल पाया",
-  "This email already owns a website, so it could not log in to a second one. Ask the owner to send a new request with another email.":
-    "इस ईमेल की पहले से एक वेबसाइट है, इसलिए यह दूसरी में लॉगिन नहीं कर पाएगा। मालिक से दूसरे ईमेल से नया अनुरोध भेजने को कहें।",
+  "This phone number was used too many times. Check your email for the login we sent.": "यह फ़ोन नंबर कई बार इस्तेमाल हो चुका है। हमारे भेजे गए लॉगिन के लिए अपना ईमेल देखें।",
   "That website address is reserved for another customer. Choose another.":
     "यह वेबसाइट पता किसी और ग्राहक के लिए रखा गया है। दूसरा चुनें।",
   "Payment date saved": "भुगतान की तारीख सेव हो गई",
@@ -801,8 +793,8 @@ export const HINDI: Record<string, string> = {
   "Site paused": "साइट रोक दी गई",
   "Site resumed": "साइट फिर चालू हो गई",
   Declined: "अस्वीकार",
-  "Not published yet": "अभी प्रकाशित नहीं",
-  "Waiting for owner": "मालिक का इंतज़ार",
+  "Not paid yet": "अभी भुगतान नहीं हुआ",
+  "Not logged in yet": "अभी लॉगिन नहीं किया",
   "Their design, with sample stock and licence details.":
     "उनका डिज़ाइन, नमूना स्टॉक और लाइसेंस विवरण के साथ।",
   "Payment from {name}": "{name} का भुगतान",

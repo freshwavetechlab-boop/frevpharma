@@ -13,7 +13,6 @@ import { Logo } from "@/components/ui/brand";
 import { FullPageLoader } from "@/components/ui/loader";
 import { Modal } from "@/components/ui/modal";
 import {
-  fieldLabel,
   primaryButton,
   secondaryButton,
   textInput,
@@ -21,30 +20,33 @@ import {
 import {
   approveRequest,
   declineRequest,
-  emailOwner,
   getPaymentProof,
   getRequestDesign,
   isTeamMember,
   listRequests,
+  sendLogin,
   setPaidUntil,
   setSitePaused,
 } from "@/lib/data/requests";
 import { todayInIndia } from "@/lib/dates";
-import { getSlugError } from "@/lib/design";
 import { createPreviewPharmacy } from "@/lib/seed";
 import type { SiteRequest } from "@/lib/types";
 import { cn, formatDateTime } from "@/lib/utils";
 
 function siteState(request: SiteRequest) {
-  const { site } = request;
-  if (!site) return { label: "Declined", tone: "bg-paper-200 text-brand-950" };
+  const { site, status } = request;
+  if (!site) return { label: "Not logged in yet", tone: "bg-brand-50 text-brand-700" };
+  if (status === "declined") {
+    return { label: "Payment declined", tone: "bg-rose-50 text-rose-700" };
+  }
+  if (status !== "approved") {
+    return { label: "Not paid yet", tone: "bg-amber-50 text-amber-800" };
+  }
   if (site.paused) return { label: "Paused", tone: "bg-rose-50 text-rose-700" };
   if (site.isPublished) {
     return { label: "Live", tone: "bg-emerald-50 text-emerald-800" };
   }
-  return site.claimed
-    ? { label: "Not published yet", tone: "bg-amber-50 text-amber-800" }
-    : { label: "Waiting for owner", tone: "bg-brand-50 text-brand-700" };
+  return { label: "Hidden", tone: "bg-amber-50 text-amber-800" };
 }
 
 export function TeamScreen() {
@@ -104,16 +106,8 @@ export function TeamScreen() {
     }
   };
 
-  const sendLogin = (request: SiteRequest) =>
-    run("Login link emailed to the owner", () => emailOwner(request.id));
-
-  const approve = async (request: SiteRequest, slug: string) => {
-    const approved = await run(
-      isDemo ? "Approved. Now create the owner's login." : "Approved",
-      () => approveRequest(request, slug),
-    );
-    if (approved && !isDemo) await sendLogin(request);
-  };
+  const emailLogin = (request: SiteRequest) =>
+    run("Login link emailed to the owner", () => sendLogin({ id: request.id }));
 
   const openDesign = async (request: SiteRequest) => {
     try {
@@ -156,7 +150,11 @@ export function TeamScreen() {
   );
   const pending = found.filter((item) => item.status === "pending");
   const customers = found.filter((item) => item.status === "approved");
-  const declined = found.filter((item) => item.status === "declined");
+  const unpaid = found.filter(
+    (item) =>
+      item.status === "registered" || (item.status === "declined" && item.site),
+  );
+  const declined = found.filter((item) => item.status === "declined" && !item.site);
 
   return (
     <div className="min-h-dvh bg-paper-50">
@@ -193,7 +191,7 @@ export function TeamScreen() {
 
         {isDemo ? (
           <p className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-[13px] font-semibold leading-5 text-amber-900">
-            {t("Demo mode: requests come from this browser only and this page is open to anyone. It needs a team login once Supabase is connected. Approving a site replaces the previous one.")}
+            {t("Demo mode: requests come from this browser only and this page is open to anyone. It needs a team login once Supabase is connected.")}
           </p>
         ) : null}
 
@@ -223,7 +221,7 @@ export function TeamScreen() {
               className={`${textInput} mt-6 max-w-md`}
             />
             <h2 className="mt-9 text-lg font-extrabold text-brand-950">
-              {t("New requests")} ({pending.length})
+              {t("Payments to check")} ({pending.length})
             </h2>
             {pending.length === 0 ? (
               <p className="mt-2 text-sm text-brand-950/65">
@@ -238,11 +236,15 @@ export function TeamScreen() {
                     busy={busy}
                     onPreview={() => void openDesign(request)}
                     onProof={() => void openProof(request)}
-                    onApprove={(slug) => void approve(request, slug)}
+                    onApprove={() =>
+                      void run("Approved. The website is live.", () =>
+                        approveRequest(request),
+                      )
+                    }
                     onDecline={() => {
                       if (window.confirm(t("Decline {name}?", { name: request.pharmacyName }))) {
                         void run("Request declined", () =>
-                          declineRequest(request.id),
+                          declineRequest(request),
                         );
                       }
                     }}
@@ -261,7 +263,7 @@ export function TeamScreen() {
                   request={request}
                   busy={busy}
                   isDemo={isDemo}
-                  onEmail={() => void sendLogin(request)}
+                  onEmail={() => void emailLogin(request)}
                   onPaidUntil={(date) =>
                     void run("Payment date saved", () =>
                       setPaidUntil(request.id, date),
@@ -282,6 +284,21 @@ export function TeamScreen() {
                       setSitePaused(site.id, paused),
                     );
                   }}
+                />
+              ))}
+            </ul>
+
+            <h2 className="mt-12 text-lg font-extrabold text-brand-950">
+              {t("Registered, not active yet")} ({unpaid.length})
+            </h2>
+            <ul className="mt-4 divide-y divide-brand-950/10 rounded-3xl border border-brand-950/10 bg-white empty:hidden">
+              {unpaid.map((request) => (
+                <CustomerRow
+                  key={request.id}
+                  request={request}
+                  busy={busy}
+                  isDemo={isDemo}
+                  onEmail={() => void emailLogin(request)}
                 />
               ))}
             </ul>
@@ -356,13 +373,10 @@ function PendingCard({
   busy: boolean;
   onPreview: () => void;
   onProof: () => void;
-  onApprove: (slug: string) => void;
+  onApprove: () => void;
   onDecline: () => void;
 }) {
   const { t, locale } = useLanguage();
-  const [slug, setSlug] = useState(request.slug);
-  const slugError = getSlugError(slug);
-  const fieldId = `slug-${request.id}`;
 
   return (
     <li className="rounded-3xl border border-brand-950/10 bg-white p-5 shadow-soft">
@@ -403,6 +417,8 @@ function PendingCard({
         </dd>
         <dt className="text-brand-950/60">{t("Email")}</dt>
         <dd className="break-all font-bold text-brand-950">{request.email}</dd>
+        <dt className="text-brand-950/60">{t("Website address")}</dt>
+        <dd className="break-all font-bold text-brand-950">/{request.slug}</dd>
         <dt className="text-brand-950/60">{t("Payment")}</dt>
         <dd>
           <button
@@ -424,25 +440,11 @@ function PendingCard({
         </dd>
       </dl>
 
-      <label htmlFor={fieldId} className={`${fieldLabel} mt-4`}>
-        {t("Website address")}
-      </label>
-      <input
-        id={fieldId}
-        value={slug}
-        onChange={(event) => setSlug(event.target.value.toLowerCase())}
-        maxLength={40}
-        className={textInput}
-      />
-      {slugError ? (
-        <p className="mt-1.5 text-xs font-semibold text-rose-700">{t(slugError)}</p>
-      ) : null}
-
       <div className="mt-4 flex gap-2.5">
         <button
           type="button"
-          disabled={busy || slugError !== null}
-          onClick={() => onApprove(slug)}
+          disabled={busy}
+          onClick={onApprove}
           className={`${primaryButton} flex-1`}
         >
           {t("Approve")}
@@ -472,8 +474,9 @@ function CustomerRow({
   busy: boolean;
   isDemo: boolean;
   onEmail: () => void;
-  onPaidUntil: (date: string) => void;
-  onPause: (paused: boolean) => void;
+  /** Left out until the website is active. */
+  onPaidUntil?: (date: string) => void;
+  onPause?: (paused: boolean) => void;
 }) {
   const { t } = useLanguage();
   const state = siteState(request);
@@ -499,17 +502,21 @@ function CustomerRow({
         <p className="mt-1 break-all text-[13px] leading-5 text-brand-950/65">
           {request.ownerName} · {request.phone} · {request.email}
         </p>
-        <a
-          href={`/${request.slug}`}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-brand-600 underline underline-offset-2"
-        >
-          /{request.slug}
-          <ExternalLink className="size-3.5" />
-        </a>
+        {onPause ? (
+          <a
+            href={`/${request.slug}`}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-brand-600 underline underline-offset-2"
+          >
+            /{request.slug}
+            <ExternalLink className="size-3.5" />
+          </a>
+        ) : (
+          <p className="mt-1 text-[13px] font-extrabold text-brand-950/65">/{request.slug}</p>
+        )}
       </div>
-      <label className="text-xs font-extrabold text-brand-900">
+      {onPaidUntil ? <label className="text-xs font-extrabold text-brand-900">
         <span className={overdue ? "text-rose-700" : undefined}>
           {overdue ? t("Payment overdue") : t("Paid until")}
         </span>
@@ -520,7 +527,7 @@ function CustomerRow({
           onChange={(event) => onPaidUntil(event.target.value)}
           className={`${textInput} mt-1.5`}
         />
-      </label>
+      </label> : null}
       <div className="flex flex-wrap gap-2.5">
         {isDemo ? (
           <Link href="/signup" className={secondaryButton}>
@@ -537,14 +544,16 @@ function CustomerRow({
             {t("Email login link")}
           </button>
         )}
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => onPause(!paused)}
-          className={secondaryButton}
-        >
-          {paused ? t("Resume") : t("Pause")}
-        </button>
+        {onPause ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => onPause(!paused)}
+            className={secondaryButton}
+          >
+            {paused ? t("Resume") : t("Pause")}
+          </button>
+        ) : null}
       </div>
     </li>
   );

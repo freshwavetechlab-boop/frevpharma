@@ -1,7 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { parseDesign } from "../design";
 import type { StockRow } from "../stock-import";
-import type { Medicine, MedicineInput, Pharmacy, StockStatus } from "../types";
+import type {
+  Medicine,
+  MedicineInput,
+  Pharmacy,
+  RequestStatus,
+  StockStatus,
+} from "../types";
 
 interface PharmacyRow {
   id: string;
@@ -26,6 +32,7 @@ interface PharmacyRow {
   pharmacist_registration_number: string;
   pharmacist_qualification: string;
   pharmacist_photo_url: string;
+  activation: RequestStatus;
   is_published: boolean;
   is_demo: boolean;
   paused: boolean;
@@ -87,6 +94,7 @@ function mapPharmacy(row: PharmacyRow, medicines: Medicine[]): Pharmacy {
     pharmacistRegistrationNumber: row.pharmacist_registration_number ?? "",
     pharmacistQualification: row.pharmacist_qualification ?? "",
     pharmacistPhotoUrl: row.pharmacist_photo_url ?? "",
+    activation: row.activation,
     isPublished: Boolean(row.is_published),
     isDemo: Boolean(row.is_demo),
     paused: Boolean(row.paused),
@@ -154,7 +162,7 @@ export async function fetchSupabaseAdminPharmacy(
   return hydratePharmacy(supabase, data as PharmacyRow);
 }
 
-/** Hands over the approved site that was requested with this user's email. */
+/** Creates the site that was registered with this user's email. */
 export async function claimSupabaseSite(supabase: SupabaseClient) {
   const { error } = await supabase.rpc("claim_site");
   if (error) throw new Error(error.message);

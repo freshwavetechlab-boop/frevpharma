@@ -53,6 +53,8 @@ export interface Pharmacy {
   pharmacistRegistrationNumber: string;
   pharmacistQualification: string;
   pharmacistPhotoUrl: string;
+  /** Whether the payment that lets the site go public is confirmed. */
+  activation: RequestStatus;
   isPublished: boolean;
   isDemo: boolean;
   /** Set by the team; hides the site whatever the owner chose. */
@@ -62,7 +64,8 @@ export interface Pharmacy {
   medicines: Medicine[];
 }
 
-export type RequestStatus = "pending" | "approved" | "declined";
+/** registered: has a login, not paid. pending: paid, waiting for the team. */
+export type RequestStatus = "registered" | "pending" | "approved" | "declined";
 
 export interface SiteRequestInput {
   slug: string;
@@ -75,21 +78,18 @@ export interface SiteRequestInput {
   phone: string;
   email: string;
   design: Design;
-  paymentRef: string;
-  /** The payment screenshot, as a small JPEG data: URL. */
-  paymentProof: string;
 }
 
-/** A visitor's request; once approved, also the private customer record. */
-export interface SiteRequest extends Omit<SiteRequestInput, "paymentProof"> {
+/** The private record of a registered customer. */
+export interface SiteRequest extends SiteRequestInput {
   id: string;
+  paymentRef: string;
   status: RequestStatus;
   paidUntil: string;
   createdAt: string;
-  /** The approved site, or null while there isn't one. */
+  /** Null until the owner logs in for the first time. */
   site: {
     id: string;
-    claimed: boolean;
     isPublished: boolean;
     paused: boolean;
   } | null;

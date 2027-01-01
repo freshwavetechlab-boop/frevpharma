@@ -143,7 +143,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       try {
         let nextPharmacy = await fetchSupabaseAdminPharmacy(client, nextUser.id);
         if (!nextPharmacy) {
-          // First login after approval. Still null if nothing was approved.
+          // First login. Still null if this email never registered.
           await claimSupabaseSite(client);
           nextPharmacy = await fetchSupabaseAdminPharmacy(client, nextUser.id);
         }
