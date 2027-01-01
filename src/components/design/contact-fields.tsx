@@ -4,7 +4,7 @@ import type { Draft } from "@/lib/draft";
 
 export type Contact = Pick<Draft, "ownerName" | "email" | "phone" | "address">;
 
-/** The owner's details, in a two-column grid. On registration and the request form. */
+/** The owner's details, in a two-column grid. */
 export function ContactFields({
   contact,
   onChange,
@@ -23,6 +23,7 @@ export function ContactFields({
           id="contact-name"
           value={contact.ownerName}
           onChange={(event) => onChange({ ownerName: event.target.value })}
+          required
           maxLength={120}
           autoComplete="name"
           className={textInput}
@@ -37,6 +38,7 @@ export function ContactFields({
           type="email"
           value={contact.email}
           onChange={(event) => onChange({ email: event.target.value })}
+          required
           maxLength={200}
           autoComplete="email"
           className={textInput}
@@ -51,6 +53,7 @@ export function ContactFields({
           type="tel"
           value={contact.phone}
           onChange={(event) => onChange({ phone: event.target.value })}
+          required
           maxLength={20}
           autoComplete="tel"
           className={textInput}
@@ -64,6 +67,7 @@ export function ContactFields({
           id="contact-address"
           value={contact.address}
           onChange={(event) => onChange({ address: event.target.value })}
+          required
           maxLength={200}
           rows={2}
           autoComplete="street-address"

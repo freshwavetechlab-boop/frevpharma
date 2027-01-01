@@ -35,8 +35,7 @@ is sold, ordered, paid for or delivered online**.
 | Area | Route | Highlights |
 | --- | --- | --- |
 | Landing page | `/` | What FrevoPharma is, links to the designer and the example site |
-| New user | `/start/register` | Name, email, phone and address, then on to the designer. Kept in the browser until the request is sent |
-| Designer | `/start` | No account: name, colours, logo, live preview, full preview, "Make it yours" popup with QR |
+| Designer | `/start` | No account: name, colours, logo, live preview, full preview, "Make it yours" popup that asks for the owner's details before the payment QR |
 | Team | `/team` | Check requests, approve or decline, send the login link on WhatsApp, record "paid until", pause a site |
 | Terms | `/terms` | Owner responsibility, pausing, data kept, complaints contact |
 | Owner sign-up | `/signup` | Email + password; the email must match an approved request |

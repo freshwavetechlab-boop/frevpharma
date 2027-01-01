@@ -135,7 +135,7 @@ export function ClaimModal({
               ),
             }}
           >
-            {"Our team will check your payment and design, then message you on WhatsApp at {phone}. Once approved, you create a login with {email} and the website is yours to run."}
+            {"Our team will check your payment and design, then message you on WhatsApp at {phone}. Once approved, we email your login to {email} and the website is yours to run."}
           </T>
         </p>
         {mode === "demo" ? (
@@ -194,8 +194,8 @@ export function ClaimModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={t("Make it yours")}
-      description={t("Check your details, then pay. Our team checks the request and hands you the website.")}
+      title={t("New user registration")}
+      description={t("All fields are required before you pay. Once we approve your website, we email you its login.")}
       size="lg"
       closeOnBackdrop={false}
     >
@@ -204,6 +204,7 @@ export function ClaimModal({
           noValidate
           className="grid content-start gap-4 sm:grid-cols-2"
         >
+          <ContactFields contact={draft} onChange={onChange} />
           <div className="sm:col-span-2">
             <label htmlFor="claim-name" className={fieldLabel}>
               {t("Pharmacy name")}
@@ -243,7 +244,6 @@ export function ClaimModal({
               {host}/{slug || "your-name"}
             </p>
           </div>
-          <ContactFields contact={draft} onChange={onChange} />
           <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-5 text-brand-950/75 sm:col-span-2">
             <input
               type="checkbox"

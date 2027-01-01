@@ -58,9 +58,7 @@ export const HINDI: Record<string, string> = {
   // Login and registration
   "Pharmacy Information Websites": "फ़ार्मेसी सूचना वेबसाइट",
   Home: "होम",
-  "Login or register": "लॉगिन या पंजीकरण",
   Login: "लॉगिन",
-  "New user": "नया उपयोगकर्ता",
   "Need help? Email": "मदद चाहिए? ईमेल करें:",
   "Create your password": "अपना पासवर्ड बनाएँ",
   "Please note": "कृपया ध्यान दें",
@@ -116,19 +114,9 @@ export const HINDI: Record<string, string> = {
   "Fill demo details": "डेमो विवरण भरें",
   "Incorrect demo email or password. Use the demo details shown on this page.":
     "डेमो ईमेल या पासवर्ड गलत है। इस पृष्ठ पर दिया गया डेमो विवरण इस्तेमाल करें।",
+  "No login yet? We email it to you once your website is approved.":
+    "अभी लॉगिन नहीं है? वेबसाइट स्वीकृत होने पर हम आपको ईमेल करेंगे।",
   "New user registration": "नया उपयोगकर्ता पंजीकरण",
-  "How it works": "यह कैसे काम करता है",
-  "Fill in your details. All fields are required.":
-    "अपना विवरण भरें। सभी जानकारी ज़रूरी है।",
-  "Design your pharmacy's website and see a preview.":
-    "अपनी फ़ार्मेसी की वेबसाइट डिज़ाइन करें और प्रीव्यू देखें।",
-  "Send it to us. Our team checks it and contacts you on WhatsApp.":
-    "उसे हमें भेजें। हमारी टीम जाँचकर WhatsApp पर आपसे संपर्क करती है।",
-  "Once approved, create your password with the same email address.":
-    "मंज़ूरी मिलने पर, उसी ईमेल पते से अपना पासवर्ड बनाएँ।",
-  "Continue to design": "डिज़ाइन पर आगे बढ़ें",
-  "Your details stay in this browser until you send us your design.":
-    "जब तक आप डिज़ाइन नहीं भेजते, आपका विवरण इसी ब्राउज़र में रहता है।",
   "Full name": "पूरा नाम",
   "Email (you'll log in with this)": "ईमेल (इसी से आप लॉगिन करेंगे)",
   "Phone number (WhatsApp)": "फ़ोन नंबर (WhatsApp)",
@@ -194,8 +182,8 @@ export const HINDI: Record<string, string> = {
   "Website preview": "वेबसाइट का प्रीव्यू",
 
   // Request and payment
-  "Check your details, then pay. Our team checks the request and hands you the website.":
-    "अपना विवरण जाँचें, फिर भुगतान करें। हमारी टीम अनुरोध जाँचकर वेबसाइट आपको सौंपती है।",
+  "All fields are required before you pay. Once we approve your website, we email you its login.":
+    "भुगतान से पहले सभी जानकारी भरना ज़रूरी है। वेबसाइट स्वीकृत होने पर हम उसका लॉगिन आपको ईमेल करेंगे।",
   "Website address": "वेबसाइट का पता",
   "I'm responsible for everything I publish on this website, and I accept the {terms}.":
     "इस वेबसाइट पर मैं जो भी प्रकाशित करूँ, उसकी ज़िम्मेदारी मेरी है, और मुझे {terms} स्वीकार हैं।",
@@ -245,8 +233,8 @@ export const HINDI: Record<string, string> = {
   "Sending…": "भेजा जा रहा है…",
   "Send request": "अनुरोध भेजें",
   "Request sent": "अनुरोध भेज दिया गया",
-  "Our team will check your payment and design, then message you on WhatsApp at {phone}. Once approved, you create a login with {email} and the website is yours to run.":
-    "हमारी टीम आपका भुगतान और डिज़ाइन जाँचेगी, फिर {phone} पर WhatsApp संदेश भेजेगी। मंज़ूरी मिलने पर आप {email} से लॉगिन बनाएँगे और वेबसाइट आपकी होगी।",
+  "Our team will check your payment and design, then message you on WhatsApp at {phone}. Once approved, we email your login to {email} and the website is yours to run.":
+    "हमारी टीम आपका भुगतान और डिज़ाइन जाँचेगी, फिर {phone} पर WhatsApp करेगी। स्वीकृति के बाद हम आपका लॉगिन {email} पर ईमेल करेंगे और वेबसाइट आपकी होगी।",
   "Demo mode: this request is saved in this browser only. Nothing was sent. See it on the {team}.":
     "डेमो मोड: यह अनुरोध केवल इस ब्राउज़र में सेव है। कुछ भेजा नहीं गया। इसे {team} पर देखें।",
   "team page": "टीम पेज",

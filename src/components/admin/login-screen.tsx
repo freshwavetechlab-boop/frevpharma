@@ -87,8 +87,6 @@ export function LoginScreen({
   return (
     <AuthFrame
       title={signup ? t("Create your password") : t("Login")}
-      // Not for the team, or someone who has already been approved.
-      tab={next === null ? "login" : undefined}
       notesTitle={t("Please note")}
       notes={
         signup
@@ -99,6 +97,7 @@ export function LoginScreen({
             ]
           : [
               t("Log in with the email and password of your approved website."),
+              t("No login yet? We email it to you once your website is approved."),
               t("Each login opens only its own pharmacy's website."),
               t("Never share your password. Our team will not ask for it."),
             ]
