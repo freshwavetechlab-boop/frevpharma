@@ -75,7 +75,11 @@ export function ActivateCard({ pharmacy }: { pharmacy: Pharmacy }) {
     setError(null);
     setSending(true);
     try {
-      await requestActivation(payment.paymentRef.trim(), payment.paymentProof);
+      await requestActivation(
+        pharmacy.id,
+        payment.paymentRef.trim(),
+        payment.paymentProof,
+      );
       setOpen(false);
       await refresh();
     } catch (sendError) {

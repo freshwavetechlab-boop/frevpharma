@@ -8,8 +8,11 @@ export type Contact = Pick<Draft, "ownerName" | "email" | "phone" | "address">;
 export function ContactFields({
   contact,
   onChange,
+  emailLocked = false,
 }: {
   contact: Contact;
+  /** The website is being added to this login, so its email stays. */
+  emailLocked?: boolean;
   onChange: (patch: Partial<Contact>) => void;
 }) {
   const { t } = useLanguage();
@@ -36,12 +39,13 @@ export function ContactFields({
         <input
           id="contact-email"
           type="email"
+          readOnly={emailLocked}
           value={contact.email}
           onChange={(event) => onChange({ email: event.target.value })}
           required
           maxLength={200}
           autoComplete="email"
-          className={textInput}
+          className={`${textInput} read-only:bg-paper-50`}
         />
       </div>
       <div>

@@ -4,6 +4,7 @@ import type { StockRow } from "../stock-import";
 import type {
   Medicine,
   MedicineInput,
+  OwnSite,
   Pharmacy,
   RequestStatus,
   StockStatus,
@@ -146,23 +147,28 @@ export async function fetchSupabasePublicPharmacy(
   return hydratePharmacy(supabase, data as PharmacyRow);
 }
 
-export async function fetchSupabaseAdminPharmacy(
+/** The owner's websites, oldest first, and the one at `slug` or else the first. */
+export async function fetchSupabaseOwnSites(
   supabase: SupabaseClient,
   ownerId: string,
-): Promise<Pharmacy | null> {
+  slug: string,
+): Promise<{ sites: OwnSite[]; pharmacy: Pharmacy | null }> {
   const { data, error } = await supabase
     .from("pharmacies")
     .select("*")
     .eq("owner_id", ownerId)
-    .limit(1)
-    .maybeSingle();
+    .order("created_at", { ascending: true });
 
   if (error) throw new Error(error.message);
-  if (!data) return null;
-  return hydratePharmacy(supabase, data as PharmacyRow);
+  const rows = (data ?? []) as PharmacyRow[];
+  const row = rows.find((item) => item.slug === slug) ?? rows[0];
+  return {
+    sites: rows.map((item) => ({ slug: item.slug, name: item.name })),
+    pharmacy: row ? await hydratePharmacy(supabase, row) : null,
+  };
 }
 
-/** Creates the site that was registered with this user's email. */
+/** Creates the sites that were registered with this user's email. */
 export async function claimSupabaseSite(supabase: SupabaseClient) {
   const { error } = await supabase.rpc("claim_site");
   if (error) throw new Error(error.message);

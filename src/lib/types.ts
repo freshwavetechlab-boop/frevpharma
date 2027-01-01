@@ -111,6 +111,9 @@ export interface PharmacyFile {
   url: string;
 }
 
+/** One of the websites of a login. */
+export type OwnSite = Pick<Pharmacy, "slug" | "name">;
+
 export interface AppUser {
   id: string;
   email: string;

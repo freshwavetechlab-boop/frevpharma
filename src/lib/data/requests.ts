@@ -38,10 +38,11 @@ function check(error: { message: string } | null) {
 }
 
 /**
- * "Make it yours": keeps the address and emails the owner their login. Throws
- * when the address is taken or the email already has a website.
+ * "Make it yours": keeps the address and emails the owner their login, or adds
+ * the site straight away to the login they are using. Throws when the address is
+ * taken, or the email already has a website and isn't logged in.
  */
-export async function registerSite(input: SiteRequestInput) {
+export async function registerSite(input: SiteRequestInput, signedIn = false) {
   const email = input.email.toLowerCase();
   const client = getSupabaseClient();
   if (!client) {
@@ -50,7 +51,7 @@ export async function registerSite(input: SiteRequestInput) {
       throw new Error("That website address is already taken. Please choose another.");
     }
     if (open.some((request) => request.email === email)) {
-      throw new Error("This email already has a website. Please log in instead.");
+      throw new Error("This email already has a website. Log in to add another one.");
     }
     // ponytail: demo mode holds one site, so registering replaces the last one.
     const site = {
@@ -93,7 +94,7 @@ export async function registerSite(input: SiteRequestInput) {
     p_accept_terms: true,
   });
   check(error);
-  await sendLogin({ email });
+  if (!signedIn) await sendLogin({ email });
 }
 
 /**
@@ -105,7 +106,11 @@ function sendAlerts(client: NonNullable<ReturnType<typeof getSupabaseClient>>) {
 }
 
 /** The owner has paid: sends the payment to the team to check. */
-export async function requestActivation(paymentRef: string, paymentProof: string) {
+export async function requestActivation(
+  pharmacyId: string,
+  paymentRef: string,
+  paymentProof: string,
+) {
   const client = getSupabaseClient();
   if (!client) {
     const own = readLocalPharmacy();
@@ -116,6 +121,7 @@ export async function requestActivation(paymentRef: string, paymentProof: string
     return;
   }
   const { error } = await client.rpc("request_activation", {
+    p_pharmacy_id: pharmacyId,
     p_payment_ref: paymentRef,
     p_payment_proof: paymentProof,
   });

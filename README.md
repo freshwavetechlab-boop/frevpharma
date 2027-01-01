@@ -169,7 +169,9 @@ In your Supabase project open **SQL Editor** and run, in order:
     registration, payment at activation. Apply together with the matching code.
 17. `supabase/migrations/20270113000000_alerts.sql` — marks which alert emails
     are due.
-18. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
+18. `supabase/migrations/20270114000000_several_sites.sql` — several websites
+    per login. Apply together with the matching code.
+19. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
    (`Sharma Medical Store (Demo)`, id `00000000-0000-4000-8000-000000000001`,
    slug `demo`) and its 28 sample medicines. Re-running it is safe: existing
    rows are kept.

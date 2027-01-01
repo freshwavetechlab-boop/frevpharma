@@ -38,15 +38,18 @@ async function as(uid, sql, params = []) {
     return (await tx.query(sql, params)).rows;
   });
 }
-const register = (slug, email, phone = "9876543210") =>
+const register = (slug, email, phone = "9876543210", uid = null) =>
   as(
-    null,
+    uid,
     `select public.register_site($1, 'Shop', 'Pune', 'Maharashtra', '411001', '1 Road',
       'Name', $3, $2, '{}', true)`,
     [slug, email, phone],
   );
 const PROOF = "data:image/jpeg;base64,AAAA";
-const pay = (uid) => as(uid, "select public.request_activation('', $1)", [PROOF]);
+const siteId = async (slug) =>
+  (await db.query("select id from public.pharmacies where slug = $1", [slug])).rows[0]?.id;
+const pay = async (uid, slug = "pune-care") =>
+  as(uid, "select public.request_activation($1, '', $2)", [await siteId(slug), PROOF]);
 const requestId = async (slug) =>
   (await db.query("select id from public.site_requests where slug = $1", [slug])).rows[0]?.id;
 const approve = async (uid, slug) =>
@@ -115,7 +118,7 @@ test("a website is public only after the team confirms the payment", async () =>
   };
   assert.equal(await alertDue(), false);
   await assert.rejects(pay(null), /permission denied/);
-  await assert.rejects(as(OWNER, "select public.request_activation('', '')"), /screenshot/);
+  await assert.rejects(as(OWNER, "select public.request_activation($1, '', '')", [id]), /screenshot/);
 
   await pay(OWNER);
   assert.equal((await mySite(OWNER)).activation, "pending");
@@ -186,4 +189,37 @@ test("owners independently control public prices for both pharmacy types", async
   assert.deepEqual(await prices(null), []);
   await as(OWNER, "delete from public.medicines where id = $1", [medicineId]);
   assert.deepEqual(await prices(OWNER), []);
+});
+
+test("one login can own several websites, each paid for separately", async () => {
+  const sites = async (uid) =>
+    (await as(uid, "select slug, activation, is_published from public.pharmacies where owner_id = auth.uid() order by slug"));
+  // Only from inside the login: not a visitor, nor someone else's login.
+  await assert.rejects(register("branch-two", "owner@x.in"), /Log in to add/);
+  await assert.rejects(register("branch-two", "owner@x.in", "9876543210", OTHER), /Log in to add/);
+
+  await register("branch-two", "owner@x.in", "9876543210", OWNER);
+  await register("branch-three", "owner@x.in", "9876543210", OWNER);
+  assert.deepEqual((await sites(OWNER)).map((site) => site.slug), ["branch-three", "branch-two", "pune-care"]);
+  assert.deepEqual((await sites(OTHER)).map((site) => site.slug), ["other-shop"]);
+
+  // Paying for one changes only that one, and only its owner can pay for it.
+  await assert.rejects(pay(OTHER, "branch-two"), /already sent/);
+  await pay(OWNER, "branch-two");
+  await approve(TEAM, "branch-two");
+  const status = Object.fromEntries((await sites(OWNER)).map((site) => [site.slug, site.activation]));
+  assert.deepEqual(status, { "branch-three": "registered", "branch-two": "approved", "pune-care": "approved" });
+  await assert.rejects(
+    as(OTHER, "update public.pharmacies set name = 'x' where slug = 'branch-two' returning id").then((rows) => assert.equal(rows.length, 1)),
+  );
+
+  // At most three unpaid websites hold an address.
+  await register("branch-four", "owner@x.in", "9876543210", OWNER);
+  await register("branch-five", "owner@x.in", "9876543210", OWNER);
+  await assert.rejects(register("branch-six", "owner@x.in", "9876543210", OWNER), /not activated yet/);
+
+  // A deleted login that registers again gets every website back.
+  await db.exec("update public.pharmacies set owner_id = null where slug like 'branch-%'");
+  await as(OWNER, "select public.claim_site()");
+  assert.equal((await sites(OWNER)).length, 5);
 });

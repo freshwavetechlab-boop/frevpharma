@@ -30,6 +30,7 @@ import { isTeamMember } from "@/lib/data/requests";
 import { cn } from "@/lib/utils";
 import { LoginScreen } from "./login-screen";
 import { SetupScreen } from "./setup-screen";
+import { SiteSwitcher } from "./site-switcher";
 
 const navItems = [
   { path: "", label: "Overview", short: "Home", icon: LayoutDashboard },
@@ -52,6 +53,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     ready,
     user,
     pharmacy,
+    sites,
     loadingPharmacy,
     error,
     signOut,
@@ -83,6 +85,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
       router.replace(`/${pharmacy.slug}/admin`);
     }
   }, [pharmacy, ready, router, slug, user]);
+
+  // The address moved to another of this owner's websites. Until that one is
+  // loaded nothing may be shown, or an edit could land on the wrong website.
+  const switching =
+    Boolean(pharmacy) && slug !== pharmacy?.slug && sites.some((site) => site.slug === slug);
+
+  useEffect(() => {
+    if (switching) void refresh().catch(() => undefined);
+  }, [refresh, slug, switching]);
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -120,8 +131,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
   if (!ready) return <FullPageLoader label={t("Checking your session…")} />;
   if (!user) return <LoginScreen next={null} />;
 
-  if (!pharmacy) {
-    if (loadingPharmacy) {
+  if (!pharmacy || switching) {
+    if (loadingPharmacy || (switching && !error)) {
       return <FullPageLoader label={t("Loading your pharmacy…")} />;
     }
 
@@ -196,7 +207,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <T
               values={{
                 email: <strong className="text-brand-950">{user.email}</strong>,
-                address: <strong className="text-brand-950">/{pharmacy.slug}</strong>,
+                address: (
+                  <strong className="text-brand-950">
+                    {sites.map((site) => `/${site.slug}`).join(", ")}
+                  </strong>
+                ),
               }}
             >
               {"You are logged in as {email}, which can only manage {address}."}
@@ -422,8 +437,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
       {/* Main content */}
       <div className="lg:pl-[268px]">
         <main className="mx-auto w-full max-w-[1200px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-9">
-          <div className="mb-4 flex justify-end lg:hidden">
-            <LanguageToggle />
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <SiteSwitcher slug={pharmacy.slug} />
+            <div className="ml-auto lg:hidden">
+              <LanguageToggle />
+            </div>
           </div>
           {pharmacy.paused ? (
             <p

@@ -260,7 +260,13 @@ export const HINDI: Record<string, string> = {
     "यह पता आरक्षित है। कृपया दूसरा चुनें।",
   "That website address is already taken. Please choose another.":
     "यह वेबसाइट पता पहले से लिया जा चुका है। कृपया दूसरा चुनें।",
-  "This email already has a website. Please log in instead.": "इस ईमेल की पहले से एक वेबसाइट है। कृपया लॉगिन करें।",
+  "This email already has a website. Log in to add another one.": "इस ईमेल की पहले से एक वेबसाइट है। दूसरी जोड़ने के लिए लॉगिन करें।",
+  "You have 3 websites that are not activated yet. Activate one before adding another.": "आपकी 3 वेबसाइटें अभी चालू नहीं हैं। नई जोड़ने से पहले उनमें से एक चालू करें।",
+  "Add another website": "एक और वेबसाइट जोड़ें",
+  "Add website": "वेबसाइट जोड़ें",
+  "Choose a website": "वेबसाइट चुनें",
+  "Not your login?": "यह आपका लॉगिन नहीं है?",
+  "It is added to the login you are using now. Each website has its own documents and stock, and is paid for separately when you activate it.": "यह आपके मौजूदा लॉगिन में जुड़ेगी। हर वेबसाइट के दस्तावेज़ और स्टॉक अलग होते हैं, और चालू करते समय हर एक का भुगतान अलग होता है।",
   "We are receiving too many requests. Please try again in an hour.":
     "अभी बहुत सारे अनुरोध आ रहे हैं। कृपया एक घंटे बाद फिर कोशिश करें।",
   "Could not register. Please try again.": "पंजीकरण नहीं हो सका। कृपया फिर कोशिश करें।",

@@ -18,6 +18,7 @@ import type { StockRow } from "@/lib/stock-import";
 import type {
   AppUser,
   MedicineInput,
+  OwnSite,
   Pharmacy,
   StoreMode,
 } from "@/lib/types";
@@ -34,7 +35,7 @@ import {
 import {
   claimSupabaseSite,
   deleteSupabaseMedicine,
-  fetchSupabaseAdminPharmacy,
+  fetchSupabaseOwnSites,
   getNextMedicineSortOrder,
   insertSupabaseMedicine,
   saveSupabaseStock,
@@ -47,7 +48,10 @@ interface AppContextValue {
   mode: StoreMode;
   ready: boolean;
   user: AppUser | null;
+  /** The website being managed: the one in the address, or the first. */
   pharmacy: Pharmacy | null;
+  /** Every website of this login. */
+  sites: OwnSite[];
   loadingPharmacy: boolean;
   error: string | null;
   signIn: (email: string, password: string) => Promise<{ error?: string }>;
@@ -131,6 +135,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState<AppUser | null>(null);
   const [pharmacy, setPharmacy] = useState<Pharmacy | null>(null);
+  const [ownSites, setOwnSites] = useState<OwnSite[]>([]);
   const [loadingPharmacy, setLoadingPharmacy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -141,15 +146,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
       setLoadingPharmacy(true);
       try {
-        let nextPharmacy = await fetchSupabaseAdminPharmacy(client, nextUser.id);
-        if (!nextPharmacy) {
+        const slug = window.location.pathname.split("/")[1].toLowerCase();
+        let own = await fetchSupabaseOwnSites(client, nextUser.id, slug);
+        if (!own.pharmacy) {
           // First login. Still null if this email never registered.
           await claimSupabaseSite(client);
-          nextPharmacy = await fetchSupabaseAdminPharmacy(client, nextUser.id);
+          own = await fetchSupabaseOwnSites(client, nextUser.id, slug);
         }
-        setPharmacy(nextPharmacy);
+        setPharmacy(own.pharmacy);
+        setOwnSites(own.sites);
         setError(null);
-        return nextPharmacy;
       } catch (loadError) {
         const message = getErrorMessage(loadError);
         setError(message);
@@ -341,6 +347,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (client) await client.auth.signOut();
     setUser(null);
     setPharmacy(null);
+    setOwnSites([]);
     setError(null);
   }, [mode]);
 
@@ -524,6 +531,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       ready,
       user,
       pharmacy,
+      sites: mode === "demo" && pharmacy ? [pharmacy] : ownSites,
       loadingPharmacy,
       error,
       signIn,
@@ -542,6 +550,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       ready,
       user,
       pharmacy,
+      ownSites,
       loadingPharmacy,
       error,
       signIn,

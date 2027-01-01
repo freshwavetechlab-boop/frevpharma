@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { T, useLanguage } from "@/components/providers/language-provider";
 import { useApp } from "@/components/providers/app-provider";
@@ -20,7 +21,10 @@ import { getContactError, type Draft } from "@/lib/draft";
 import { getSiteOrigin } from "@/lib/utils";
 import { ContactFields } from "./contact-fields";
 
-/** "Make it yours": takes the owner's details and emails them a login. */
+/**
+ * "Make it yours": takes the owner's details and emails them a login. Someone
+ * who is already logged in gets the website added to that login instead.
+ */
 export function ClaimModal({
   open,
   onClose,
@@ -33,9 +37,11 @@ export function ClaimModal({
   onChange: (patch: Partial<Draft>) => void;
 }) {
   const { t } = useLanguage();
-  const { name, city, state, pincode, design, ownerName, phone, email, address } =
-    draft;
-  const { mode } = useApp();
+  const { name, city, state, pincode, design, ownerName, phone, address } = draft;
+  const { mode, user, signOut, refresh } = useApp();
+  const router = useRouter();
+  const signedIn = mode !== "demo" && Boolean(user);
+  const email = signedIn && user ? user.email : draft.email;
   const [customSlug, setCustomSlug] = useState<string | null>(null);
   const [accepted, setAccepted] = useState(false);
   const [sending, setSending] = useState(false);
@@ -62,7 +68,7 @@ export function ClaimModal({
         ? "Close this and fill in your city, state and 6-digit PIN code."
       : slugError
         ? t("Website address: {problem}", { problem: t(slugError) })
-        : (getContactError(draft) ??
+        : (getContactError({ ...draft, email }) ??
           (accepted ? null : "Please accept the terms to continue."));
     if (problem) {
       setError(problem);
@@ -83,7 +89,12 @@ export function ClaimModal({
         phone: cleanPhone(phone) ?? "",
         email: email.trim(),
         design: { ...design, tagline: design.tagline.trim() },
-      });
+      }, signedIn);
+      if (signedIn) {
+        await refresh();
+        router.push(`/${slug}/admin`);
+        return;
+      }
       setSent(true);
     } catch (submitError) {
       setError(
@@ -141,8 +152,12 @@ export function ClaimModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={t("New user registration")}
-      description={t("Fill in every field and we email you the login to your website. You pay later, when you activate it.")}
+      title={signedIn ? t("Add another website") : t("New user registration")}
+      description={
+        signedIn
+          ? t("It is added to the login you are using now. Each website has its own documents and stock, and is paid for separately when you activate it.")
+          : t("Fill in every field and we email you the login to your website. You pay later, when you activate it.")
+      }
       size="lg"
       closeOnBackdrop={false}
     >
@@ -151,7 +166,23 @@ export function ClaimModal({
           noValidate
           className="grid content-start gap-4 sm:grid-cols-2"
         >
-          <ContactFields contact={draft} onChange={onChange} />
+          <ContactFields
+            contact={{ ...draft, email }}
+            onChange={onChange}
+            emailLocked={signedIn}
+          />
+          {signedIn ? (
+            <p className="text-[13px] text-brand-950/70 sm:col-span-2">
+              {t("Not your login?")}{" "}
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="font-extrabold text-brand-700 underline underline-offset-2"
+              >
+                {t("Sign out")}
+              </button>
+            </p>
+          ) : null}
           <div className="sm:col-span-2">
             <label htmlFor="claim-name" className={fieldLabel}>
               {t("Pharmacy name")}
@@ -230,7 +261,11 @@ export function ClaimModal({
             className={`${primaryButton} sm:col-span-2`}
           >
             {sending ? <Spinner className="size-4" /> : null}
-            {sending ? t("Sending…") : t("Email me my login")}
+            {sending
+              ? t("Sending…")
+              : signedIn
+                ? t("Add website")
+                : t("Email me my login")}
           </button>
         </form>
     </Modal>
