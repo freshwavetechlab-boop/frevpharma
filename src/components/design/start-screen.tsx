@@ -122,7 +122,7 @@ export function StartScreen() {
             </div>
           </header>
 
-          <main className="container-page py-8 pb-28 sm:pb-12">
+          <main className="container-page py-8 pb-12">
             <h1 className="text-[2rem] font-extrabold leading-none tracking-[-0.04em] text-brand-950 sm:text-[2.35rem]">
               {t("Design your website")}
             </h1>
@@ -197,11 +197,6 @@ export function StartScreen() {
                     />
                   </div>
                 </div>
-                {/* Right under the details, and never out of sight while scrolling. */}
-                <div className="sticky bottom-4 top-4 z-10 hidden grid-cols-2 gap-2 rounded-2xl border border-brand-950/10 bg-white p-2.5 shadow-lift *:px-3 sm:grid">
-                  {previewButton}
-                  {claimButton}
-                </div>
                 <DesignControls
                   design={draft.design}
                   onChange={(patch) =>
@@ -216,6 +211,10 @@ export function StartScreen() {
                       .dataUrl
                   }
                 />
+                <div className="grid grid-cols-2 gap-2 *:px-3">
+                  {previewButton}
+                  {claimButton}
+                </div>
               </div>
               <DesignPreview
                 pharmacy={pharmacy}
@@ -223,11 +222,6 @@ export function StartScreen() {
               />
             </div>
           </main>
-
-          <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-brand-950/10 bg-white p-3 *:flex-1 *:px-3 sm:hidden">
-            {previewButton}
-            {claimButton}
-          </div>
         </div>
       )}
 
