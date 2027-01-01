@@ -19,7 +19,7 @@ const steps = [
   },
   {
     title: "Make it yours",
-    body: "Like the preview? Scan our QR code and send us the design.",
+    body: "Like the preview? Send us the design in one short form.",
   },
   {
     title: "Run it yourself",
@@ -87,7 +87,7 @@ export default function Home() {
           <p className="max-w-xl">
             Pharmacies publish their own details and are responsible for them.
             Medicines are not sold through these websites. FrevoPharma is not
-            affiliated with FSDA or any government body.
+            affiliated with any government body.
           </p>
           <div className="flex shrink-0 gap-5">
             <Link href="/terms" className={footerLink}>

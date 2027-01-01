@@ -23,7 +23,6 @@ export interface Design {
   logoUrl: string;
   tagline: string;
   showQr: boolean;
-  showNotice: boolean;
   stockFirst: boolean;
 }
 
@@ -61,6 +60,8 @@ export interface SiteRequestInput {
   slug: string;
   pharmacyName: string;
   city: string;
+  state: string;
+  pincode: string;
   ownerName: string;
   phone: string;
   email: string;

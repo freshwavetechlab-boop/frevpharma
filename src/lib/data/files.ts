@@ -127,7 +127,7 @@ export async function addFile(
         path: id,
         url,
         isPdf,
-        isPublic: false,
+        isPublic: details.kind === "licence",
         pharmacyId: owner.pharmacyId,
       },
       ...readLocal(),
@@ -147,6 +147,8 @@ export async function addFile(
     label: details.label,
     taken_on: details.takenOn,
     path,
+    // Documents go on the website; stock photos are the owner's own record.
+    is_public: details.kind === "licence",
   });
   if (rowError) {
     // Don't leave a file behind that the owner can't see or delete.

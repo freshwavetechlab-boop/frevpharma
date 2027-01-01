@@ -7,7 +7,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   CalendarClock,
-  Check,
   ChevronRight,
   FileText,
   Info,
@@ -21,7 +20,6 @@ import {
   QrCode,
   RefreshCw,
   ShieldAlert,
-  ShieldCheck,
   Sparkles,
   UserRoundCheck,
 } from "lucide-react";
@@ -47,7 +45,7 @@ import {
   getTelHref,
 } from "@/lib/utils";
 import { LanguageToggle } from "./language-toggle";
-import { LicenceCopies } from "./licence-copies";
+import { Documents } from "./documents";
 import { MedicineBrowser } from "./medicine-browser";
 import { usePublicPharmacy } from "./use-public-pharmacy";
 
@@ -153,11 +151,12 @@ export function PharmacyPage({
         <Hero pharmacy={pharmacy} language={language} t={t} />
         {design.stockFirst ? stock : null}
         <InfoCards pharmacy={pharmacy} language={language} t={t} />
-        {design.showNotice ? (
-          <NoticeBand t={t} />
-        ) : (
-          <div className="h-12" aria-hidden="true" />
-        )}
+        <Documents
+          pharmacyId={pharmacy.id}
+          showEmpty={!pharmacy.isDemo}
+          t={t}
+        />
+        <div className="h-12" aria-hidden="true" />
         {design.stockFirst ? null : stock}
         <VisitSection pharmacy={pharmacy} t={t} />
       </main>
@@ -325,7 +324,7 @@ function Hero({
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-brand-700/10 bg-white/80 px-3.5 py-1.5 text-[11.5px] font-extrabold text-brand-700 shadow-sm backdrop-blur">
             <MapPin className="size-3.5" />
-            {t.eyebrow}
+            {[t.eyebrow, pharmacy.state].filter(Boolean).join(" · ")}
           </div>
 
           <h1 className="mt-5 text-balance text-[2.45rem] font-extrabold leading-[1.04] tracking-[-0.045em] text-brand-950 sm:text-[3.4rem] lg:text-[4.05rem]">
@@ -365,11 +364,6 @@ function Hero({
               </a>
             ) : null}
           </div>
-
-          <p className="mt-5 flex items-start gap-2 text-[12.5px] font-semibold leading-5 text-brand-950/50">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-600" />
-            {t.infoOnly}
-          </p>
         </div>
 
         {showQr ? (
@@ -549,7 +543,6 @@ function InfoCards({
               </div>
             ) : null}
           </dl>
-          <LicenceCopies pharmacyId={pharmacy.id} label={t.viewLicence} />
         </article>
 
         <article className="flex h-full flex-col rounded-3xl border border-brand-950/8 bg-white p-5 shadow-soft sm:p-6">
@@ -657,59 +650,6 @@ function InfoCards({
   );
 }
 
-function NoticeBand({ t }: { t: Dictionary }) {
-  const points = [t.noticePoint1, t.noticePoint2, t.noticePoint3];
-
-  return (
-    <section className="container-page pb-16 pt-11 lg:pb-20 lg:pt-14">
-      <div className="relative overflow-hidden rounded-3xl bg-brand-900 px-6 py-8 text-white sm:px-9 lg:px-12 lg:py-10">
-        <div
-          aria-hidden="true"
-          className="absolute -right-24 -top-28 size-72 rounded-full bg-brand-600/35 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-32 left-1/3 size-72 rounded-full bg-amber-400/10 blur-3xl"
-        />
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 120 120"
-          className="absolute -bottom-8 right-6 size-36 text-white/[0.045]"
-          fill="none"
-        >
-          <path
-            d="M48 12h24v36h36v24H72v36H48V72H12V48h36V12Z"
-            fill="currentColor"
-          />
-        </svg>
-
-        <div className="relative max-w-2xl">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-amber-300">
-            {t.noticeEyebrow}
-          </p>
-          <h2 className="mt-2 text-balance text-[1.65rem] font-extrabold leading-[1.15] tracking-[-0.03em] sm:text-[2rem]">
-            {t.noticeTitle}
-          </h2>
-        </div>
-
-        <div className="relative mt-7 grid gap-3.5 md:grid-cols-3">
-          {points.map((point) => (
-            <div
-              key={point}
-              className="flex gap-3 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-inset ring-white/10"
-            >
-              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-amber-400 text-brand-950">
-                <Check className="size-3.5" strokeWidth={3} />
-              </span>
-              <p className="text-[13px] leading-6 text-brand-50/85">{point}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function VisitSection({ pharmacy, t }: { pharmacy: Pharmacy; t: Dictionary }) {
   const telHref = getTelHref(pharmacy.phone);
   const directionsUrl = getDirectionsUrl(pharmacy);
@@ -769,7 +709,8 @@ function VisitSection({ pharmacy, t }: { pharmacy: Pharmacy; t: Dictionary }) {
                     </>
                   ) : null}
                   <br />
-                  {pharmacy.city}, {pharmacy.state} {pharmacy.pincode}
+                  {[pharmacy.city, pharmacy.state].filter(Boolean).join(", ")}{" "}
+                  {pharmacy.pincode}
                 </p>
               </div>
             </div>
@@ -850,13 +791,6 @@ function VisitSection({ pharmacy, t }: { pharmacy: Pharmacy; t: Dictionary }) {
                 );
               })}
             </nav>
-
-            <div className="mt-5 flex items-start gap-2.5 rounded-2xl bg-brand-900 px-3.5 py-3 text-white">
-              <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-300" />
-              <p className="text-[11.5px] font-semibold leading-5 text-white/75">
-                {t.infoOnly}
-              </p>
-            </div>
           </div>
         </div>
       </div>
@@ -880,7 +814,7 @@ function SiteFooter({ pharmacy, t }: { pharmacy: Pharmacy; t: Dictionary }) {
             <p className="mt-4 max-w-[270px] text-[13px] leading-6 text-white/50">
               {t.publicPageLabel}
               {"\u00a0· "}
-              {t.eyebrow}
+              {[t.eyebrow, pharmacy.state].filter(Boolean).join(" · ")}
             </p>
           </div>
 

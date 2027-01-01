@@ -21,12 +21,14 @@ import { getPayment } from "@/lib/payment";
 import type { Design } from "@/lib/types";
 import { getSiteOrigin } from "@/lib/utils";
 
-/** "Make it yours": company QR on one side, the request form on the other. */
+/** "Make it yours": the request form, beside the payment QR once there is one. */
 export function ClaimModal({
   open,
   onClose,
   name,
   city,
+  state,
+  pincode,
   design,
   onNameChange,
 }: {
@@ -34,6 +36,8 @@ export function ClaimModal({
   onClose: () => void;
   name: string;
   city: string;
+  state: string;
+  pincode: string;
   design: Design;
   onNameChange: (name: string) => void;
 }) {
@@ -51,7 +55,7 @@ export function ClaimModal({
 
   const slug = customSlug ?? slugify(name);
   const payment = getPayment(slug || "new website");
-  const qr = useQrDataUrl(open ? payment.link : "", { width: 480 });
+  const qr = useQrDataUrl(open && payment ? payment.link : "", { width: 480 });
 
   useEffect(() => {
     const timer = window.setTimeout(
@@ -67,6 +71,8 @@ export function ClaimModal({
     const slugError = getSlugError(slug);
     const problem = !name.trim()
       ? "Enter your pharmacy's name."
+      : !city.trim() || !state || !/^[1-9]\d{5}$/.test(pincode)
+        ? "Close this and fill in your city, state and 6-digit PIN code."
       : slugError
         ? `Website address: ${slugError}`
         : !ownerName.trim()
@@ -90,6 +96,8 @@ export function ClaimModal({
         slug,
         pharmacyName: name.trim(),
         city: city.trim(),
+        state,
+        pincode,
         ownerName: ownerName.trim(),
         phone: mobile,
         email: email.trim(),
@@ -146,49 +154,40 @@ export function ClaimModal({
       onClose={onClose}
       title="Make it yours"
       description="Send us this design. Our team checks it and hands you the website."
-      size="xl"
+      size={payment ? "xl" : "lg"}
       closeOnBackdrop={false}
     >
-      <div className="grid gap-6 md:grid-cols-[250px_minmax(0,1fr)]">
-        <aside className="self-start rounded-3xl bg-brand-800 p-5 text-center text-white">
-          <p className="text-sm font-extrabold">
-            {payment.kind === "upi" ? "Scan to pay" : "Scan to talk to us"}
-          </p>
-          {payment.amount ? (
-            <p className="mt-1 text-2xl font-extrabold tabular-nums">
-              ₹{payment.amount.toLocaleString("en-IN")}
-            </p>
-          ) : null}
-          <div className="mx-auto mt-4 aspect-square w-full max-w-[200px] rounded-lg bg-white p-2">
-            {qr ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={qr}
-                alt={
-                  payment.kind === "upi"
-                    ? `UPI payment QR code for ${COMPANY.name}`
-                    : `WhatsApp QR code for ${COMPANY.name}`
-                }
-                className="size-full"
-              />
+      <div className={payment ? "grid gap-6 md:grid-cols-[250px_minmax(0,1fr)]" : undefined}>
+        {payment ? (
+          <aside className="self-start rounded-3xl bg-brand-800 p-5 text-center text-white">
+            <p className="text-sm font-extrabold">Scan to pay</p>
+            {payment.amount ? (
+              <p className="mt-1 text-2xl font-extrabold tabular-nums">
+                ₹{payment.amount.toLocaleString("en-IN")}
+              </p>
             ) : null}
-          </div>
-          <p className="mt-4 text-[13px] font-extrabold">{COMPANY.name}</p>
-          {payment.upiId ? (
+            <div className="mx-auto mt-4 aspect-square w-full max-w-[200px] rounded-lg bg-white p-2">
+              {qr ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={qr}
+                  alt={`UPI payment QR code for ${COMPANY.name}`}
+                  className="size-full"
+                />
+              ) : null}
+            </div>
+            <p className="mt-4 text-[13px] font-extrabold">{COMPANY.name}</p>
             <p className="mt-0.5 break-all text-xs text-white/75">
               {payment.upiId}
             </p>
-          ) : null}
-          <a
-            href={payment.link}
-            {...(payment.kind === "whatsapp"
-              ? { target: "_blank", rel: "noreferrer" }
-              : {})}
-            className="mt-3 inline-block text-xs font-extrabold text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          >
-            {payment.kind === "upi" ? "Open in a UPI app" : "Open WhatsApp"}
-          </a>
-        </aside>
+            <a
+              href={payment.link}
+              className="mt-3 inline-block text-xs font-extrabold text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Open in a UPI app
+            </a>
+          </aside>
+        ) : null}
 
         <form
           onSubmit={(event) => void handleSubmit(event)}
@@ -275,7 +274,7 @@ export function ClaimModal({
               className={textInput}
             />
           </div>
-          {payment.kind === "upi" ? (
+          {payment ? (
             <div className="sm:col-span-2">
               <label htmlFor="claim-ref" className={fieldLabel}>
                 UPI transaction ID, if you&apos;ve paid

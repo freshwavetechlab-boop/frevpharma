@@ -305,7 +305,7 @@ export function createBlankPharmacy(slug: string, name: string): Pharmacy {
     addressLine1: "",
     addressLine2: "",
     city: "",
-    state: "Uttar Pradesh",
+    state: "",
     pincode: "",
     phone: "",
     pharmacistName: "",
@@ -324,7 +324,7 @@ export function createBlankPharmacy(slug: string, name: string): Pharmacy {
 /** A visitor's design filled with the sample stock and labelled as sample. */
 export function createPreviewPharmacy(
   name: string,
-  city: string,
+  place: Pick<Pharmacy, "city" | "state" | "pincode">,
   slug: string,
   design: Design,
 ): Pharmacy {
@@ -335,10 +335,14 @@ export function createPreviewPharmacy(
     id: "",
     slug: slug || "your-pharmacy",
     name: name.trim() || "Your Pharmacy Name",
+    licenceNumber: "SAMPLE-20B-0001",
+    issuingAuthority: "Drugs Control Department",
+    pharmacistRegistrationNumber: "PH-SAMPLE-12345",
     addressLine1: "Your shop address",
     addressLine2: "",
-    city: city.trim() || sample.city,
-    pincode: "",
+    city: place.city.trim() || "Your city",
+    state: place.state,
+    pincode: place.pincode,
     design,
   };
 }

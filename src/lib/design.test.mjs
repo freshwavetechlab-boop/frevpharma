@@ -22,7 +22,7 @@ test("untrusted design falls back to defaults", () => {
   assert.equal(parseDesign({ hue: 0 }).hue, 0);
 });
 
-test("payment QR falls back to WhatsApp until a valid UPI ID is set", () => {
+test("there is no payment QR until a valid UPI ID is set", () => {
   const upi = getPayment("sharma-medical", { upiId: "frevo@okbank", price: "4999" });
   assert.equal(
     upi.link,
@@ -30,7 +30,7 @@ test("payment QR falls back to WhatsApp until a valid UPI ID is set", () => {
   );
   assert.equal(getPayment("x", { upiId: "frevo@okbank", price: "abc" }).amount, null);
   for (const upiId of ["", "nonsense", "a@b&am=1"]) {
-    assert.match(getPayment("x", { upiId, price: "" }).link, /^https:\/\/wa\.me\//);
+    assert.equal(getPayment("x", { upiId, price: "" }), null);
   }
 });
 

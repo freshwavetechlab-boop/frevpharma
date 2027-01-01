@@ -24,7 +24,7 @@ const TONES: { value: Design["tone"]; label: string }[] = [
 ];
 
 const TOGGLES: {
-  key: "showQr" | "showNotice" | "stockFirst";
+  key: "showQr" | "stockFirst";
   label: string;
   help: string;
 }[] = [
@@ -37,11 +37,6 @@ const TOGGLES: {
     key: "stockFirst",
     label: "Put medicine stock first",
     help: "Shows the stock list above licence and pharmacist details.",
-  },
-  {
-    key: "showNotice",
-    label: "Show the “Before you visit” section",
-    help: "The no-online-sales note stays at the top of the page either way.",
   },
 ];
 

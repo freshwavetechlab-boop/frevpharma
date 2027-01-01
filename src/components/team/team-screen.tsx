@@ -263,7 +263,7 @@ export function TeamScreen() {
             className="h-[65dvh]"
             pharmacy={createPreviewPharmacy(
               preview.pharmacyName,
-              preview.city,
+              preview,
               preview.slug,
               preview.design,
             )}
@@ -299,7 +299,12 @@ function PendingCard({
             {request.pharmacyName}
           </h3>
           <p className="mt-0.5 text-[13px] text-brand-950/65">
-            {[request.city, formatDateTime(request.createdAt)]
+            {[
+              request.city,
+              request.state,
+              request.pincode,
+              formatDateTime(request.createdAt),
+            ]
               .filter(Boolean)
               .join(" · ")}
           </p>

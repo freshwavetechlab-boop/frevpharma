@@ -1,9 +1,9 @@
 # FrevoPharma
 
-Websites for retail pharmacies in Uttar Pradesh, sold by Frevo Technologies.
+Websites for retail pharmacies in India, sold by Frevo Technologies.
 
 1. A visitor designs a site at `/start` without an account and sees a preview.
-2. A "Make it yours" popup shows the company's QR code and a short form.
+2. A "Make it yours" popup shows the company's payment QR code and a short form.
 3. The team checks the request and payment at `/team` and approves it.
 4. The owner creates a login with the same email and gets the site, at an
    address such as `your-domain.com/sharma-medical`. They add licences, stock and
@@ -19,7 +19,7 @@ Customers can check whether a medicine is in stock before visiting — **nothing
 is sold, ordered, paid for or delivered online**.
 
 > **Independent demo project.** FrevoPharma is not affiliated with, approved by
-> or endorsed by the UP Drugs Controller, FSDA or any government body. It does
+> or endorsed by any State Drugs Controller or government body. It does
 > not claim statutory legal compliance. The bundled pharmacy, licence numbers,
 > registration numbers, phone number and stock statuses are **placeholder
 > sample data** and are labelled as such in the interface. Replace them with
@@ -37,8 +37,8 @@ is sold, ordered, paid for or delivered online**.
 | Team | `/team` | Check requests, approve or decline, send the login link on WhatsApp, record "paid until", pause a site |
 | Terms | `/terms` | Owner responsibility, pausing, data kept, complaints contact |
 | Owner sign-up | `/signup` | Email + password; the email must match an approved request |
-| Licences and photos | `/admin/records` | Licence copies (private, or shown on the site) and private stock photos by date and week |
-| Pharmacy site | `/<slug>` | One per pharmacy: owner's colours, logo and layout, licence, pharmacist, searchable stock, EN/HI switch, "no online sales" disclaimer. `/demo` is the sample |
+| Licences and photos | `/admin/records` | Licences and documents (shown on the site, can be hidden) and private stock photos by date and week |
+| Pharmacy site | `/<slug>` | One per pharmacy: owner's colours, logo and layout, licence, pharmacist, searchable stock, uploaded licences and documents, EN/HI switch. `/demo` is the sample |
 | Owner login | `/admin/login` | Email + password sign-in, demo credentials pre-filled in demo mode |
 | Website design | `/admin/design` | Colour, background, logo, tagline and section layout with a live preview |
 | Overview | `/admin` | Publication status, stock counts, last-updated freshness, top action links |
@@ -109,7 +109,7 @@ restart the dev server, or rebuild/redeploy, after changing them.
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase mode | Project URL, e.g. `https://xxxx.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase mode | Public anon / publishable key (never the service-role key) |
 | `NEXT_PUBLIC_SITE_URL` | Recommended for QR | Public origin used in the QR code, copy-link and poster, e.g. `https://your-domain.com` (no trailing slash). If unset, the current browser origin is used. |
-| `NEXT_PUBLIC_UPI_ID` | Taking payments | Company UPI ID for the popup's payment QR. Empty: the QR opens the company's WhatsApp |
+| `NEXT_PUBLIC_UPI_ID` | Taking payments | Company UPI ID for the popup's payment QR. Empty: no QR, only the request form |
 | `NEXT_PUBLIC_SITE_PRICE` | Optional | Price in rupees, shown and pre-filled in the UPI app |
 
 When `NEXT_PUBLIC_SITE_URL` is unset or points to `localhost` / `127.0.0.1`, the
@@ -137,7 +137,9 @@ In your Supabase project open **SQL Editor** and run, in order:
 3. `supabase/migrations/20261231000000_site_requests.sql` — requests, team
    accounts, pausing, licence copies and stock photos (private `pharmacy-files`
    bucket).
-4. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
+4. `supabase/migrations/20261231120000_request_location.sql` — state and PIN
+   code on requests.
+5. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
    (`Sharma Medical Store (Demo)`, id `00000000-0000-4000-8000-000000000001`,
    slug `demo`) and its 28 sample medicines. Re-running it is safe: existing
    rows are kept.
@@ -306,7 +308,7 @@ src/
     types.ts                   Shared types
     utils.ts                   Formatting, validation, date helpers
     seed.ts                    Demo seed pharmacy generator
-    payment.ts                 UPI / WhatsApp QR link
+    payment.ts                 UPI payment QR link
     data/supabase.ts           Supabase queries and mutations
     data/requests.ts           Site requests and team actions
     data/files.ts              Licence copies and stock photos
@@ -315,6 +317,7 @@ supabase/
   migrations/20261229000000_init.sql
   migrations/20261230000000_self_serve_sites.sql
   migrations/20261231000000_site_requests.sql
+  migrations/20261231120000_request_location.sql
   seed.sql
 public/
   pharmacist-demo.svg          Placeholder pharmacist photo (demo seed)

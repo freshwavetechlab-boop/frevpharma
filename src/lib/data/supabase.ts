@@ -74,7 +74,7 @@ function mapPharmacy(row: PharmacyRow, medicines: Medicine[]): Pharmacy {
     addressLine1: row.address_line1 ?? "",
     addressLine2: row.address_line2 ?? "",
     city: row.city ?? "",
-    state: row.state ?? "Uttar Pradesh",
+    state: row.state ?? "",
     pincode: row.pincode ?? "",
     phone: row.phone ?? "",
     pharmacistName: row.pharmacist_name ?? "",

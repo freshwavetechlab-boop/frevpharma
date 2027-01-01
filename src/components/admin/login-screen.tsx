@@ -177,7 +177,7 @@ export function LoginScreen({
         <div className="relative flex items-center gap-2 text-[11.5px] leading-5 text-white/35">
           <ShieldCheck className="size-4 shrink-0" />
           <p>
-            Not affiliated with FSDA or any government
+            Not affiliated with any government
             body.
           </p>
         </div>
@@ -382,7 +382,7 @@ export function LoginScreen({
         </div>
 
         <p className="relative text-center text-[11px] leading-5 text-brand-950/35 lg:hidden">
-          Not affiliated with FSDA or any government
+          Not affiliated with any government
           body.
         </p>
       </main>

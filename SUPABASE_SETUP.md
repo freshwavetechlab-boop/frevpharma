@@ -16,7 +16,7 @@ folder.
 
 The owner will provide these later. Do not wait for them or make up values:
 
-- **UPI ID and price:** leave both variables empty. The QR code opens WhatsApp.
+- **UPI ID and price:** leave both variables empty. The popup then shows no QR code.
 - **Domain:** use `http://localhost:3000` for the Site URL and `NEXT_PUBLIC_SITE_URL`.
 - **Email service:** skip custom SMTP. Supabase's built-in email only reaches
   members of the Supabase organization, a few messages an hour, so test sign-ups
@@ -40,7 +40,8 @@ Run these in the SQL Editor, one at a time, in this order:
 1. `supabase/migrations/20261229000000_init.sql`
 2. `supabase/migrations/20261230000000_self_serve_sites.sql`
 3. `supabase/migrations/20261231000000_site_requests.sql`
-4. `supabase/seed.sql` (the sample pharmacy shown at `/demo`)
+4. `supabase/migrations/20261231120000_request_location.sql`
+5. `supabase/seed.sql` (the sample pharmacy shown at `/demo`)
 
 The files create the storage buckets and access rules too. Do not add them by hand.
 
@@ -88,7 +89,7 @@ NEXT_PUBLIC_UPI_ID=<company UPI ID, from the owner>
 NEXT_PUBLIC_SITE_PRICE=<price in rupees, digits only, from the owner>
 ```
 
-Without a UPI ID the popup's QR code opens the company's WhatsApp instead.
+Without a UPI ID the popup shows only the form, with no QR code.
 
 ## 5. Give the team access
 
@@ -114,8 +115,8 @@ It must report 1 row added.
 4. Sign up at `/signup` with the email from step 2, confirm it, then sign in.
    The dashboard shows that pharmacy.
 5. Upload a licence copy and a stock photo, fill in the profile and publish.
-6. Signed out, open the pharmacy's address. The licence copy shows only if "Show
-   on my website" is ticked. The stock photo must never show.
+6. Signed out, open the pharmacy's address. The licence shows on the
+   page, and disappears if "Show on my website" is unticked. The stock photo must never show.
 7. Pause the site from `/team`. Signed out, the address says it isn't available.
 8. Sign in as the pharmacy owner and open `/team`: no requests may be visible.
 

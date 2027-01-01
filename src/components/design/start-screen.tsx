@@ -11,7 +11,7 @@ import {
   secondaryButton,
   textInput,
 } from "@/components/ui/styles";
-import { STORAGE_KEYS } from "@/lib/constants";
+import { INDIAN_STATES, STORAGE_KEYS } from "@/lib/constants";
 import { DEFAULT_DESIGN, parseDesign, slugify } from "@/lib/design";
 import { compressImage } from "@/lib/image";
 import { createPreviewPharmacy } from "@/lib/seed";
@@ -26,6 +26,8 @@ const POPUP_DELAY_MS = 6000;
 interface Draft {
   name: string;
   city: string;
+  state: string;
+  pincode: string;
   design: Design;
 }
 
@@ -37,10 +39,12 @@ function readDraft(): Draft {
     return {
       name: typeof raw.name === "string" ? raw.name : "",
       city: typeof raw.city === "string" ? raw.city : "",
+      state: typeof raw.state === "string" ? raw.state : "",
+      pincode: typeof raw.pincode === "string" ? raw.pincode : "",
       design: parseDesign(raw.design),
     };
   } catch {
-    return { name: "", city: "", design: DEFAULT_DESIGN };
+    return { name: "", city: "", state: "", pincode: "", design: DEFAULT_DESIGN };
   }
 }
 
@@ -81,7 +85,7 @@ export function StartScreen() {
     setDraft((current) => (current ? { ...current, ...patch } : current));
   const pharmacy = createPreviewPharmacy(
     draft.name,
-    draft.city,
+    draft,
     slugify(draft.name),
     draft.design,
   );
@@ -183,7 +187,42 @@ export function StartScreen() {
                       onChange={(event) => update({ city: event.target.value })}
                       maxLength={80}
                       autoComplete="address-level2"
-                      placeholder="e.g. Lucknow"
+                      placeholder="City or district"
+                      className={textInput}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="start-state" className={fieldLabel}>
+                      State
+                    </label>
+                    <select
+                      id="start-state"
+                      value={draft.state}
+                      onChange={(event) => update({ state: event.target.value })}
+                      autoComplete="address-level1"
+                      className={textInput}
+                    >
+                      <option value="">Select state</option>
+                      {INDIAN_STATES.map((state) => (
+                        <option key={state}>{state}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="start-pincode" className={fieldLabel}>
+                      PIN code
+                    </label>
+                    <input
+                      id="start-pincode"
+                      value={draft.pincode}
+                      onChange={(event) =>
+                        update({
+                          pincode: event.target.value.replace(/\D/g, "").slice(0, 6),
+                        })
+                      }
+                      inputMode="numeric"
+                      autoComplete="postal-code"
+                      placeholder="6-digit PIN code"
                       className={textInput}
                     />
                   </div>
@@ -221,6 +260,8 @@ export function StartScreen() {
         onClose={() => setClaiming(false)}
         name={draft.name}
         city={draft.city}
+        state={draft.state}
+        pincode={draft.pincode}
         design={draft.design}
         onNameChange={(name) => update({ name })}
       />

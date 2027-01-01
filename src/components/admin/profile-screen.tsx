@@ -14,7 +14,6 @@ import {
   Check,
   Globe,
   ImagePlus,
-  Lock,
   MapPin,
   RotateCcw,
   Save,
@@ -23,10 +22,11 @@ import {
   Upload,
   UserRoundCheck,
 } from "lucide-react";
+import { LicenceUploads } from "@/components/admin/records-screen";
 import { useApp } from "@/components/providers/app-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { Spinner } from "@/components/ui/loader";
-import { LICENCE_TYPES } from "@/lib/constants";
+import { INDIAN_STATES, LICENCE_TYPES } from "@/lib/constants";
 import type { Pharmacy } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -74,7 +74,7 @@ function toFormState(pharmacy: Pharmacy): ProfileFormState {
     addressLine1: pharmacy.addressLine1,
     addressLine2: pharmacy.addressLine2,
     city: pharmacy.city,
-    state: pharmacy.state || "Uttar Pradesh",
+    state: pharmacy.state,
     pincode: pharmacy.pincode,
     phone: pharmacy.phone,
     pharmacistName: pharmacy.pharmacistName,
@@ -181,7 +181,7 @@ export function ProfileScreen() {
 }
 
 function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
-  const { mode, saveProfile, uploadImage } = useApp();
+  const { mode, saveProfile, uploadImage, user } = useApp();
   const { toast } = useToast();
 
   const [form, setForm] = useState<ProfileFormState>(() =>
@@ -279,7 +279,8 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
     if (!licenceHolder) next.licenceHolder = "Enter the licence holder's name.";
     if (!addressLine1) next.addressLine1 = "Enter the street address.";
     if (!city) next.city = "Enter the city or district.";
-    if (!/^\d{6}$/.test(pincode)) next.pincode = "Enter a 6-digit PIN code.";
+    if (!form.state) next.state = "Select the state.";
+    if (!/^[1-9]\d{5}$/.test(pincode)) next.pincode = "Enter a 6-digit PIN code.";
     if (!/^[6-9]\d{9}$/.test(phone)) {
       next.phone = "Enter a 10-digit mobile number.";
     }
@@ -618,7 +619,7 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
             <Field
               id="profile-issuingAuthority"
               label="Issuing authority"
-              helper="For example: Drug Inspector, Lucknow I."
+              helper="For example: Drug Inspector and district."
               className="md:col-span-2"
             >
               <input
@@ -634,6 +635,20 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
               />
             </Field>
           </div>
+          {user ? (
+            <div className="mt-5 border-t border-brand-950/8 pt-5">
+              <h3 className="text-sm font-extrabold text-brand-950">
+                Upload your licence
+              </h3>
+              <p className="mb-4 mt-1 text-[13px] leading-5 text-brand-950/65">
+                Add a photo or PDF of your drug licence and any other document.
+                They appear on your website straight away.
+              </p>
+              <LicenceUploads
+                owner={{ userId: user.id, pharmacyId: pharmacy.id }}
+              />
+            </div>
+          ) : null}
         </SectionCard>
 
         <SectionCard
@@ -672,6 +687,12 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                 A clear, recent passport-style photo works best. JPG, PNG or
                 WebP, up to 5 MB. The image is resized before saving.
               </p>
+              {!previewPhoto ? (
+                <p className="mt-2 flex items-center gap-1.5 text-[13px] font-bold text-amber-800">
+                  <AlertCircle className="size-4 shrink-0" />
+                  Photo not uploaded. Please upload it.
+                </p>
+              ) : null}
               {pendingPhoto ? (
                 <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800 ring-1 ring-inset ring-amber-600/15">
                   <ImagePlus className="size-3.5" />
@@ -839,11 +860,33 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                 type="text"
                 value={form.city}
                 onChange={(event) => update("city", event.target.value)}
-                placeholder="e.g. Lucknow"
+                placeholder="City or district"
                 autoComplete="address-level2"
                 aria-invalid={Boolean(errors.city)}
                 className={inputClass(Boolean(errors.city))}
               />
+            </Field>
+
+            <Field
+              id="profile-state"
+              label="State"
+              required
+              error={errors.state}
+            >
+              <select
+                id="profile-state"
+                value={form.state}
+                onChange={(event) => update("state", event.target.value)}
+                autoComplete="address-level1"
+                aria-invalid={Boolean(errors.state)}
+                style={selectStyle}
+                className={cn(inputClass(Boolean(errors.state)), "appearance-none pr-10")}
+              >
+                <option value="">Select state</option>
+                {INDIAN_STATES.map((state) => (
+                  <option key={state}>{state}</option>
+                ))}
+              </select>
             </Field>
 
             <Field
@@ -865,29 +908,6 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
               />
             </Field>
 
-            <Field
-              id="profile-state"
-              label="State"
-              className="md:col-span-2 sm:max-w-xs"
-            >
-              <div className="relative">
-                <input
-                  id="profile-state"
-                  type="text"
-                  value={form.state}
-                  readOnly
-                  aria-readonly="true"
-                  className={cn(inputClass(), "cursor-not-allowed bg-paper-100/70 pr-10 text-brand-950/60")}
-                />
-                <Lock
-                  aria-hidden="true"
-                  className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-brand-950/30"
-                />
-              </div>
-              <p className="mt-1.5 text-[11px] leading-4 text-brand-950/40">
-                This demo is set up for pharmacies in Uttar Pradesh.
-              </p>
-            </Field>
           </div>
         </SectionCard>
 

@@ -6,7 +6,6 @@ export const DEFAULT_DESIGN: Design = {
   logoUrl: "",
   tagline: "",
   showQr: true,
-  showNotice: true,
   stockFirst: false,
 };
 
@@ -18,7 +17,7 @@ export function parseDesign(value: unknown): Design {
     string,
     unknown
   >;
-  const flag = (key: "showQr" | "showNotice" | "stockFirst") =>
+  const flag = (key: "showQr" | "stockFirst") =>
     typeof raw[key] === "boolean" ? (raw[key] as boolean) : DEFAULT_DESIGN[key];
 
   return {
@@ -31,7 +30,6 @@ export function parseDesign(value: unknown): Design {
     tagline:
       typeof raw.tagline === "string" ? raw.tagline.slice(0, TAGLINE_MAX) : "",
     showQr: flag("showQr"),
-    showNotice: flag("showNotice"),
     stockFirst: flag("stockFirst"),
   };
 }

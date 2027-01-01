@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ChangeEvent } from "react";
-import { Camera, FileText, Trash2, Upload } from "lucide-react";
+import { AlertCircle, Camera, FileText, Trash2, Upload } from "lucide-react";
 import { useApp } from "@/components/providers/app-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { Spinner } from "@/components/ui/loader";
@@ -32,11 +32,16 @@ export function RecordsScreen() {
         Licences and stock photos
       </h1>
       <p className="mt-2.5 max-w-xl text-sm leading-6 text-brand-950/65">
-        Your own records. Stock photos are only ever visible to you. A licence
-        copy appears on your website only if you switch it on.
+        Licences and documents appear on your website as soon as you upload
+        them. Stock photos are only ever visible to you.
       </p>
       <div className="mt-7 grid items-start gap-5 xl:grid-cols-[380px_minmax(0,1fr)]">
-        <Licences key={`l-${pharmacy.id}`} owner={owner} />
+        <section className={card}>
+          <h2 className="mb-4 text-lg font-extrabold text-brand-950">
+            Licences and documents
+          </h2>
+          <LicenceUploads key={`l-${pharmacy.id}`} owner={owner} />
+        </section>
         <StockPhotos key={`s-${pharmacy.id}`} owner={owner} />
       </div>
     </div>
@@ -136,20 +141,24 @@ function Status({ error, loading }: { error: string | null; loading: boolean }) 
 const card =
   "rounded-3xl border border-brand-950/10 bg-white p-5 shadow-soft sm:p-6";
 
-function Licences({ owner }: { owner: Owner }) {
+/** Also used beside the licence details in the pharmacy profile. */
+export function LicenceUploads({ owner }: { owner: Owner }) {
   const { files, error, busy, run, upload, remove } = useFiles(owner, "licence");
   const [label, setLabel] = useState("");
 
   return (
-    <section className={card}>
-      <h2 className="text-lg font-extrabold text-brand-950">Licence copies</h2>
-      <label htmlFor="licence-label" className={`${fieldLabel} mt-4`}>
-        What is it?
+    <div>
+      <label htmlFor="licence-label" className={fieldLabel}>
+        Document name
       </label>
       <input
         id="licence-label"
         value={label}
         onChange={(event) => setLabel(event.target.value)}
+        // In the profile this sits inside a form that Enter would submit.
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.preventDefault();
+        }}
         maxLength={120}
         placeholder="e.g. Drug licence 20B"
         className={textInput}
@@ -169,14 +178,20 @@ function Licences({ owner }: { owner: Owner }) {
             if (list.length === 0) return;
             void upload(
               list,
-              { label: label.trim() || "Licence", takenOn: todayInIndia() },
-              "Licence uploaded",
+              { label: label.trim() || "Drug licence", takenOn: todayInIndia() },
+              "Uploaded and shown on your website",
             ).then(() => setLabel(""));
           }}
         />
       </label>
 
       <Status error={error} loading={files === null} />
+      {files?.length === 0 ? (
+        <p className="mt-4 flex items-center gap-2.5 rounded-lg bg-amber-50 p-3 text-sm font-bold text-amber-900 ring-1 ring-inset ring-amber-600/20">
+          <AlertCircle className="size-4 shrink-0" />
+          Licence photo not uploaded. Please upload it.
+        </p>
+      ) : null}
       <ul className="mt-5 divide-y divide-brand-950/10 empty:hidden">
         {files?.map((file) => (
           <li key={file.id} className="py-4 last:pb-0">
@@ -221,7 +236,7 @@ function Licences({ owner }: { owner: Owner }) {
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }
 

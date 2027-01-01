@@ -9,7 +9,6 @@ export interface Dictionary {
   eyebrow: string;
   viewStock: string;
   callPharmacy: string;
-  infoOnly: string;
   qrEyebrow: string;
   qrTitle: string;
   qrHint: string;
@@ -42,11 +41,6 @@ export interface Dictionary {
   packLabel: string;
   rxRequired: string;
   stockFootnote: string;
-  noticeEyebrow: string;
-  noticeTitle: string;
-  noticePoint1: string;
-  noticePoint2: string;
-  noticePoint3: string;
   visitEyebrow: string;
   visitTitle: string;
   addressLabel: string;
@@ -63,20 +57,21 @@ export interface Dictionary {
   footerRights: string;
   footerSource: string;
   reportPage: string;
-  viewLicence: string;
+  documentsTitle: string;
+  documentsEmpty: string;
+  openDocument: string;
   status: Record<StockStatus, string>;
   categories: Record<string, string>;
 }
 
 const en: Dictionary = {
   demoBar:
-    "Demo listing — sample data for illustration. Not an official FSDA page.",
+    "Demo listing — sample data for illustration. Not an official government page.",
   ownerLogin: "Owner login",
   publicPageLabel: "Public information page",
-  eyebrow: "Retail pharmacy · Uttar Pradesh",
+  eyebrow: "Retail pharmacy",
   viewStock: "View medicine stock",
   callPharmacy: "Call pharmacy",
-  infoOnly: "For information only · Medicines are not sold online",
   qrEyebrow: "At the billing counter",
   qrTitle: "Scan to see this pharmacy's public information",
   qrHint: "Drug licence · Registered pharmacist · Weekly medicine stock",
@@ -112,14 +107,6 @@ const en: Dictionary = {
   rxRequired: "Prescription required",
   stockFootnote:
     "Availability is indicative and may change during the day. This list is not an offer to sell online.",
-  noticeEyebrow: "Before you visit",
-  noticeTitle: "Information, not an online pharmacy",
-  noticePoint1:
-    "No medicine is sold or delivered through this website.",
-  noticePoint2:
-    "Stock is updated weekly, so call to confirm availability.",
-  noticePoint3:
-    "Prescription medicines are dispensed only against a valid doctor's prescription.",
   visitEyebrow: "Visit the pharmacy",
   visitTitle: "Find us at the counter",
   addressLabel: "Address",
@@ -139,7 +126,9 @@ const en: Dictionary = {
     "Product names and manufacturer names belong to their respective owners.",
   footerSource: "Information provided by the pharmacy.",
   reportPage: "Report a problem with this page",
-  viewLicence: "View licence copy",
+  documentsTitle: "Licences and documents",
+  documentsEmpty: "Licence photo not uploaded yet.",
+  openDocument: "Open",
   status: {
     in_stock: "In stock",
     low_stock: "Low stock",
@@ -161,13 +150,12 @@ const en: Dictionary = {
 
 const hi: Dictionary = {
   demoBar:
-    "डेमो लिस्टिंग — केवल उदाहरण के लिए नमूना डेटा। यह आधिकारिक FSDA पृष्ठ नहीं है।",
+    "डेमो लिस्टिंग — केवल उदाहरण के लिए नमूना डेटा। यह आधिकारिक सरकारी पृष्ठ नहीं है।",
   ownerLogin: "मालिक लॉगिन",
   publicPageLabel: "सार्वजनिक जानकारी पृष्ठ",
-  eyebrow: "रिटेल फार्मेसी · उत्तर प्रदेश",
+  eyebrow: "रिटेल फार्मेसी",
   viewStock: "दवाओं का स्टॉक देखें",
   callPharmacy: "फ़ार्मेसी पर कॉल करें",
-  infoOnly: "केवल जानकारी के लिए · दवाएँ ऑनलाइन नहीं बेची जातीं",
   qrEyebrow: "बिलिंग काउंटर पर",
   qrTitle: "इस फ़ार्मेसी की सार्वजनिक जानकारी देखने के लिए स्कैन करें",
   qrHint: "ड्रग लाइसेंस · पंजीकृत फ़ार्मासिस्ट · साप्ताहिक दवा स्टॉक",
@@ -203,14 +191,6 @@ const hi: Dictionary = {
   rxRequired: "पर्चा आवश्यक",
   stockFootnote:
     "उपलब्धता सांकेतिक है और दिन में बदल सकती है। यह सूची ऑनलाइन बिक्री का प्रस्ताव नहीं है।",
-  noticeEyebrow: "आने से पहले",
-  noticeTitle: "यह जानकारी है, ऑनलाइन फ़ार्मेसी नहीं",
-  noticePoint1:
-    "इस वेबसाइट से कोई दवा नहीं बेची या डिलीवर नहीं की जाती।",
-  noticePoint2:
-    "स्टॉक हर सप्ताह अपडेट होता है, इसलिए उपलब्धता की पुष्टि के लिए कॉल करें।",
-  noticePoint3:
-    "पर्चे वाली दवाएँ केवल वैध डॉक्टर के पर्चे पर ही दी जाती हैं।",
   visitEyebrow: "फ़ार्मेसी पर आएँ",
   visitTitle: "काउंटर पर हमें खोजें",
   addressLabel: "पता",
@@ -230,7 +210,9 @@ const hi: Dictionary = {
     "उत्पाद और निर्माता के नाम उनके संबंधित स्वामियों के हैं।",
   footerSource: "जानकारी फ़ार्मेसी द्वारा दी गई है।",
   reportPage: "इस पेज की समस्या बताएँ",
-  viewLicence: "लाइसेंस की कॉपी देखें",
+  documentsTitle: "लाइसेंस और दस्तावेज़",
+  documentsEmpty: "लाइसेंस की फ़ोटो अभी अपलोड नहीं की गई है।",
+  openDocument: "खोलें",
   status: {
     in_stock: "उपलब्ध",
     low_stock: "सीमित स्टॉक",

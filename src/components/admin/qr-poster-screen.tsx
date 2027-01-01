@@ -469,11 +469,8 @@ function PosterPreview({
           pharmacy.isDemo ? "h-[6.5%]" : "h-[4.75%]",
         )}
       >
-        <p className="text-[1.85cqw] font-bold leading-[1.3] text-white/90">
-          For information only · Medicines are not sold online
-        </p>
         {pharmacy.isDemo ? (
-          <p className="mt-[0.5cqw] text-[1.5cqw] font-semibold leading-[1.3] text-amber-200/85">
+          <p className="text-[1.5cqw] font-semibold leading-[1.3] text-amber-200/85">
             Demo listing — licence, pharmacist and stock are sample data
           </p>
         ) : null}
@@ -775,21 +772,13 @@ async function buildPosterPng(pharmacy: Pharmacy, siteUrl: string) {
   ctx.fillStyle = "#0b1433";
   ctx.fillRect(0, footerY, W, footerHeight);
 
-  ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-  ctx.font = `700 23px ${INTER}`;
-  ctx.fillText(
-    "For information only · Medicines are not sold online",
-    W / 2,
-    footerY + (pharmacy.isDemo ? 42 : 46),
-  );
-
   if (pharmacy.isDemo) {
     ctx.fillStyle = "rgba(253, 230, 138, 0.86)";
     ctx.font = `600 20px ${INTER}`;
     ctx.fillText(
       "Demo listing — licence, pharmacist and stock are sample data",
       W / 2,
-      footerY + 77,
+      footerY + 59,
     );
   }
 
