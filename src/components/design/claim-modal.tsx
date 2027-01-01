@@ -135,7 +135,7 @@ export function ClaimModal({
               ),
             }}
           >
-            {"Our team will check your payment and design, then message you on WhatsApp at {phone}. Once approved, we email your login to {email} and the website is yours to run."}
+            {"Our team will check your payment and design, then contact you at {phone}. Once approved, we email your login to {email} and the website is yours to run."}
           </T>
         </p>
         {mode === "demo" ? (

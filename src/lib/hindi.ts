@@ -232,8 +232,8 @@ export const HINDI: Record<string, string> = {
   "Sending…": "भेजा जा रहा है…",
   "Send request": "अनुरोध भेजें",
   "Request sent": "अनुरोध भेज दिया गया",
-  "Our team will check your payment and design, then message you on WhatsApp at {phone}. Once approved, we email your login to {email} and the website is yours to run.":
-    "हमारी टीम आपका भुगतान और डिज़ाइन जाँचेगी, फिर {phone} पर WhatsApp करेगी। स्वीकृति के बाद हम आपका लॉगिन {email} पर ईमेल करेंगे और वेबसाइट आपकी होगी।",
+  "Our team will check your payment and design, then contact you at {phone}. Once approved, we email your login to {email} and the website is yours to run.":
+    "हमारी टीम आपका भुगतान और डिज़ाइन जाँचेगी, फिर {phone} पर आपसे संपर्क करेगी। स्वीकृति के बाद हम आपका लॉगिन {email} पर ईमेल करेंगे और वेबसाइट आपकी होगी।",
   "Demo mode: this request is saved in this browser only. Nothing was sent. See it on the {team}.":
     "डेमो मोड: यह अनुरोध केवल इस ब्राउज़र में सेव है। कुछ भेजा नहीं गया। इसे {team} पर देखें।",
   "team page": "टीम पेज",
