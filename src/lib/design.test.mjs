@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
+import { lookupPincode } from "./pincode.ts";
 import { getPaymentLink, UPI_ID } from "./payment.ts";
 import { cleanPhone, weekStart } from "./dates.ts";
 import { getPageChecks, parsePrice } from "./utils.ts";
@@ -31,6 +32,23 @@ test("the payment QR always pays the company", () => {
     assert.equal(getPaymentLink(amount), `${payee}&am=0`);
   }
   assert.equal(getPaymentLink(4999.5), `${payee}&am=4999.50&cu=INR`);
+});
+
+test("a PIN code gives the district and our spelling of the state", async (t) => {
+  let offices;
+  t.mock.method(globalThis, "fetch", async () => Response.json([{ PostOffice: offices }]));
+  for (const [theirs, ours] of [
+    ["Uttar Pradesh", "Uttar Pradesh"],
+    ["Jammu & Kashmir", "Jammu and Kashmir"],
+    ["Andaman & Nicobar", "Andaman and Nicobar Islands"],
+    ["Daman & Diu", "Dadra and Nagar Haveli and Daman and Diu"],
+  ]) {
+    offices = [{ District: "Lucknow", State: theirs }];
+    assert.deepEqual(await lookupPincode("226001"), { city: "Lucknow", state: ours });
+  }
+  offices = null;
+  assert.equal(await lookupPincode("999999"), null);
+  assert.equal(await lookupPincode("2260"), null);
 });
 
 test("prices", () => {

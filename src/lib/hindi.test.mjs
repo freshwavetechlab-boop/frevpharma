@@ -5,6 +5,7 @@ import test from "node:test";
 import { CATEGORIES, DOCUMENT_TYPES, INDIAN_STATES, LICENCE_TYPES, STATUS_META } from "./constants.ts";
 import { HINDI } from "./hindi.ts";
 import { getDictionary, translate } from "./i18n.ts";
+import { TERMS } from "./terms.ts";
 
 const TEXT = String.raw`"((?:[^"\\]|\\.)*[A-Za-z]{3}(?:[^"\\]|\\.)*)"`;
 // t("…"), errors, messages and label-like properties, and <T>…</T>.
@@ -32,6 +33,11 @@ test("every piece of interface text has Hindi", () => {
     .filter((text) => !(text in HINDI) && !/^use\w+ must be used/.test(text));
   assert.deepEqual([...new Set(missing)], []);
   for (const category of CATEGORIES) assert.ok(getDictionary("hi").categories[category], category);
+});
+
+test("the terms have the same headings and lists in both languages", () => {
+  const shape = (text) => text.split("\n").map((line) => line.match(/^(## \d+\.|- )?/)[0] || Boolean(line));
+  assert.deepEqual(shape(TERMS.hi), shape(TERMS.en));
 });
 
 test("Hindi keeps the same blanks to fill in", () => {

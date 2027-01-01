@@ -17,6 +17,7 @@ import { INDIAN_STATES } from "@/lib/constants";
 import { slugify } from "@/lib/design";
 import { readDraft, saveDraft, type Draft } from "@/lib/draft";
 import { compressImage } from "@/lib/image";
+import { lookupPincode } from "@/lib/pincode";
 import { createPreviewPharmacy } from "@/lib/seed";
 import { ClaimModal } from "./claim-modal";
 import { DesignControls } from "./design-controls";
@@ -57,6 +58,16 @@ export function StartScreen() {
 
   const update = (patch: Partial<Draft>) =>
     setDraft((current) => (current ? { ...current, ...patch } : current));
+  const changePincode = async (pincode: string) => {
+    update({ pincode });
+    const place = await lookupPincode(pincode);
+    // Skipped if they have typed something else meanwhile.
+    setDraft((current) =>
+      place && current?.pincode === pincode && current.city === draft.city
+        ? { ...current, ...place }
+        : current,
+    );
+  };
   const pharmacy = createPreviewPharmacy(
     draft.name,
     draft,
@@ -154,6 +165,24 @@ export function StartScreen() {
                     />
                   </div>
                   <div>
+                    <label htmlFor="start-pincode" className={fieldLabel}>
+                      {t("PIN code")}
+                    </label>
+                    <input
+                      id="start-pincode"
+                      value={draft.pincode}
+                      onChange={(event) =>
+                        void changePincode(
+                          event.target.value.replace(/\D/g, "").slice(0, 6),
+                        )
+                      }
+                      inputMode="numeric"
+                      autoComplete="postal-code"
+                      placeholder={t("6-digit PIN code")}
+                      className={textInput}
+                    />
+                  </div>
+                  <div>
                     <label htmlFor="start-city" className={fieldLabel}>
                       {t("City")}
                     </label>
@@ -183,24 +212,6 @@ export function StartScreen() {
                         <option key={state} value={state}>{t(state)}</option>
                       ))}
                     </select>
-                  </div>
-                  <div>
-                    <label htmlFor="start-pincode" className={fieldLabel}>
-                      {t("PIN code")}
-                    </label>
-                    <input
-                      id="start-pincode"
-                      value={draft.pincode}
-                      onChange={(event) =>
-                        update({
-                          pincode: event.target.value.replace(/\D/g, "").slice(0, 6),
-                        })
-                      }
-                      inputMode="numeric"
-                      autoComplete="postal-code"
-                      placeholder={t("6-digit PIN code")}
-                      className={textInput}
-                    />
                   </div>
                 </div>
                 <DesignControls

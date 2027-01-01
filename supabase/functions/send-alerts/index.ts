@@ -2,7 +2,8 @@
 // when their website goes live. The database marks what is due, so callers send
 // nothing and can choose nothing.
 // Deploy with verify_jwt off: calling it only sends what was due anyway.
-// Needs the secrets SMTP_USER (a Gmail address) and SMTP_PASS (its app password).
+// Needs the secrets SMTP_USER (a Hostinger mailbox, or a Gmail address) and
+// SMTP_PASS (its password, or a Google app password).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6";
 
@@ -44,7 +45,7 @@ Deno.serve(async (request) => {
 
   // Supabase blocks ports 25 and 587.
   const mail = nodemailer.createTransport({
-    host: "smtp.gmail.com",
+    host: user.endsWith("@gmail.com") ? "smtp.gmail.com" : "smtp.hostinger.com",
     port: 465,
     secure: true,
     auth: { user, pass },
@@ -80,7 +81,7 @@ See the screenshot and approve it:
 ${SITE}/team`,
       };
     try {
-      await mail.sendMail({ from: { name: "FrevPharma", address: user }, ...message });
+      await mail.sendMail({ from: { name: "FrevPharmacy", address: user }, ...message });
       sent += 1;
     } catch (sendError) {
       console.error(site.id, sendError instanceof Error ? sendError.message : sendError);

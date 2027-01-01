@@ -30,6 +30,7 @@ import { useApp } from "@/components/providers/app-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { Spinner } from "@/components/ui/loader";
 import { INDIAN_STATES, LICENCE_TYPES } from "@/lib/constants";
+import { lookupPincode } from "@/lib/pincode";
 import type { Pharmacy } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -226,6 +227,19 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
       delete next[key];
       return next;
     });
+  };
+
+  const changePincode = async (pincode: string) => {
+    update("pincode", pincode);
+    const place = await lookupPincode(pincode.trim());
+    if (!place) return;
+    // Skipped if they have typed something else meanwhile.
+    setForm((current) =>
+      current.pincode === pincode && current.city === form.city
+        ? { ...current, ...place }
+        : current,
+    );
+    setErrors((current) => ({ ...current, city: undefined, state: undefined }));
   };
 
   const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -898,6 +912,25 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
             </Field>
 
             <Field
+              id="profile-pincode"
+              label={t("PIN code")}
+              required
+              error={errors.pincode}
+            >
+              <input
+                id="profile-pincode"
+                type="text"
+                inputMode="numeric"
+                value={form.pincode}
+                onChange={(event) => void changePincode(event.target.value)}
+                placeholder={t("6-digit PIN code")}
+                autoComplete="postal-code"
+                aria-invalid={Boolean(errors.pincode)}
+                className={inputClass(Boolean(errors.pincode))}
+              />
+            </Field>
+
+            <Field
               id="profile-city"
               label={t("City / district")}
               required
@@ -935,25 +968,6 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                   <option key={state} value={state}>{t(state)}</option>
                 ))}
               </select>
-            </Field>
-
-            <Field
-              id="profile-pincode"
-              label={t("PIN code")}
-              required
-              error={errors.pincode}
-            >
-              <input
-                id="profile-pincode"
-                type="text"
-                inputMode="numeric"
-                value={form.pincode}
-                onChange={(event) => update("pincode", event.target.value)}
-                placeholder={t("6-digit PIN code")}
-                autoComplete="postal-code"
-                aria-invalid={Boolean(errors.pincode)}
-                className={inputClass(Boolean(errors.pincode))}
-              />
             </Field>
 
           </div>

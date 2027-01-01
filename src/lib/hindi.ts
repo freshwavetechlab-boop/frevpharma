@@ -68,39 +68,8 @@ export const HINDI: Record<string, string> = {
   "See an example": "एक उदाहरण देखें",
   Terms: "नियम और शर्तें",
   "By {company}": "संचालक: {company}",
-  "Terms for pharmacy websites": "फ़ार्मेसी वेबसाइट के नियम और शर्तें",
-  "FrevPharma is run by {company}. By asking for a website you agree to these terms.":
-    "FrevPharma को {company} चलाती है। वेबसाइट का अनुरोध करके आप इन शर्तों से सहमत होते हैं।",
-  "Your website, your content": "आपकी वेबसाइट, आपकी सामग्री",
-  "You decide what goes on your website: licences, pharmacist details, stock, photos, logo and text.":
-    "आपकी वेबसाइट पर क्या दिखेगा, यह आप तय करते हैं: लाइसेंस, फ़ार्मासिस्ट का विवरण, स्टॉक, फ़ोटो, लोगो और लेख।",
-  "You are responsible for that content. It must be accurate, up to date, lawful and yours to use.":
-    "उस सामग्री की ज़िम्मेदारी आपकी है। वह सही, ताज़ा और कानूनी होनी चाहिए, और उसे इस्तेमाल करने का अधिकार आपके पास होना चाहिए।",
-  "We do not check or verify licences, stock lists or photos. Our approval only means your request and payment are in order.":
-    "हम लाइसेंस, स्टॉक सूची या फ़ोटो की जाँच या पुष्टि नहीं करते। हमारी मंज़ूरी का मतलब केवल यह है कि आपका अनुरोध और भुगतान सही है।",
-  "Your licences, registrations and the way you run your pharmacy remain your responsibility.":
-    "आपके लाइसेंस, पंजीकरण और फ़ार्मेसी चलाने के तरीके की ज़िम्मेदारी आपकी ही रहती है।",
-  "What the website is for": "वेबसाइट किसलिए है",
-  "It is an information page. Medicines must not be sold, ordered or paid for through it.":
-    "यह एक जानकारी पृष्ठ है। इसके ज़रिए दवाएँ बेचना, ऑर्डर करना या उनका भुगतान करना मना है।",
-  "Do not publish customer or patient details.":
-    "ग्राहकों या मरीज़ों की जानकारी प्रकाशित न करें।",
-  "When we may pause a website": "हम वेबसाइट कब रोक सकते हैं",
-  "When a payment is overdue.": "जब भुगतान की तारीख निकल गई हो।",
-  "When a court or authority requires it, or we are told about content that appears to be unlawful.":
-    "जब कोई अदालत या प्राधिकरण ऐसा कहे, या हमें ऐसी सामग्री की सूचना मिले जो गैरकानूनी लगती हो।",
-  "We will tell you on the contact details you gave us. Pausing hides the website; it does not delete your data.":
-    "हम आपको आपके दिए संपर्क पर बताएँगे। रोकने पर वेबसाइट छिप जाती है; आपका डेटा नहीं मिटता।",
-  "Information we keep": "हम कौन-सी जानकारी रखते हैं",
-  "Your name, phone number, email, address, payment reference and screenshot, and design, so we can set up and support your website.":
-    "आपका नाम, फ़ोन नंबर, ईमेल, पता, भुगतान का संदर्भ और स्क्रीनशॉट, और डिज़ाइन, ताकि हम आपकी वेबसाइट बना सकें और मदद कर सकें।",
-  "Stock photos are visible only through your login. Licence copies are private unless you choose to show them.":
-    "स्टॉक की फ़ोटो केवल आपके लॉगिन से दिखती हैं। लाइसेंस की प्रतियाँ निजी रहती हैं, जब तक आप उन्हें दिखाना न चुनें।",
-  "You can ask us to correct or delete your information.":
-    "आप हमसे अपनी जानकारी सुधारने या हटाने के लिए कह सकते हैं।",
-  "Complaints and questions": "शिकायतें और सवाल",
-  "To report a page or ask a question, email {email} with the page's address.":
-    "किसी पृष्ठ की शिकायत करने या सवाल पूछने के लिए, पृष्ठ के पते के साथ {email} पर ईमेल करें।",
+  "Terms and Conditions": "नियम और शर्तें",
+  "A product of {company}": "{company} का उत्पाद",
 
   // Login and registration
   "Pharmacy Information Websites": "फ़ार्मेसी सूचना वेबसाइट",

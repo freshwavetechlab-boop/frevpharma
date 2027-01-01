@@ -38,7 +38,7 @@ is sold, ordered, paid for or delivered online**.
 | Landing page | `/` | What FrevPharma is, links to the designer and the example site |
 | Designer | `/start` | No account: name, colours, logo, live preview, full preview, "Make it yours" popup that takes the owner's details and emails their login |
 | Team | `/team` | Check payments, approve or decline, email the login link, record "paid until", pause a site |
-| Terms | `/terms` | Owner responsibility, pausing, data kept, complaints contact |
+| Terms | `/terms` | The company's terms, in `src/lib/terms.ts` |
 | Owner sign-up | `/signup` | Email + password; the email must match a registration |
 | Licences and photos | `/<slug>/admin/records` | Licences and documents (shown on the site, can be hidden) and private stock photos by date and week |
 | Pharmacy site | `/<slug>` | One per pharmacy: owner's colours, logo and layout, licence, pharmacist, searchable stock, uploaded licences and documents, EN/HI switch. `/demo` is the sample |
@@ -215,8 +215,9 @@ caller has no login yet; it only emails registered owners, every 5 minutes at mo
 one-time button to choose a password at `/account`. In the dashboard:
 
 1. **Authentication → SMTP Settings**: set a custom sender. The built-in one
-   doesn't deliver to customers. For Gmail: host `smtp.gmail.com`, port `465`,
-   the Gmail address as username and sender, and a Google app password.
+   doesn't deliver to customers. Host `smtp.hostinger.com`, port `465`, the
+   company mailbox as username and sender, and its password. (For Gmail: host
+   `smtp.gmail.com` and a Google app password.)
 2. **Authentication → Email Templates**: paste `supabase/templates/invite.html`
    into **Invite user** and `recovery.html` into **Reset password**.
 3. **Authentication → Providers → Email**: set the OTP expiry to `86400` so the
@@ -228,7 +229,7 @@ The `send-alerts` Edge Function (also deployed with `verify_jwt` off) emails
 everyone in `platform_admin_emails` when a payment arrives, and the owner when
 their website goes live. The database marks what is due, so a failed email goes
 out with the next alert. Under **Edge Functions → Secrets** set `SMTP_USER` (the
-Gmail address), `SMTP_PASS` (its Google app password) and, once the site has its
+company mailbox on Hostinger), `SMTP_PASS` (its password) and, once the site has its
 own domain, `SITE_URL`.
 
 ### 5. What happens to a request
