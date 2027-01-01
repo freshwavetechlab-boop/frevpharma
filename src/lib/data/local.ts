@@ -19,6 +19,8 @@ export function readLocalPharmacy(): Pharmacy {
     return {
       ...seed,
       ...parsed,
+      showPurchasePrice: parsed.showPurchasePrice ?? Boolean(parsed.inHospital),
+      showSalePrice: parsed.showSalePrice ?? Boolean(parsed.inHospital),
       design: parseDesign(parsed.design),
       // Stock saved before quantities had a third status, "low_stock".
       medicines: parsed.medicines.map((medicine) => ({

@@ -107,7 +107,7 @@ test("one email gets one website", async () => {
   await reserve("third-shop", "c@x.in", A);
 });
 
-test("prices are private unless the pharmacy is in a hospital", async () => {
+test("owners independently control public prices for both pharmacy types", async () => {
   const [{ id }] = await as(OWNER, "select id from public.pharmacies where owner_id = auth.uid()");
   await as(OWNER, "update public.pharmacies set is_published = true, in_hospital = true where id = $1", [id]);
   const medicine = (row) => JSON.stringify([{
@@ -119,9 +119,18 @@ test("prices are private unless the pharmacy is in a hospital", async () => {
   const prices = async (uid) =>
     (await as(uid, "select id, purchase_price::float p, sale_price::float s from public.list_medicines($1)", [id]))
       .map((row) => [row.p, row.s]);
-  assert.deepEqual(await prices(null), [[43, 70]]);
-
-  await as(OWNER, "update public.pharmacies set in_hospital = false where id = $1", [id]);
+  assert.deepEqual(await prices(null), [[null, null]]);
+  for (const hospital of [true, false]) {
+    for (const purchase of [true, false]) {
+      for (const sale of [true, false]) {
+        await as(OWNER, "update public.pharmacies set in_hospital = $2, show_purchase_price = $3, show_sale_price = $4 where id = $1", [id, hospital, purchase, sale]);
+        const shown = [[purchase ? 43 : null, sale ? 70 : null]];
+        assert.deepEqual(await prices(null), shown);
+        assert.deepEqual(await prices(OTHER), shown);
+        assert.deepEqual(await prices(OWNER), [[43, 70]]);
+      }
+    }
+  }
   assert.deepEqual(await prices(null), [[null, null]]);
   assert.deepEqual(await prices(OTHER), [[null, null]]);
   assert.deepEqual(await prices(OWNER), [[43, 70]]);

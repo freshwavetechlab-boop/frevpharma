@@ -43,7 +43,7 @@ const emptyForm: FormState = {
 interface MedicineFormModalProps {
   open: boolean;
   medicine: Medicine | null;
-  showPrices: boolean;
+  publicPrices: boolean;
   onClose: () => void;
   onSubmit: (input: MedicineInput, id?: string) => Promise<void>;
 }
@@ -71,7 +71,7 @@ function formStateFromMedicine(medicine: Medicine | null): FormState {
 export function MedicineFormModal({
   open,
   medicine,
-  showPrices,
+  publicPrices,
   onClose,
   onSubmit,
 }: MedicineFormModalProps) {
@@ -79,7 +79,7 @@ export function MedicineFormModal({
   return (
     <MedicineFormDialog
       medicine={medicine}
-      showPrices={showPrices}
+      publicPrices={publicPrices}
       onClose={onClose}
       onSubmit={onSubmit}
     />
@@ -88,7 +88,7 @@ export function MedicineFormModal({
 
 function MedicineFormDialog({
   medicine,
-  showPrices,
+  publicPrices,
   onClose,
   onSubmit,
 }: Omit<MedicineFormModalProps, "open">) {
@@ -309,7 +309,7 @@ function MedicineFormDialog({
           <div>
             <label htmlFor="medicine-manufacturer" className={labelClass}>
               {t("Manufacturer")}{" "}
-              {showPrices ? null : (
+              {publicPrices ? null : (
                 <span className="font-semibold text-brand-950/35">{t("(optional)")}</span>
               )}
             </label>
@@ -349,67 +349,65 @@ function MedicineFormDialog({
           </div>
         </div>
 
-        {showPrices ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="medicine-purchasePrice" className={labelClass}>
-                {t("Purchase price per pack (₹)")}
-              </label>
-              <input
-                id="medicine-purchasePrice"
-                type="text"
-                inputMode="decimal"
-                value={form.purchasePrice}
-                onChange={(event) => update("purchasePrice", event.target.value)}
-                placeholder={t("e.g. 24.50")}
-                autoComplete="off"
-                aria-invalid={Boolean(errors.purchasePrice)}
-                className={cn(
-                  inputClass,
-                  errors.purchasePrice && "border-rose-400 bg-rose-50/40",
-                )}
-              />
-              {errors.purchasePrice ? (
-                <p className="mt-1.5 text-[11.5px] font-semibold text-rose-600">
-                  {t(errors.purchasePrice)}
-                </p>
-              ) : (
-                <p className="mt-1.5 text-[11px] leading-4 text-brand-950/60">
-                  {t("What your pharmacy pays (PTR).")}
-                </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="medicine-purchasePrice" className={labelClass}>
+              {t("Purchase price per pack (₹)")}
+            </label>
+            <input
+              id="medicine-purchasePrice"
+              type="text"
+              inputMode="decimal"
+              value={form.purchasePrice}
+              onChange={(event) => update("purchasePrice", event.target.value)}
+              placeholder={t("e.g. 24.50")}
+              autoComplete="off"
+              aria-invalid={Boolean(errors.purchasePrice)}
+              className={cn(
+                inputClass,
+                errors.purchasePrice && "border-rose-400 bg-rose-50/40",
               )}
-            </div>
-
-            <div>
-              <label htmlFor="medicine-salePrice" className={labelClass}>
-                {t("Sale price per pack (₹)")}
-              </label>
-              <input
-                id="medicine-salePrice"
-                type="text"
-                inputMode="decimal"
-                value={form.salePrice}
-                onChange={(event) => update("salePrice", event.target.value)}
-                placeholder={t("e.g. 32")}
-                autoComplete="off"
-                aria-invalid={Boolean(errors.salePrice)}
-                className={cn(
-                  inputClass,
-                  errors.salePrice && "border-rose-400 bg-rose-50/40",
-                )}
-              />
-              {errors.salePrice ? (
-                <p className="mt-1.5 text-[11.5px] font-semibold text-rose-600">
-                  {t(errors.salePrice)}
-                </p>
-              ) : (
-                <p className="mt-1.5 text-[11px] leading-4 text-brand-950/60">
-                  {t("What the patient pays (PTC).")}
-                </p>
-              )}
-            </div>
+            />
+            {errors.purchasePrice ? (
+              <p className="mt-1.5 text-[11.5px] font-semibold text-rose-600">
+                {t(errors.purchasePrice)}
+              </p>
+            ) : (
+              <p className="mt-1.5 text-[11px] leading-4 text-brand-950/60">
+                {t("What your pharmacy pays (PTR).")}
+              </p>
+            )}
           </div>
-        ) : null}
+
+          <div>
+            <label htmlFor="medicine-salePrice" className={labelClass}>
+              {t("Sale price per pack (₹)")}
+            </label>
+            <input
+              id="medicine-salePrice"
+              type="text"
+              inputMode="decimal"
+              value={form.salePrice}
+              onChange={(event) => update("salePrice", event.target.value)}
+              placeholder={t("e.g. 32")}
+              autoComplete="off"
+              aria-invalid={Boolean(errors.salePrice)}
+              className={cn(
+                inputClass,
+                errors.salePrice && "border-rose-400 bg-rose-50/40",
+              )}
+            />
+            {errors.salePrice ? (
+              <p className="mt-1.5 text-[11.5px] font-semibold text-rose-600">
+                {t(errors.salePrice)}
+              </p>
+            ) : (
+              <p className="mt-1.5 text-[11px] leading-4 text-brand-950/60">
+                {t("What the patient pays (PTC).")}
+              </p>
+            )}
+          </div>
+        </div>
 
         <div>
           <p className={labelClass}>

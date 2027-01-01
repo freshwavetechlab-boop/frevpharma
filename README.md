@@ -42,7 +42,7 @@ is sold, ordered, paid for or delivered online**.
 | Owner sign-up | `/signup` | Email + password; the email must match an approved request |
 | Licences and photos | `/<slug>/admin/records` | Licences and documents (shown on the site, can be hidden) and private stock photos by date and week |
 | Pharmacy site | `/<slug>` | One per pharmacy: owner's colours, logo and layout, licence, pharmacist, searchable stock, uploaded licences and documents, EN/HI switch. `/demo` is the sample |
-| Owner login | `/admin` | Email + password sign-in, then opens the owner's own dashboard; demo credentials pre-filled in demo mode |
+| Login | `/admin` | Email + password sign-in, then opens the owner's own dashboard; demo credentials pre-filled in demo mode |
 | Website design | `/<slug>/admin/design` | Colour, background, logo, tagline and section layout with a live preview |
 | Overview | `/<slug>/admin` | Publication status, stock counts, last-updated freshness, top action links |
 | Stock manager | `/<slug>/admin/stock` | Add / edit / delete medicines, search + status/category filters, weekly update from Excel or CSV with preview |
@@ -163,8 +163,9 @@ In your Supabase project open **SQL Editor** and run, in order:
     before payment, one website per email, and the public stock list.
 13. `supabase/migrations/20270109000000_private_prices.sql` — prices are
     readable only through that list. Deploy the app first.
-14. `supabase/migrations/20270111000000_team_emails.sql` — team members by email.
-15. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
+14. `supabase/migrations/20270110000000_price_visibility.sql` — preserves existing displays and defaults new shops to private prices. Apply after step 13 and before deploying the new profile controls.
+15. `supabase/migrations/20270111000000_team_emails.sql` — team members by email.
+16. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
    (`Sharma Medical Store (Demo)`, id `00000000-0000-4000-8000-000000000001`,
    slug `demo`) and its 28 sample medicines. Re-running it is safe: existing
    rows are kept.
@@ -237,7 +238,7 @@ Addresses can't be changed after approval. Reserved addresses are listed in both
 - Public visitors can read only published, unpaused pharmacies, their medicines,
   and licence copies the owner chose to show. Stock photos are never public.
 - Purchase and sale prices are blank for everyone but the owner unless the
-  pharmacy is in a hospital (`list_medicines()`).
+  owner enables each price independently (`list_medicines()`).
 - Only team accounts can read requests, approve them or pause a site. Team
   accounts cannot open licence copies or stock photos that aren't public.
 - Signed-in owners can read and update only their own pharmacy row, and read /
@@ -257,9 +258,7 @@ size, category, stock status (`in_stock` or `out_of_stock`), an optional
 quantity in packs, and a "prescription required" flag. Status and quantity are
 both public; an out-of-stock medicine has no quantity.
 
-**Hospital pharmacies** tick "This pharmacy is inside a hospital" in the
-profile. Each medicine then also has a purchase price and a sale price per
-pack, shown publicly. Other pharmacies never see or upload prices.
+**Public prices** in Pharmacy profile lets owners show purchase prices, selling prices, both or neither. Hospital status changes only the pharmacy label. Hidden prices remain in the owner’s inventory and Excel download.
 
 **Add / edit** from **Stock → Add medicine** or the row's edit action.
 **Weekly update** from **Stock → Update from Excel**: download the current list
@@ -278,7 +277,7 @@ needs checking, and the whole file is saved in one step or not at all.
   (batches) are added up. Common billing
   software headings such as `Item Name`, `Closing Stock`, `Salt`, `PTR` are
   recognised, also below a title row. See `src/lib/stock-import.ts`.
-- Purchase and sale prices are read for hospital pharmacies only.
+- All pharmacies can import both prices. Importing does not change visibility.
 - `.xlsx` or `.csv`, up to 5 MB, first sheet only. Old `.xls` files must be
   saved as `.xlsx` first.
 
@@ -328,7 +327,7 @@ src/
     [slug]/page.tsx            One pharmacy's site
     globals.css                Tailwind theme, utilities, print styles
     admin/
-      login/page.tsx           Owner login route
+      login/page.tsx           Login route
       (dashboard)/
         layout.tsx             Auth-guarded dashboard shell
         page.tsx               Overview
@@ -368,6 +367,7 @@ supabase/
   migrations/20270107000000_stock_quantity.sql
   migrations/20270108000000_address_holds.sql
   migrations/20270109000000_private_prices.sql
+  migrations/20270110000000_price_visibility.sql
   rules.test.mjs             Runs the migrations and checks the rules above
   seed.sql
 public/

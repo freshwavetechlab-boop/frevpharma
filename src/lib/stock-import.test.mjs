@@ -18,8 +18,8 @@ const current = [
 
 test("a downloaded Excel file uploads back without changing anything", async () => {
   const { medicines } = createSeedPharmacy();
-  const buffer = await writeExcelFile(toStockTable(medicines, true)).toBuffer();
-  const file = readStockTable(await readSheet(buffer), medicines, true);
+  const buffer = await writeExcelFile(toStockTable(medicines)).toBuffer();
+  const file = readStockTable(await readSheet(buffer), medicines);
   assert.deepEqual(file, { rows: medicines, errors: [], missing: [] });
 });
 
@@ -34,7 +34,7 @@ test("rows update matches, add new medicines and report the rest", () => {
     ["Beta", "20 Tablets", null, 5, "abc", null],
     ["Gamma", "5 tablets", "G", 3, 1, 2],
     ["Delta", "5 tablets", null, 3, 1, 2],
-  ], current, true);
+  ], current);
   assert.deepEqual(rows[0], { ...current[0], quantity: 40, purchasePrice: 11.5 });
   assert.equal(rows[1].name, "Gamma");
   assert.equal(rows[1].id, undefined);
@@ -46,7 +46,7 @@ test("rows update matches, add new medicines and report the rest", () => {
 test("status and quantity never disagree", () => {
   const out = { ...base, id: "o", name: "Omega", status: "out_of_stock", quantity: null };
   const read = (name, status, quantity, heading = "Quantity (packs)") => {
-    const { rows, errors } = readStockTable([["Name", "Status", heading], [name, status, quantity]], [...current, out], false);
+    const { rows, errors } = readStockTable([["Name", "Status", heading], [name, status, quantity]], [...current, out]);
     return errors.length ? "error" : [rows[0].status, rows[0].quantity];
   };
   assert.deepEqual(read("Alpha", "In stock", null), ["in_stock", 30]);
@@ -59,14 +59,15 @@ test("status and quantity never disagree", () => {
   assert.deepEqual(read("Alpha", 7, null), ["in_stock", 7]);
   assert.equal(read("Alpha", "In stock", "ten"), "error");
 
-  const batches = readStockTable([["Name", "Qty"], ["Alpha", 5], ["Alpha", 0], ["Alpha", 7]], current, false);
+  const batches = readStockTable([["Name", "Qty"], ["Alpha", 5], ["Alpha", 0], ["Alpha", 7]], current);
   assert.equal(batches.rows[0].quantity, 12);
 });
 
-test("a shop outside a hospital never uploads prices", () => {
+test("any pharmacy can import a purchase price without a sale price", () => {
   const table = [["Name", "Pack size", "Generic name", "PTR", "Status"], ["New", "1", "S", 5, "out of stock"]];
-  const [row] = readStockTable(table, [], false).rows;
-  assert.equal(row.purchasePrice, null);
+  const [row] = readStockTable(table, []).rows;
+  assert.equal(row.purchasePrice, 5);
+  assert.equal(row.salePrice, null);
   assert.equal(row.status, "out_of_stock");
-  assert.equal(readStockTable([["Hello"]], [], false).errors.length, 1);
+  assert.equal(readStockTable([["Hello"]], []).errors.length, 1);
 });

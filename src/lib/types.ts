@@ -13,7 +13,7 @@ export interface Medicine {
   /** Packs on the shelf, or null when not given or out of stock. */
   quantity: number | null;
   prescriptionRequired: boolean;
-  /** Rupees per pack; only hospital pharmacies fill these in. */
+  /** Rupees per pack. */
   purchasePrice: number | null;
   salePrice: number | null;
 }
@@ -36,8 +36,9 @@ export interface Pharmacy {
   slug: string;
   name: string;
   licenceType: string;
-  /** Inside a hospital: purchase and sale prices are shown publicly. */
   inHospital: boolean;
+  showPurchasePrice: boolean;
+  showSalePrice: boolean;
   licenceNumber: string;
   licenceHolder: string;
   licenceValidUntil: string;

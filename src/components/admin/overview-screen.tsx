@@ -215,10 +215,10 @@ export function OverviewScreen() {
       href: `${base}/stock`,
       icon: Pill,
     },
-    ...(pharmacy.inHospital
+    ...((pharmacy.showPurchasePrice || pharmacy.showSalePrice)
       ? [
           {
-            label: "Purchase and sale prices",
+            label: "Public prices",
             helper: checks.unpriced
               ? t("Price or manufacturer missing for: {count}", { count: checks.unpriced })
               : "Shown for every medicine",

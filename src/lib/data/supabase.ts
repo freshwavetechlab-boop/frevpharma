@@ -10,6 +10,8 @@ interface PharmacyRow {
   name: string;
   licence_type: string;
   in_hospital: boolean;
+  show_purchase_price: boolean;
+  show_sale_price: boolean;
   licence_number: string;
   licence_holder: string;
   licence_valid_until: string | null;
@@ -69,6 +71,8 @@ function mapPharmacy(row: PharmacyRow, medicines: Medicine[]): Pharmacy {
     name: row.name,
     licenceType: row.licence_type ?? "",
     inHospital: Boolean(row.in_hospital),
+    showPurchasePrice: Boolean(row.show_purchase_price),
+    showSalePrice: Boolean(row.show_sale_price),
     licenceNumber: row.licence_number ?? "",
     licenceHolder: row.licence_holder ?? "",
     licenceValidUntil: row.licence_valid_until ?? "",
@@ -163,6 +167,8 @@ function profilePatchToRow(patch: Partial<Pharmacy>) {
     ["name", "name"],
     ["licenceType", "licence_type"],
     ["inHospital", "in_hospital"],
+    ["showPurchasePrice", "show_purchase_price"],
+    ["showSalePrice", "show_sale_price"],
     ["licenceNumber", "licence_number"],
     ["licenceHolder", "licence_holder"],
     ["issuingAuthority", "issuing_authority"],

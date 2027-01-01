@@ -47,15 +47,21 @@ Run these in the SQL Editor, one at a time, in this order:
 8. `supabase/migrations/20270104000000_document_types.sql`
 9. `supabase/migrations/20270105000000_request_address.sql`
 10. `supabase/migrations/20270106000000_payment_screenshot.sql`
-11. `supabase/seed.sql` (the sample pharmacy shown at `/demo`)
+11. `supabase/migrations/20270107000000_stock_quantity.sql`
+12. `supabase/migrations/20270108000000_address_holds.sql`
+13. `supabase/migrations/20270109000000_private_prices.sql`
+14. `supabase/migrations/20270110000000_price_visibility.sql`
+15. `supabase/migrations/20270111000000_team_emails.sql`
+16. `supabase/seed.sql` (the sample pharmacy shown at `/demo`)
 
 The files create the storage buckets and access rules too. Do not add them by hand.
 
 Check the result:
 
 ```sql
--- Expect 5 rows, all with rowsecurity = true:
--- medicines, pharmacies, pharmacy_files, platform_admins, site_requests
+-- Expect 7 rows, all with rowsecurity = true:
+-- medicines, pharmacies, pharmacy_files, platform_admins, site_requests, site_holds,
+-- platform_admin_emails
 select tablename, rowsecurity from pg_tables where schemaname = 'public' order by 1;
 
 -- Expect pharmacy-files = false and pharmacy-media = true

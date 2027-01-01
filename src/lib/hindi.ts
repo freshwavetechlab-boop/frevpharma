@@ -4,7 +4,6 @@
  */
 export const HINDI: Record<string, string> = {
   // Home and terms
-  "Owner login": "मालिक लॉगिन",
   "Design it": "डिज़ाइन करें",
   "Add your shop's name, colours and logo. No account needed.":
     "अपनी दुकान का नाम, रंग और लोगो जोड़ें। खाता बनाने की ज़रूरत नहीं।",
@@ -454,8 +453,12 @@ export const HINDI: Record<string, string> = {
   "For example: Drug Inspector and district.": "जैसे: ड्रग इंस्पेक्टर और ज़िला।",
   "Office that issued the licence": "जिस कार्यालय ने लाइसेंस जारी किया",
   "This pharmacy is inside a hospital": "यह फ़ार्मेसी अस्पताल के अंदर है",
-  "Adds purchase price and sale price to your stock. Both are shown publicly on your website.":
-    "आपके स्टॉक में खरीद मूल्य और बिक्री मूल्य जोड़ता है। दोनों आपकी वेबसाइट पर सबको दिखते हैं।",
+  "Public prices": "सार्वजनिक मूल्य",
+  "Show purchase price": "खरीद मूल्य दिखाएँ",
+  "Show selling price": "बिक्री मूल्य दिखाएँ",
+  "Choose which prices visitors see. Hidden prices stay in your inventory.": "चुनें कि ग्राहकों को कौन से मूल्य दिखें। छिपाए गए मूल्य आपके स्टॉक में रहेंगे।",
+  "This only changes the pharmacy type shown on your website.": "इससे केवल वेबसाइट पर दिखाई देने वाला फ़ार्मेसी का प्रकार बदलता है।",
+  "Changes are saved immediately. Choose which prices are public in Pharmacy profile.": "बदलाव तुरंत सेव होते हैं। फ़ार्मेसी प्रोफ़ाइल में चुनें कि कौन से मूल्य सार्वजनिक हों।",
   "Upload your licence": "अपना लाइसेंस अपलोड करें",
   "Add a photo or PDF of your drug licence and any other document. They appear on your website straight away.":
     "अपने ड्रग लाइसेंस और दूसरे दस्तावेज़ों की फ़ोटो या PDF जोड़ें। वे तुरंत आपकी वेबसाइट पर दिखते हैं।",
@@ -656,10 +659,6 @@ export const HINDI: Record<string, string> = {
   "Try a different search, status or category.":
     "दूसरी खोज, स्थिति या श्रेणी आज़माएँ।",
   "Clear filters": "फ़िल्टर हटाएँ",
-  "Changes are saved immediately. The public page shows stock status, quantity, purchase price and sale price.":
-    "बदलाव तुरंत सेव होते हैं। सार्वजनिक पृष्ठ पर स्टॉक की स्थिति, मात्रा, खरीद मूल्य और बिक्री मूल्य दिखते हैं।",
-  "Changes are saved immediately. The public page shows stock status and quantity. Inside a hospital? Turn on prices in Pharmacy profile, under Drug licence.":
-    "बदलाव तुरंत सेव होते हैं। सार्वजनिक पृष्ठ पर स्टॉक की स्थिति और मात्रा दिखती है। अस्पताल के अंदर हैं? फ़ार्मेसी प्रोफ़ाइल में ड्रग लाइसेंस के नीचे मूल्य चालू करें।",
   "Remove this medicine?": "यह दवा हटाएँ?",
   "It will disappear from your public stock list straight away. This cannot be undone.":
     "यह आपकी सार्वजनिक स्टॉक सूची से तुरंत हट जाएगी। इसे वापस नहीं लाया जा सकता।",

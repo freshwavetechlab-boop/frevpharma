@@ -66,7 +66,6 @@ const summaryStyles: Record<
   },
 };
 
-/** "unpriced" lists what a hospital pharmacy still has to fill in. */
 type StatusFilter = "all" | "unpriced" | StockStatus;
 
 export function StockManager() {
@@ -110,7 +109,7 @@ export function StockManager() {
       const matchesStatus =
         statusFilter === "all" ||
         (statusFilter === "unpriced"
-          ? !isPriceListed(medicine)
+          ? !isPriceListed(medicine, pharmacy)
           : medicine.status === statusFilter);
       const haystack = [
         medicine.name,
@@ -329,7 +328,7 @@ export function StockManager() {
                   {t(STATUS_META[status].label)}
                 </option>
               ))}
-              {pharmacy.inHospital ? (
+              {(pharmacy.showPurchasePrice || pharmacy.showSalePrice) ? (
                 <option value="unpriced">{t("Price details missing")}</option>
               ) : null}
             </select>
@@ -412,20 +411,20 @@ export function StockManager() {
                         <p className="mt-0.5 break-words text-[12px] leading-5 text-brand-950/50">
                           {medicine.genericName}
                         </p>
-                        {pharmacy.inHospital ? (
+                        {(pharmacy.showPurchasePrice || pharmacy.showSalePrice) ? (
                           <p
                             className={cn(
                               "mt-1 text-[12px] font-semibold leading-5 tabular-nums",
-                              isPriceListed(medicine)
+                              isPriceListed(medicine, pharmacy)
                                 ? "text-brand-950/70"
                                 : "text-amber-800",
                             )}
                           >
                             {[
-                              medicine.purchasePrice == null
+                              !pharmacy.showPurchasePrice ? "" : medicine.purchasePrice == null
                                 ? t("Purchase price missing")
                                 : t("Purchase {price}", { price: formatPrice(medicine.purchasePrice) }),
-                              medicine.salePrice == null
+                              !pharmacy.showSalePrice ? "" : medicine.salePrice == null
                                 ? t("Sale price missing")
                                 : t("Sale {price}", { price: formatPrice(medicine.salePrice) }),
                               medicine.manufacturer.trim()
@@ -575,9 +574,7 @@ export function StockManager() {
 
         <div className="border-t border-brand-950/8 bg-paper-50/60 px-4 py-4 sm:px-6">
           <p className="text-[11.5px] leading-5 text-brand-950/45">
-            {pharmacy.inHospital
-              ? t("Changes are saved immediately. The public page shows stock status, quantity, purchase price and sale price.")
-              : t("Changes are saved immediately. The public page shows stock status and quantity. Inside a hospital? Turn on prices in Pharmacy profile, under Drug licence.")}
+            {t("Changes are saved immediately. Choose which prices are public in Pharmacy profile.")}
           </p>
         </div>
       </section>
@@ -585,7 +582,7 @@ export function StockManager() {
       <MedicineFormModal
         open={formOpen}
         medicine={editing}
-        showPrices={pharmacy.inHospital}
+        publicPrices={(pharmacy.showPurchasePrice || pharmacy.showSalePrice)}
         onClose={closeForm}
         onSubmit={handleSubmit}
       />

@@ -48,6 +48,7 @@ test("prices", () => {
 test("the checklist flags what an inspection would", () => {
   const medicine = { manufacturer: "Cipla", purchasePrice: 0, salePrice: 5 };
   const site = {
+    showPurchasePrice: true, showSalePrice: true,
     licenceNumber: "1", licenceHolder: "A", licenceValidUntil: "2020-01-01",
     addressLine1: "1", city: "L", state: "UP", pincode: "",
     pharmacistName: "B", pharmacistRegistrationNumber: "2", pharmacistPhotoUrl: "",

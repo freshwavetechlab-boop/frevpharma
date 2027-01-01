@@ -100,6 +100,8 @@ function mergeProfilePatch(current: Pharmacy, patch: Partial<Pharmacy>): Pharmac
     name: patch.name ?? current.name,
     licenceType: patch.licenceType ?? current.licenceType,
     inHospital: patch.inHospital ?? current.inHospital,
+    showPurchasePrice: patch.showPurchasePrice ?? current.showPurchasePrice,
+    showSalePrice: patch.showSalePrice ?? current.showSalePrice,
     licenceNumber: patch.licenceNumber ?? current.licenceNumber,
     licenceHolder: patch.licenceHolder ?? current.licenceHolder,
     licenceValidUntil: patch.licenceValidUntil ?? current.licenceValidUntil,

@@ -923,7 +923,7 @@ function UnavailableState({
             href={`/${slug}/admin`}
             className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-brand-950/10 bg-paper-50 px-5 text-sm font-extrabold text-brand-900 transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           >
-            {t("Owner login")}
+            {t("Login")}
             <ArrowRight className="size-4" />
           </Link>
         </div>

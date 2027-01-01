@@ -169,7 +169,6 @@ function findColumns(row: unknown[]) {
 export function readStockTable(
   table: unknown[][],
   current: Medicine[],
-  showPrices: boolean,
   t: Translate = fillTemplate,
 ): StockFile {
   // Billing software often puts the shop name above the headings.
@@ -268,9 +267,8 @@ export function readStockTable(
       return;
     }
 
-    // Prices are public, so a shop outside a hospital never uploads them.
-    const purchasePrice = showPrices ? parsePrice(valueOf("purchasePrice")) : null;
-    const salePrice = showPrices ? parsePrice(valueOf("salePrice")) : null;
+    const purchasePrice = parsePrice(valueOf("purchasePrice"));
+    const salePrice = parsePrice(valueOf("salePrice"));
     if (Number.isNaN(purchasePrice) || Number.isNaN(salePrice)) {
       errors.push(t("Row {row}: a price for {name} is not a valid amount.", { row: rowNumber, name }));
       return;
@@ -318,7 +316,7 @@ const STATUS_TEXT: Record<StockStatus, string> = {
 };
 
 /** The sheet owners download, edit and upload again. */
-export function toStockTable(medicines: MedicineInput[], showPrices: boolean) {
+export function toStockTable(medicines: MedicineInput[]) {
   return [
     [
       "Name",
@@ -329,7 +327,7 @@ export function toStockTable(medicines: MedicineInput[], showPrices: boolean) {
       "Status",
       "Quantity (packs)",
       "Prescription required",
-      ...(showPrices ? ["Purchase price", "Sale price"] : []),
+      "Purchase price", "Sale price",
     ],
     ...medicines.map((item) => [
       item.name,
@@ -340,7 +338,7 @@ export function toStockTable(medicines: MedicineInput[], showPrices: boolean) {
       STATUS_TEXT[item.status],
       item.quantity,
       YES_NO[`${item.prescriptionRequired}`],
-      ...(showPrices ? [item.purchasePrice ?? null, item.salePrice ?? null] : []),
+      item.purchasePrice ?? null, item.salePrice ?? null,
     ]),
   ];
 }

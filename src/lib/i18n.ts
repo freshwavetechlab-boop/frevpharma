@@ -71,7 +71,7 @@ export interface Dictionary {
 const en: Dictionary = {
   demoBar:
     "Demo listing — sample data for illustration. Not an official government page.",
-  ownerLogin: "Owner login",
+  ownerLogin: "Login",
   publicPageLabel: "Public information page",
   eyebrow: "Retail pharmacy",
   hospitalEyebrow: "Hospital pharmacy",
@@ -113,7 +113,7 @@ const en: Dictionary = {
   salePrice: "Sale price",
   priceMissing: "Not added",
   priceNote:
-    "Prices are per pack. Purchase price is what the pharmacy pays; sale price is what the patient pays.",
+    "Prices are per pack.",
   visitEyebrow: "Visit the pharmacy",
   visitTitle: "Find us at the counter",
   addressLabel: "Address",
@@ -157,7 +157,7 @@ const en: Dictionary = {
 const hi: Dictionary = {
   demoBar:
     "डेमो लिस्टिंग — केवल उदाहरण के लिए नमूना डेटा। यह आधिकारिक सरकारी पृष्ठ नहीं है।",
-  ownerLogin: "मालिक लॉगिन",
+  ownerLogin: "लॉगिन",
   publicPageLabel: "सार्वजनिक जानकारी पृष्ठ",
   eyebrow: "रिटेल फार्मेसी",
   hospitalEyebrow: "अस्पताल फ़ार्मेसी",
@@ -199,7 +199,7 @@ const hi: Dictionary = {
   salePrice: "बिक्री मूल्य",
   priceMissing: "दर्ज नहीं",
   priceNote:
-    "मूल्य प्रति पैक हैं। खरीद मूल्य वह है जो फ़ार्मेसी चुकाती है; बिक्री मूल्य वह है जो मरीज़ चुकाता है।",
+    "मूल्य प्रति पैक हैं।",
   visitEyebrow: "फ़ार्मेसी पर आएँ",
   visitTitle: "काउंटर पर हमें खोजें",
   addressLabel: "पता",

@@ -48,11 +48,10 @@ async function readTable(file: File): Promise<unknown[][]> {
   return readSheet(file);
 }
 
-async function downloadStock({ medicines, inHospital, slug }: Pharmacy) {
+async function downloadStock({ medicines, slug }: Pharmacy) {
   const { default: writeExcelFile } = await import("write-excel-file/browser");
   const [headings, ...rows] = toStockTable(
     medicines.length ? medicines : [EXAMPLE],
-    inHospital,
   );
   await writeExcelFile(
     [
@@ -99,7 +98,6 @@ function StockImportDialog({
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
 
-  const showPrices = pharmacy.inHospital;
   const previewRows = parsed?.rows.slice(0, 5) ?? [];
   const updateCount = parsed?.rows.filter((row) => row.id).length ?? 0;
   const newCount = (parsed?.rows.length ?? 0) - updateCount;
@@ -127,7 +125,7 @@ function StockImportDialog({
 
     try {
       setParsed(
-        readStockTable(await readTable(file), pharmacy.medicines, showPrices, t),
+        readStockTable(await readTable(file), pharmacy.medicines, t),
       );
     } catch {
       setFileError(
@@ -235,9 +233,7 @@ function StockImportDialog({
                     : t("Download the Excel file. It has one example row to replace.")}
                 </li>
                 <li>
-                  {showPrices
-                    ? t("Change status, quantity or prices, and add new medicines at the bottom.")
-                    : t("Change status or quantity, and add new medicines at the bottom.")}
+                  {t("Change status, quantity or prices, and add new medicines at the bottom.")}
                 </li>
                 <li>{t("Upload it here. Blank cells keep what you already have.")}</li>
               </ol>
@@ -389,12 +385,8 @@ function StockImportDialog({
                         <th className="px-3.5 py-2.5">{t("Medicine")}</th>
                         <th className="px-3.5 py-2.5">{t("Salt")}</th>
                         <th className="px-3.5 py-2.5">{t("Pack")}</th>
-                        {showPrices ? (
-                          <>
-                            <th className="px-3.5 py-2.5">{t("Purchase")}</th>
-                            <th className="px-3.5 py-2.5">{t("Sale")}</th>
-                          </>
-                        ) : null}
+                        <th className="px-3.5 py-2.5">{t("Purchase")}</th>
+                        <th className="px-3.5 py-2.5">{t("Sale")}</th>
                         <th className="px-3.5 py-2.5">{t("Quantity")}</th>
                         <th className="px-3.5 py-2.5">{t("Status")}</th>
                       </tr>
@@ -416,18 +408,16 @@ function StockImportDialog({
                           <td className="px-3.5 py-3 text-brand-950/55">
                             {row.packSize}
                           </td>
-                          {showPrices
-                            ? [row.purchasePrice, row.salePrice].map(
-                                (price, column) => (
-                                  <td
-                                    key={column}
-                                    className="px-3.5 py-3 tabular-nums text-brand-950/70"
-                                  >
-                                    {price == null ? t("Missing") : formatPrice(price)}
-                                  </td>
-                                ),
-                              )
-                            : null}
+                          {[row.purchasePrice, row.salePrice].map(
+                            (price, column) => (
+                              <td
+                                key={column}
+                                className="px-3.5 py-3 tabular-nums text-brand-950/70"
+                              >
+                                {price == null ? t("Missing") : formatPrice(price)}
+                              </td>
+                            ),
+                          )}
                           <td className="px-3.5 py-3 tabular-nums text-brand-950/70">
                             {row.quantity?.toLocaleString("en-IN") ?? "—"}
                           </td>

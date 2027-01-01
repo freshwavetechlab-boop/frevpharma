@@ -41,7 +41,7 @@ export default function Home() {
           <div className="flex w-full items-center justify-between gap-2.5 sm:w-auto">
             <LanguageToggle />
             <Link href="/admin" className={secondaryButton}>
-              <T>Owner login</T>
+              <T>Login</T>
             </Link>
           </div>
         </div>

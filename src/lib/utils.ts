@@ -144,12 +144,11 @@ export function formatPrice(price: number) {
   }).format(price);
 }
 
-/** A hospital price list needs the maker and both prices for every medicine. */
-export function isPriceListed(medicine: Medicine) {
+export function isPriceListed(medicine: Medicine, pharmacy: Pharmacy) {
   return (
     medicine.manufacturer.trim() !== "" &&
-    medicine.purchasePrice != null &&
-    medicine.salePrice != null
+    (!pharmacy.showPurchasePrice || medicine.purchasePrice != null) &&
+    (!pharmacy.showSalePrice || medicine.salePrice != null)
   );
 }
 
@@ -214,7 +213,7 @@ export function getPageChecks(pharmacy: Pharmacy) {
     stock:
       pharmacy.medicines.length > 0 &&
       !getStockUpdateInfo(pharmacy.stockUpdatedAt).isDue,
-    unpriced: pharmacy.medicines.filter((item) => !isPriceListed(item)).length,
+    unpriced: pharmacy.medicines.filter((item) => !isPriceListed(item, pharmacy)).length,
     published: pharmacy.isPublished && !pharmacy.paused,
   };
 }

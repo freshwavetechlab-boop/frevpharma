@@ -36,6 +36,8 @@ type ProfileFormState = Pick<
   | "name"
   | "licenceType"
   | "inHospital"
+  | "showPurchasePrice"
+  | "showSalePrice"
   | "licenceNumber"
   | "licenceHolder"
   | "licenceValidUntil"
@@ -70,6 +72,8 @@ function toFormState(pharmacy: Pharmacy): ProfileFormState {
     name: pharmacy.name,
     licenceType: pharmacy.licenceType || LICENCE_TYPES[0],
     inHospital: pharmacy.inHospital,
+    showPurchasePrice: pharmacy.showPurchasePrice,
+    showSalePrice: pharmacy.showSalePrice,
     licenceNumber: pharmacy.licenceNumber,
     licenceHolder: pharmacy.licenceHolder,
     licenceValidUntil: pharmacy.licenceValidUntil,
@@ -648,10 +652,27 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
                 {t("This pharmacy is inside a hospital")}
               </span>
               <span className="mt-1 block text-[13px] leading-5 text-brand-950/65">
-                {t("Adds purchase price and sale price to your stock. Both are shown publicly on your website.")}
+                {t("This only changes the pharmacy type shown on your website.")}
               </span>
             </span>
           </label>
+          <fieldset className="mt-5 space-y-3">
+            <legend className="text-sm font-extrabold text-brand-950">{t("Public prices")}</legend>
+            <p className="text-sm text-brand-950/70">
+              {t("Choose which prices visitors see. Hidden prices stay in your inventory.")}
+            </p>
+            {(["showPurchasePrice", "showSalePrice"] as const).map((key) => (
+              <label key={key} className="flex cursor-pointer items-center gap-3 text-sm font-bold">
+                <input
+                  type="checkbox"
+                  checked={form[key]}
+                  onChange={(event) => update(key, event.target.checked)}
+                  className="size-5 shrink-0 accent-brand-700"
+                />
+                {key === "showPurchasePrice" ? t("Show purchase price") : t("Show selling price")}
+              </label>
+            ))}
+          </fieldset>
           {user ? (
             <div className="mt-5 border-t border-brand-950/8 pt-5">
               <h3 className="text-sm font-extrabold text-brand-950">
