@@ -13,7 +13,9 @@ import {
   Copy,
   ExternalLink,
   Globe,
+  IndianRupee,
   ListChecks,
+  MapPin,
   Pill,
   ShieldCheck,
   UserRoundCheck,
@@ -156,8 +158,6 @@ export function OverviewScreen() {
   const counts = getCounts(pharmacy.medicines);
   const updateInfo = getStockUpdateInfo(pharmacy.stockUpdatedAt);
   const checks = getPageChecks(pharmacy);
-  const checkList = [checks.licence, checks.pharmacist, checks.stock, checks.published];
-  const completeCount = checkList.filter(Boolean).length;
   const weekProgress = updateInfo.progress;
   const today = new Date();
 
@@ -182,12 +182,23 @@ export function OverviewScreen() {
   const checklist = [
     {
       label: "Drug licence details",
-      helper: checks.licence
-        ? pharmacy.licenceNumber
-        : "Add licence number and holder",
-      done: checks.licence,
+      helper: !checks.licence
+        ? "Add licence number and holder"
+        : checks.licenceExpired
+          ? "The validity date on your page has passed"
+          : pharmacy.licenceNumber,
+      done: checks.licence && !checks.licenceExpired,
       href: "/admin/profile",
       icon: ShieldCheck,
+    },
+    {
+      label: "Shop address",
+      helper: checks.address
+        ? `${pharmacy.city}, ${pharmacy.pincode}`
+        : "Add street, city, state and PIN code",
+      done: checks.address,
+      href: "/admin/profile",
+      icon: MapPin,
     },
     {
       label: "Registered pharmacist",
@@ -201,22 +212,41 @@ export function OverviewScreen() {
     {
       label: "Weekly medicine stock",
       helper: checks.stock
-        ? `${pharmacy.medicines.length} medicines listed`
-        : "Add your first medicine",
+        ? `${pharmacy.medicines.length} medicines, updated this week`
+        : pharmacy.medicines.length
+          ? "Not updated for 7 days or more"
+          : "Add your first medicine",
       done: checks.stock,
       href: "/admin/stock",
       icon: Pill,
     },
+    ...(pharmacy.inHospital
+      ? [
+          {
+            label: "Purchase and sale prices",
+            helper: checks.unpriced
+              ? `${checks.unpriced} medicine${checks.unpriced === 1 ? " needs" : "s need"} a price or manufacturer`
+              : "Shown for every medicine",
+            done: pharmacy.medicines.length > 0 && checks.unpriced === 0,
+            href: "/admin/stock",
+            icon: IndianRupee,
+          },
+        ]
+      : []),
     {
       label: "Public page status",
       helper: checks.published
-        ? "Visible to customers"
-        : "Hidden — publish from profile",
+        ? "Anyone can open it without a login"
+        : pharmacy.paused
+          ? "Paused by FrevoPharma. Please contact us"
+          : "Hidden — publish from profile",
       done: checks.published,
       href: "/admin/profile",
       icon: Globe,
     },
   ];
+
+  const completeCount = checklist.filter((item) => item.done).length;
 
   const live = pharmacy.isPublished && !pharmacy.paused;
 
@@ -532,23 +562,23 @@ export function OverviewScreen() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <CardHeader
             icon={<ListChecks className="size-5 text-brand-700" />}
-            title="Public page checklist"
-            subtitle="What customers can see on your page right now."
+            title="Inspection checklist"
+            subtitle="Details a drug inspector can check on your page. Keep the QR poster at your counter too."
           />
           <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-brand-50 px-3 py-1.5 text-[11px] font-extrabold text-brand-700 ring-1 ring-inset ring-brand-600/10">
             <CheckCircle2 className="size-3.5" />
-            {completeCount} of {checkList.length} ready
+            {completeCount} of {checklist.length} ready
           </span>
         </div>
 
         <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-brand-950/6">
           <div
             className="h-full rounded-full bg-brand-500 transition-all"
-            style={{ width: `${(completeCount / checkList.length) * 100}%` }}
+            style={{ width: `${(completeCount / checklist.length) * 100}%` }}
           />
         </div>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {checklist.map((item) => {
             const Icon = item.icon;
             const content = (

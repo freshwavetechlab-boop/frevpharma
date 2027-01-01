@@ -87,6 +87,8 @@ function cleanMedicineInput(input: MedicineInput): MedicineInput {
     category: input.category,
     status: input.status,
     prescriptionRequired: Boolean(input.prescriptionRequired),
+    purchasePrice: input.purchasePrice,
+    salePrice: input.salePrice,
   };
 }
 
@@ -95,6 +97,7 @@ function mergeProfilePatch(current: Pharmacy, patch: Partial<Pharmacy>): Pharmac
     ...current,
     name: patch.name ?? current.name,
     licenceType: patch.licenceType ?? current.licenceType,
+    inHospital: patch.inHospital ?? current.inHospital,
     licenceNumber: patch.licenceNumber ?? current.licenceNumber,
     licenceHolder: patch.licenceHolder ?? current.licenceHolder,
     licenceValidUntil: patch.licenceValidUntil ?? current.licenceValidUntil,

@@ -7,6 +7,7 @@ export interface Dictionary {
   ownerLogin: string;
   publicPageLabel: string;
   eyebrow: string;
+  hospitalEyebrow: string;
   viewStock: string;
   callPharmacy: string;
   qrEyebrow: string;
@@ -39,6 +40,10 @@ export interface Dictionary {
   packLabel: string;
   rxRequired: string;
   stockFootnote: string;
+  purchasePrice: string;
+  salePrice: string;
+  priceMissing: string;
+  priceNote: string;
   visitEyebrow: string;
   visitTitle: string;
   addressLabel: string;
@@ -68,6 +73,7 @@ const en: Dictionary = {
   ownerLogin: "Owner login",
   publicPageLabel: "Public information page",
   eyebrow: "Retail pharmacy",
+  hospitalEyebrow: "Hospital pharmacy",
   viewStock: "View medicine stock",
   callPharmacy: "Call pharmacy",
   qrEyebrow: "At the billing counter",
@@ -102,6 +108,11 @@ const en: Dictionary = {
   rxRequired: "Prescription required",
   stockFootnote:
     "Availability is indicative and may change during the day.",
+  purchasePrice: "Purchase price",
+  salePrice: "Sale price",
+  priceMissing: "Not added",
+  priceNote:
+    "Prices are per pack. Purchase price is what the pharmacy pays; sale price is what the patient pays.",
   visitEyebrow: "Visit the pharmacy",
   visitTitle: "Find us at the counter",
   addressLabel: "Address",
@@ -116,7 +127,7 @@ const en: Dictionary = {
   footerInfo:
     "This is a public information page for {name}. Prescription medicines are dispensed only against a valid prescription.",
   footerDemo:
-    "Demo listing: the pharmacy name, licence number, registration number, photo and stock are sample data for illustration.",
+    "Demo listing: the pharmacy name, licence number, registration number, photo, stock and prices are sample data for illustration.",
   footerRights:
     "Product names and manufacturer names belong to their respective owners.",
   footerSource: "Information provided by the pharmacy.",
@@ -149,6 +160,7 @@ const hi: Dictionary = {
   ownerLogin: "मालिक लॉगिन",
   publicPageLabel: "सार्वजनिक जानकारी पृष्ठ",
   eyebrow: "रिटेल फार्मेसी",
+  hospitalEyebrow: "अस्पताल फ़ार्मेसी",
   viewStock: "दवाओं का स्टॉक देखें",
   callPharmacy: "फ़ार्मेसी पर कॉल करें",
   qrEyebrow: "बिलिंग काउंटर पर",
@@ -183,6 +195,11 @@ const hi: Dictionary = {
   rxRequired: "पर्चा आवश्यक",
   stockFootnote:
     "उपलब्धता सांकेतिक है और दिन में बदल सकती है।",
+  purchasePrice: "खरीद मूल्य",
+  salePrice: "बिक्री मूल्य",
+  priceMissing: "दर्ज नहीं",
+  priceNote:
+    "मूल्य प्रति पैक हैं। खरीद मूल्य वह है जो फ़ार्मेसी चुकाती है; बिक्री मूल्य वह है जो मरीज़ चुकाता है।",
   visitEyebrow: "फ़ार्मेसी पर आएँ",
   visitTitle: "काउंटर पर हमें खोजें",
   addressLabel: "पता",
@@ -197,7 +214,7 @@ const hi: Dictionary = {
   footerInfo:
     "यह {name} का सार्वजनिक जानकारी पृष्ठ है। पर्चे वाली दवाएँ केवल वैध पर्चे पर दी जाती हैं।",
   footerDemo:
-    "डेमो लिस्टिंग: फ़ार्मेसी का नाम, लाइसेंस नंबर, पंजीकरण संख्या, फ़ोटो और स्टॉक केवल उदाहरण के लिए नमूना डेटा हैं।",
+    "डेमो लिस्टिंग: फ़ार्मेसी का नाम, लाइसेंस नंबर, पंजीकरण संख्या, फ़ोटो, स्टॉक और मूल्य केवल उदाहरण के लिए नमूना डेटा हैं।",
   footerRights:
     "उत्पाद और निर्माता के नाम उनके संबंधित स्वामियों के हैं।",
   footerSource: "जानकारी फ़ार्मेसी द्वारा दी गई है।",

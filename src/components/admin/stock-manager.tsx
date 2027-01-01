@@ -25,7 +25,13 @@ import {
   STOCK_STATUSES,
 } from "@/lib/constants";
 import type { Medicine, MedicineInput, StockStatus } from "@/lib/types";
-import { cn, formatDate, getCounts } from "@/lib/utils";
+import {
+  cn,
+  formatDate,
+  formatPrice,
+  getCounts,
+  isPriceListed,
+} from "@/lib/utils";
 import { CsvImportModal } from "./csv-import-modal";
 import { MedicineFormModal } from "./medicine-form-modal";
 
@@ -63,13 +69,16 @@ const summaryStyles: Record<
   },
 };
 
+/** "unpriced" lists what a hospital pharmacy still has to fill in. */
+type StatusFilter = "all" | "unpriced" | StockStatus;
+
 export function StockManager() {
   const { pharmacy, saveMedicine, deleteMedicine, importMedicines } = useApp();
   const { toast } = useToast();
 
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
-  const [statusFilter, setStatusFilter] = useState<"all" | StockStatus>("all");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Medicine | null>(null);
@@ -101,7 +110,10 @@ export function StockManager() {
       const matchesCategory =
         categoryFilter === "All" || medicine.category === categoryFilter;
       const matchesStatus =
-        statusFilter === "all" || medicine.status === statusFilter;
+        statusFilter === "all" ||
+        (statusFilter === "unpriced"
+          ? !isPriceListed(medicine)
+          : medicine.status === statusFilter);
       const haystack = [
         medicine.name,
         medicine.genericName,
@@ -308,7 +320,7 @@ export function StockManager() {
             <select
               value={statusFilter}
               onChange={(event) =>
-                setStatusFilter(event.target.value as "all" | StockStatus)
+                setStatusFilter(event.target.value as StatusFilter)
               }
               aria-label="Filter by stock status"
               style={selectStyle}
@@ -320,6 +332,9 @@ export function StockManager() {
                   {STATUS_META[status].label}
                 </option>
               ))}
+              {pharmacy.inHospital ? (
+                <option value="unpriced">Price details missing</option>
+              ) : null}
             </select>
           </div>
 
@@ -394,6 +409,30 @@ export function StockManager() {
                         <p className="mt-0.5 break-words text-[12px] leading-5 text-brand-950/50">
                           {medicine.genericName}
                         </p>
+                        {pharmacy.inHospital ? (
+                          <p
+                            className={cn(
+                              "mt-1 text-[12px] font-semibold leading-5 tabular-nums",
+                              isPriceListed(medicine)
+                                ? "text-brand-950/70"
+                                : "text-amber-800",
+                            )}
+                          >
+                            {[
+                              medicine.purchasePrice == null
+                                ? "Purchase price missing"
+                                : `Purchase ${formatPrice(medicine.purchasePrice)}`,
+                              medicine.salePrice == null
+                                ? "Sale price missing"
+                                : `Sale ${formatPrice(medicine.salePrice)}`,
+                              medicine.manufacturer.trim()
+                                ? ""
+                                : "Manufacturer missing",
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </p>
+                        ) : null}
                         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold text-brand-950/45 xl:hidden">
                           <span className="rounded-md bg-paper-100 px-2 py-0.5 text-brand-950/65">
                             {medicine.category}
@@ -533,8 +572,9 @@ export function StockManager() {
 
         <div className="border-t border-brand-950/8 bg-paper-50/60 px-4 py-4 sm:px-6">
           <p className="text-[11.5px] leading-5 text-brand-950/45">
-            Changes are saved immediately. The public page shows stock status
-            only.
+            {pharmacy.inHospital
+              ? "Changes are saved immediately. The public page shows stock status, purchase price and sale price."
+              : "Changes are saved immediately. The public page shows stock status only. Inside a hospital? Turn on prices in Pharmacy profile, under Drug licence."}
           </p>
         </div>
       </section>
@@ -542,12 +582,14 @@ export function StockManager() {
       <MedicineFormModal
         open={formOpen}
         medicine={editing}
+        showPrices={pharmacy.inHospital}
         onClose={closeForm}
         onSubmit={handleSubmit}
       />
 
       <CsvImportModal
         open={importOpen}
+        showPrices={pharmacy.inHospital}
         onClose={() => setImportOpen(false)}
         onImport={handleImport}
       />

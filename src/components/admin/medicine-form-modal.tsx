@@ -6,7 +6,7 @@ import { Modal } from "@/components/ui/modal";
 import { Spinner } from "@/components/ui/loader";
 import { CATEGORIES, STATUS_META, STOCK_STATUSES } from "@/lib/constants";
 import type { Medicine, MedicineInput, StockStatus } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, parsePrice } from "@/lib/utils";
 
 const inputClass =
   "h-11 w-full rounded-xl border border-brand-950/10 bg-paper-50/60 px-3.5 text-sm font-semibold text-brand-950 placeholder:font-medium placeholder:text-brand-950/30 transition focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/10";
@@ -21,6 +21,8 @@ interface FormState {
   category: string;
   status: StockStatus;
   prescriptionRequired: boolean;
+  purchasePrice: string;
+  salePrice: string;
 }
 
 const emptyForm: FormState = {
@@ -31,11 +33,14 @@ const emptyForm: FormState = {
   category: "Fever & Pain",
   status: "in_stock",
   prescriptionRequired: false,
+  purchasePrice: "",
+  salePrice: "",
 };
 
 interface MedicineFormModalProps {
   open: boolean;
   medicine: Medicine | null;
+  showPrices: boolean;
   onClose: () => void;
   onSubmit: (input: MedicineInput, id?: string) => Promise<void>;
 }
@@ -50,6 +55,8 @@ function formStateFromMedicine(medicine: Medicine | null): FormState {
     category: medicine.category || "Fever & Pain",
     status: medicine.status,
     prescriptionRequired: medicine.prescriptionRequired,
+    purchasePrice: String(medicine.purchasePrice ?? ""),
+    salePrice: String(medicine.salePrice ?? ""),
   };
 }
 
@@ -60,17 +67,24 @@ function formStateFromMedicine(medicine: Medicine | null): FormState {
 export function MedicineFormModal({
   open,
   medicine,
+  showPrices,
   onClose,
   onSubmit,
 }: MedicineFormModalProps) {
   if (!open) return null;
   return (
-    <MedicineFormDialog medicine={medicine} onClose={onClose} onSubmit={onSubmit} />
+    <MedicineFormDialog
+      medicine={medicine}
+      showPrices={showPrices}
+      onClose={onClose}
+      onSubmit={onSubmit}
+    />
   );
 }
 
 function MedicineFormDialog({
   medicine,
+  showPrices,
   onClose,
   onSubmit,
 }: Omit<MedicineFormModalProps, "open">) {
@@ -108,6 +122,14 @@ function MedicineFormDialog({
       nextErrors.packSize = "Enter the pack size, e.g. 15 tablets.";
     }
     if (!form.category.trim()) nextErrors.category = "Choose a category.";
+    const purchasePrice = parsePrice(form.purchasePrice);
+    const salePrice = parsePrice(form.salePrice);
+    if (Number.isNaN(purchasePrice)) {
+      nextErrors.purchasePrice = "Enter an amount in rupees, e.g. 24.50.";
+    }
+    if (Number.isNaN(salePrice)) {
+      nextErrors.salePrice = "Enter an amount in rupees, e.g. 32.";
+    }
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
@@ -125,6 +147,8 @@ function MedicineFormDialog({
           category: form.category,
           status: form.status,
           prescriptionRequired: form.prescriptionRequired,
+          purchasePrice,
+          salePrice,
         },
         medicine?.id,
       );
@@ -272,7 +296,9 @@ function MedicineFormDialog({
           <div>
             <label htmlFor="medicine-manufacturer" className={labelClass}>
               Manufacturer{" "}
-              <span className="font-semibold text-brand-950/35">(optional)</span>
+              {showPrices ? null : (
+                <span className="font-semibold text-brand-950/35">(optional)</span>
+              )}
             </label>
             <input
               id="medicine-manufacturer"
@@ -309,6 +335,68 @@ function MedicineFormDialog({
             </select>
           </div>
         </div>
+
+        {showPrices ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="medicine-purchasePrice" className={labelClass}>
+                Purchase price per pack (₹)
+              </label>
+              <input
+                id="medicine-purchasePrice"
+                type="text"
+                inputMode="decimal"
+                value={form.purchasePrice}
+                onChange={(event) => update("purchasePrice", event.target.value)}
+                placeholder="e.g. 24.50"
+                autoComplete="off"
+                aria-invalid={Boolean(errors.purchasePrice)}
+                className={cn(
+                  inputClass,
+                  errors.purchasePrice && "border-rose-400 bg-rose-50/40",
+                )}
+              />
+              {errors.purchasePrice ? (
+                <p className="mt-1.5 text-[11.5px] font-semibold text-rose-600">
+                  {errors.purchasePrice}
+                </p>
+              ) : (
+                <p className="mt-1.5 text-[11px] leading-4 text-brand-950/60">
+                  What your pharmacy pays (PTR).
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="medicine-salePrice" className={labelClass}>
+                Sale price per pack (₹)
+              </label>
+              <input
+                id="medicine-salePrice"
+                type="text"
+                inputMode="decimal"
+                value={form.salePrice}
+                onChange={(event) => update("salePrice", event.target.value)}
+                placeholder="e.g. 32"
+                autoComplete="off"
+                aria-invalid={Boolean(errors.salePrice)}
+                className={cn(
+                  inputClass,
+                  errors.salePrice && "border-rose-400 bg-rose-50/40",
+                )}
+              />
+              {errors.salePrice ? (
+                <p className="mt-1.5 text-[11.5px] font-semibold text-rose-600">
+                  {errors.salePrice}
+                </p>
+              ) : (
+                <p className="mt-1.5 text-[11px] leading-4 text-brand-950/60">
+                  What the patient pays (PTC).
+                </p>
+              )}
+            </div>
+          </div>
+        ) : null}
 
         <div>
           <p className={labelClass}>

@@ -15,7 +15,7 @@ import {
   type Language,
 } from "@/lib/i18n";
 import type { Medicine, Pharmacy } from "@/lib/types";
-import { cn, formatDate } from "@/lib/utils";
+import { cn, formatDate, formatPrice } from "@/lib/utils";
 
 const statusIconStyles: Record<Medicine["status"], string> = {
   in_stock: "bg-emerald-50 text-emerald-600",
@@ -297,10 +297,28 @@ export function MedicineBrowser({
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center pl-[54px] sm:pl-0">
+                    <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 pl-[54px] sm:pl-0">
+                      {pharmacy.inHospital ? (
+                        <dl className="flex gap-6 sm:text-right">
+                          {[
+                            [t.purchasePrice, medicine.purchasePrice] as const,
+                            [t.salePrice, medicine.salePrice] as const,
+                          ].map(([label, price]) => (
+                            <div key={label} className="sm:w-24">
+                              <dt className="text-[11.5px] font-semibold text-brand-950/60">
+                                {label}
+                              </dt>
+                              <dd className="mt-0.5 text-[14px] font-extrabold tabular-nums text-brand-950">
+                                {price == null ? t.priceMissing : formatPrice(price)}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      ) : null}
                       <span
                         className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-extrabold",
+                          "inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-extrabold",
+                          pharmacy.inHospital && "sm:min-w-28",
                           statusMeta.badge,
                         )}
                       >
@@ -343,6 +361,7 @@ export function MedicineBrowser({
 
         <div className="border-t border-brand-950/8 bg-paper-50/60 px-5 py-4 sm:px-8 lg:px-10">
           <p className="text-xs leading-5 text-brand-950/50">
+            {pharmacy.inHospital ? `${t.priceNote} ` : null}
             {t.stockFootnote}
           </p>
         </div>

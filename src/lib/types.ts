@@ -11,6 +11,9 @@ export interface Medicine {
   category: string;
   status: StockStatus;
   prescriptionRequired: boolean;
+  /** Rupees per pack; only hospital pharmacies fill these in. */
+  purchasePrice: number | null;
+  salePrice: number | null;
 }
 
 export type MedicineInput = Omit<Medicine, "id">;
@@ -31,6 +34,8 @@ export interface Pharmacy {
   slug: string;
   name: string;
   licenceType: string;
+  /** Inside a hospital: purchase and sale prices are shown publicly. */
+  inHospital: boolean;
   licenceNumber: string;
   licenceHolder: string;
   licenceValidUntil: string;

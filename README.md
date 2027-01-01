@@ -141,7 +141,9 @@ In your Supabase project open **SQL Editor** and run, in order:
    code on requests.
 5. `supabase/migrations/20270101000000_retail_licence_forms.sql` — retail
    licence is Form 20/21.
-6. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
+6. `supabase/migrations/20270102000000_hospital_prices.sql` — hospital flag,
+   purchase and sale prices.
+7. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
    (`Sharma Medical Store (Demo)`, id `00000000-0000-4000-8000-000000000001`,
    slug `demo`) and its 28 sample medicines. Re-running it is safe: existing
    rows are kept.
@@ -214,7 +216,11 @@ Addresses can't be changed after approval. Reserved addresses are listed in both
 
 Each medicine has: name, generic name / salt, manufacturer (optional), pack
 size, category, stock status (`in_stock`, `low_stock`, `out_of_stock`) and a
-"prescription required" flag. No prices are stored or shown.
+"prescription required" flag.
+
+**Hospital pharmacies** tick "This pharmacy is inside a hospital" in the
+profile. Each medicine then also has a purchase price and a sale price per
+pack, shown publicly. Other pharmacies never see or upload prices.
 
 **Add / edit** from **Stock → Add medicine** or the row's edit action.
 **Import** from **Stock → Import CSV**. The dialog has a **Download template**
@@ -242,6 +248,9 @@ Cetirizine 10 mg,Cetirizine 10 mg,XYZ Labs,10 tablets,Respiratory,low_stock,no
   "few" become `low_stock`; anything else (including empty) becomes `in_stock`.
 - `prescription_required`: `yes`, `y`, `true`, `1`, `required` or `rx` mean
   true; anything else means false.
+- `purchase_price` (or `purchase_rate`, `ptr`) and `sale_price` (or
+  `sale_rate`, `ptc`) are read for hospital pharmacies and ignored for others.
+  Blank is allowed and flagged on the dashboard; an invalid amount skips the row.
 - Files must be `.csv` and at most 1.5 MB.
 
 Every stock change refreshes the public **last updated** timestamp; the page
@@ -321,6 +330,7 @@ supabase/
   migrations/20261231000000_site_requests.sql
   migrations/20261231120000_request_location.sql
   migrations/20270101000000_retail_licence_forms.sql
+  migrations/20270102000000_hospital_prices.sql
   seed.sql
 public/
   pharmacist-demo.svg          Placeholder pharmacist photo (demo seed)
@@ -336,6 +346,6 @@ public/
 - In Supabase, no redirect URLs are needed because auth is email + password
   only. Keep the service-role key out of all `NEXT_PUBLIC_*` variables.
 - The public page is readable by anyone with the link; publish only details the
-  pharmacy is comfortable making public. Do not add customer data, prices or
+  pharmacy is comfortable making public. Do not add customer data or
   ordering features without reviewing the legal and privacy requirements that
   apply to your use case.

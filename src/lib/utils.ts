@@ -1,4 +1,5 @@
 import clsx, { type ClassValue } from "clsx";
+import { todayInIndia } from "./dates.ts";
 import type { Medicine, Pharmacy, StockStatus } from "./types";
 
 export function cn(...inputs: ClassValue[]) {
@@ -112,6 +113,35 @@ export function getCounts(medicines: Medicine[]): Record<StockStatus, number> {
   );
 }
 
+/** Rupees typed by a person or read from a CSV. Null when blank, NaN when invalid. */
+export function parsePrice(value: string) {
+  const text = value.trim().replace(/^(₹|rs\.?|inr)\s*/i, "");
+  if (!text) return null;
+  // Commas must sit where Indian or Western grouping puts them, so "12,50"
+  // is refused instead of becoming 1250.
+  if (!/^(\d+|\d{1,3}(,\d{2})*,\d{3}|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(text)) {
+    return NaN;
+  }
+  const price = Math.round(Number(text.replaceAll(",", "")) * 100) / 100;
+  return price < 10_000_000 ? price : NaN;
+}
+
+export function formatPrice(price: number) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+  }).format(price);
+}
+
+/** A hospital price list needs the maker and both prices for every medicine. */
+export function isPriceListed(medicine: Medicine) {
+  return (
+    medicine.manufacturer.trim() !== "" &&
+    medicine.purchasePrice != null &&
+    medicine.salePrice != null
+  );
+}
+
 export function getFullAddress(pharmacy: Pharmacy) {
   return [
     pharmacy.addressLine1,
@@ -156,13 +186,25 @@ export function getPageChecks(pharmacy: Pharmacy) {
     licence: Boolean(
       pharmacy.licenceNumber.trim() && pharmacy.licenceHolder.trim(),
     ),
+    licenceExpired:
+      pharmacy.licenceValidUntil !== "" &&
+      pharmacy.licenceValidUntil < todayInIndia(),
+    address: [
+      pharmacy.addressLine1,
+      pharmacy.city,
+      pharmacy.state,
+      pharmacy.pincode,
+    ].every((part) => part.trim()),
     pharmacist: Boolean(
       pharmacy.pharmacistName.trim() &&
         pharmacy.pharmacistRegistrationNumber.trim() &&
         pharmacy.pharmacistPhotoUrl,
     ),
-    stock: pharmacy.medicines.length > 0,
-    published: pharmacy.isPublished,
+    stock:
+      pharmacy.medicines.length > 0 &&
+      !getStockUpdateInfo(pharmacy.stockUpdatedAt).isDue,
+    unpriced: pharmacy.medicines.filter((item) => !isPriceListed(item)).length,
+    published: pharmacy.isPublished && !pharmacy.paused,
   };
 }
 

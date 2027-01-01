@@ -14,7 +14,7 @@ import { Modal } from "@/components/ui/modal";
 import { Spinner } from "@/components/ui/loader";
 import { CATEGORIES, STATUS_META } from "@/lib/constants";
 import type { MedicineInput, StockStatus } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, formatPrice, parsePrice } from "@/lib/utils";
 
 const MAX_FILE_BYTES = 1.5 * 1024 * 1024;
 
@@ -65,6 +65,20 @@ const COLUMN_ALIASES: Record<string, string[]> = {
     "rx",
     "rx_required",
     "schedule_h",
+  ],
+  purchasePrice: [
+    "purchase_price",
+    "purchase_rate",
+    "ptr",
+    "cost_price",
+    "cost",
+  ],
+  salePrice: [
+    "sale_price",
+    "sale_rate",
+    "selling_price",
+    "selling_rate",
+    "ptc",
   ],
 };
 
@@ -121,7 +135,7 @@ function parseCategory(value: string) {
   return matched ?? trimmed;
 }
 
-function parseStockCsv(text: string): ParsedCsv {
+function parseStockCsv(text: string, showPrices: boolean): ParsedCsv {
   const parsed = Papa.parse<Record<string, string>>(text, {
     header: true,
     skipEmptyLines: "greedy",
@@ -184,6 +198,16 @@ function parseStockCsv(text: string): ParsedCsv {
       return;
     }
 
+    // Prices are public, so a shop outside a hospital never uploads them.
+    const purchasePrice = showPrices
+      ? parsePrice(valueOf(row, "purchasePrice"))
+      : null;
+    const salePrice = showPrices ? parsePrice(valueOf(row, "salePrice")) : null;
+    if (Number.isNaN(purchasePrice) || Number.isNaN(salePrice)) {
+      errors.push(`Row ${rowNumber}: a price is not a valid amount.`);
+      return;
+    }
+
     rows.push({
       name,
       genericName,
@@ -192,6 +216,8 @@ function parseStockCsv(text: string): ParsedCsv {
       category: parseCategory(valueOf(row, "category")),
       status: parseStatus(valueOf(row, "status")),
       prescriptionRequired: parseBoolean(valueOf(row, "prescriptionRequired")),
+      purchasePrice,
+      salePrice,
     });
   });
 
@@ -202,12 +228,14 @@ function parseStockCsv(text: string): ParsedCsv {
   return { rows, errors, totalRows };
 }
 
-function downloadTemplate() {
+function downloadTemplate(showPrices: boolean) {
   const csv = [
-    "name,generic_name,manufacturer,pack_size,category,status,prescription_required",
-    "Paracetamol 500 mg,Paracetamol 500 mg,ABC Pharma,15 tablets,Fever & Pain,in_stock,no",
-    "Cetirizine 10 mg,Cetirizine 10 mg,XYZ Labs,10 tablets,Respiratory,low_stock,no",
-  ].join("\n");
+    ["name,generic_name,manufacturer,pack_size,category,status,prescription_required", "purchase_price,sale_price"],
+    ["Paracetamol 500 mg,Paracetamol 500 mg,ABC Pharma,15 tablets,Fever & Pain,in_stock,no", "12.50,16"],
+    ["Cetirizine 10 mg,Cetirizine 10 mg,XYZ Labs,10 tablets,Respiratory,low_stock,no", "14,18.50"],
+  ]
+    .map(([row, prices]) => (showPrices ? `${row},${prices}` : row))
+    .join("\n");
 
   const blob = new Blob([`\uFEFF${csv}\n`], {
     type: "text/csv;charset=utf-8;",
@@ -224,6 +252,7 @@ function downloadTemplate() {
 
 interface CsvImportProps {
   open: boolean;
+  showPrices: boolean;
   onClose: () => void;
   onImport: (rows: MedicineInput[]) => Promise<void>;
 }
@@ -232,12 +261,13 @@ interface CsvImportProps {
  * Mounts a fresh dialog every time it opens, so the selected file and
  * validation state never leak between imports.
  */
-export function CsvImportModal({ open, onClose, onImport }: CsvImportProps) {
+export function CsvImportModal({ open, ...props }: CsvImportProps) {
   if (!open) return null;
-  return <CsvImportDialog onClose={onClose} onImport={onImport} />;
+  return <CsvImportDialog {...props} />;
 }
 
 function CsvImportDialog({
+  showPrices,
   onClose,
   onImport,
 }: Omit<CsvImportProps, "open">) {
@@ -276,7 +306,7 @@ function CsvImportDialog({
         setFileError("That file is empty.");
         return;
       }
-      setParsed(parseStockCsv(text));
+      setParsed(parseStockCsv(text, showPrices));
     } catch {
       setFileError("We couldn't read that file. Save it as a CSV and try again.");
     }
@@ -395,10 +425,15 @@ function CsvImportDialog({
                 Status values: in_stock, low_stock, out_of_stock. Prescription:
                 yes or no.
               </p>
+              {showPrices ? (
+                <p className="mt-1.5 text-[12px] font-semibold leading-5 text-brand-950/70">
+                  Also add purchase_price and sale_price, in rupees per pack.
+                </p>
+              ) : null}
             </div>
             <button
               type="button"
-              onClick={downloadTemplate}
+              onClick={() => downloadTemplate(showPrices)}
               className="inline-flex h-10 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-brand-950/10 bg-white px-3.5 text-xs font-extrabold text-brand-900 shadow-sm transition hover:bg-paper-50 focus-visible:outline-2 focus-visible:outline-brand-500"
             >
               <Download className="size-4 text-brand-600" />
@@ -518,6 +553,12 @@ function CsvImportDialog({
                         <th className="px-3.5 py-2.5">Medicine</th>
                         <th className="px-3.5 py-2.5">Salt</th>
                         <th className="px-3.5 py-2.5">Pack</th>
+                        {showPrices ? (
+                          <>
+                            <th className="px-3.5 py-2.5">Purchase</th>
+                            <th className="px-3.5 py-2.5">Sale</th>
+                          </>
+                        ) : null}
                         <th className="px-3.5 py-2.5">Status</th>
                       </tr>
                     </thead>
@@ -533,6 +574,18 @@ function CsvImportDialog({
                           <td className="px-3.5 py-3 text-brand-950/55">
                             {row.packSize}
                           </td>
+                          {showPrices
+                            ? [row.purchasePrice, row.salePrice].map(
+                                (price, column) => (
+                                  <td
+                                    key={column}
+                                    className="px-3.5 py-3 tabular-nums text-brand-950/70"
+                                  >
+                                    {price == null ? "Missing" : formatPrice(price)}
+                                  </td>
+                                ),
+                              )
+                            : null}
                           <td className="px-3.5 py-3">
                             <span
                               className={cn(

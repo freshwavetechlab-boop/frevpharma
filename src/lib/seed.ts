@@ -11,6 +11,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Fever & Pain",
     status: "in_stock",
     prescriptionRequired: false,
+    purchasePrice: 24.5,
+    salePrice: 32,
   },
   {
     name: "Combiflam",
@@ -20,6 +22,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Fever & Pain",
     status: "in_stock",
     prescriptionRequired: true,
+    purchasePrice: 34,
+    salePrice: 44.5,
   },
   {
     name: "Crocin Advance 500",
@@ -29,6 +33,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Fever & Pain",
     status: "low_stock",
     prescriptionRequired: false,
+    purchasePrice: 16,
+    salePrice: 21.5,
   },
   {
     name: "Glycomet GP 1",
@@ -38,6 +44,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Diabetes Care",
     status: "in_stock",
     prescriptionRequired: true,
+    purchasePrice: 92,
+    salePrice: 121,
   },
   {
     name: "Januvia 100",
@@ -47,6 +55,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Diabetes Care",
     status: "low_stock",
     prescriptionRequired: true,
+    purchasePrice: 235,
+    salePrice: 305,
   },
   {
     name: "Lantus SoloStar",
@@ -56,6 +66,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Diabetes Care",
     status: "in_stock",
     prescriptionRequired: true,
+    purchasePrice: 590,
+    salePrice: 742,
   },
   {
     name: "Telma 40",
@@ -65,6 +77,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Heart Care",
     status: "in_stock",
     prescriptionRequired: true,
+    purchasePrice: 86,
+    salePrice: 112,
   },
   {
     name: "Rosuvas 10",
@@ -74,6 +88,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Heart Care",
     status: "in_stock",
     prescriptionRequired: true,
+    purchasePrice: 205,
+    salePrice: 268,
   },
   {
     name: "Amlopres 5",
@@ -83,6 +99,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Heart Care",
     status: "out_of_stock",
     prescriptionRequired: true,
+    purchasePrice: 32,
+    salePrice: 42,
   },
   {
     name: "Ecosprin 75",
@@ -92,6 +110,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Heart Care",
     status: "in_stock",
     prescriptionRequired: true,
+    purchasePrice: 4,
+    salePrice: 5.5,
   },
   {
     name: "Azithral 500",
@@ -101,6 +121,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Antibiotics",
     status: "in_stock",
     prescriptionRequired: true,
+    purchasePrice: 92,
+    salePrice: 119.5,
   },
   {
     name: "Augmentin 625 Duo",
@@ -110,6 +132,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Antibiotics",
     status: "low_stock",
     prescriptionRequired: true,
+    purchasePrice: 158,
+    salePrice: 204,
   },
   {
     name: "Taxim-O 200",
@@ -119,6 +143,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Antibiotics",
     status: "in_stock",
     prescriptionRequired: true,
+    purchasePrice: 84,
+    salePrice: 109,
   },
   {
     name: "Asthalin Inhaler",
@@ -128,6 +154,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Respiratory",
     status: "in_stock",
     prescriptionRequired: true,
+    purchasePrice: 118,
+    salePrice: 154,
   },
   {
     name: "Montair-LC",
@@ -137,6 +165,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Respiratory",
     status: "in_stock",
     prescriptionRequired: true,
+    purchasePrice: 168,
+    salePrice: 218,
   },
   {
     name: "Ascoril LS Syrup",
@@ -146,6 +176,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Respiratory",
     status: "low_stock",
     prescriptionRequired: true,
+    purchasePrice: 92,
+    salePrice: 120,
   },
   {
     name: "Pan 40",
@@ -155,6 +187,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Digestive Care",
     status: "in_stock",
     prescriptionRequired: true,
+    purchasePrice: 118,
+    salePrice: 153,
   },
   {
     name: "Digene Gel",
@@ -164,6 +198,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Digestive Care",
     status: "in_stock",
     prescriptionRequired: false,
+    purchasePrice: 108,
+    salePrice: 142,
   },
   {
     name: "Econorm Sachet",
@@ -173,6 +209,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Digestive Care",
     status: "out_of_stock",
     prescriptionRequired: false,
+    purchasePrice: 290,
+    salePrice: 375,
   },
   {
     name: "Becosules",
@@ -182,6 +220,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Vitamins & Supplements",
     status: "in_stock",
     prescriptionRequired: false,
+    purchasePrice: 38,
+    salePrice: 49.5,
   },
   {
     name: "Shelcal 500",
@@ -191,6 +231,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Vitamins & Supplements",
     status: "in_stock",
     prescriptionRequired: false,
+    purchasePrice: 98,
+    salePrice: 128,
   },
   {
     name: "Uprise-D3 60K",
@@ -200,6 +242,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Vitamins & Supplements",
     status: "low_stock",
     prescriptionRequired: false,
+    purchasePrice: 112,
+    salePrice: 146,
   },
   {
     name: "Calpol 250 Suspension",
@@ -209,6 +253,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Baby & Mother Care",
     status: "in_stock",
     prescriptionRequired: false,
+    purchasePrice: 34,
+    salePrice: 44,
   },
   {
     name: "Zincovit Syrup",
@@ -218,6 +264,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Baby & Mother Care",
     status: "in_stock",
     prescriptionRequired: false,
+    purchasePrice: 112,
+    salePrice: 147,
   },
   {
     name: "Candid B Cream",
@@ -227,6 +275,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Skin Care",
     status: "in_stock",
     prescriptionRequired: true,
+    purchasePrice: 96,
+    salePrice: 125,
   },
   {
     name: "Moisturex Cream",
@@ -236,6 +286,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Skin Care",
     status: "out_of_stock",
     prescriptionRequired: false,
+    purchasePrice: 235,
+    salePrice: 310,
   },
   {
     name: "Accu-Chek Active Test Strips",
@@ -245,6 +297,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Devices & First Aid",
     status: "low_stock",
     prescriptionRequired: false,
+    purchasePrice: 820,
+    salePrice: 1049,
   },
   {
     name: "Dr. Morepen Digital Thermometer",
@@ -254,6 +308,8 @@ const medicines: Omit<Medicine, "id">[] = [
     category: "Devices & First Aid",
     status: "in_stock",
     prescriptionRequired: false,
+    purchasePrice: 145,
+    salePrice: 199,
   },
 ];
 
@@ -265,6 +321,7 @@ export function createSeedPharmacy(now: Date = new Date()): Pharmacy {
     slug: "demo",
     name: "Sharma Medical Store (Demo)",
     licenceType: "Retail Sale Licence (20/21)",
+    inHospital: true,
     licenceNumber: "SAMPLE-UP-LKO-20-0001",
     licenceHolder: "Ramesh Kumar Sharma",
     licenceValidUntil: "2028-03-31",
@@ -298,6 +355,7 @@ export function createBlankPharmacy(slug: string, name: string): Pharmacy {
     slug,
     name,
     licenceType: LICENCE_TYPES[0],
+    inHospital: false,
     licenceNumber: "",
     licenceHolder: "",
     licenceValidUntil: "",
@@ -335,6 +393,7 @@ export function createPreviewPharmacy(
     id: "",
     slug: slug || "your-pharmacy",
     name: name.trim() || "Your Pharmacy Name",
+    inHospital: false,
     licenceNumber: "SAMPLE-20-0001",
     issuingAuthority: "Drugs Control Department",
     pharmacistRegistrationNumber: "PH-SAMPLE-12345",

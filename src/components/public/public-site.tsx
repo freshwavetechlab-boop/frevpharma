@@ -324,7 +324,7 @@ function Hero({
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-brand-700/10 bg-white/80 px-3.5 py-1.5 text-[11.5px] font-extrabold text-brand-700 shadow-sm backdrop-blur">
             <MapPin className="size-3.5" />
-            {[t.eyebrow, pharmacy.state].filter(Boolean).join(" · ")}
+            {[pharmacy.inHospital ? t.hospitalEyebrow : t.eyebrow, pharmacy.state].filter(Boolean).join(" · ")}
           </div>
 
           <h1 className="mt-5 text-balance text-[2.45rem] font-extrabold leading-[1.04] tracking-[-0.045em] text-brand-950 sm:text-[3.4rem] lg:text-[4.05rem]">
@@ -814,7 +814,7 @@ function SiteFooter({ pharmacy, t }: { pharmacy: Pharmacy; t: Dictionary }) {
             <p className="mt-4 max-w-[270px] text-[13px] leading-6 text-white/50">
               {t.publicPageLabel}
               {"\u00a0· "}
-              {[t.eyebrow, pharmacy.state].filter(Boolean).join(" · ")}
+              {[pharmacy.inHospital ? t.hospitalEyebrow : t.eyebrow, pharmacy.state].filter(Boolean).join(" · ")}
             </p>
           </div>
 

@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { getPayment } from "./payment.ts";
 import { cleanPhone, weekStart } from "./dates.ts";
+import { getPageChecks, parsePrice } from "./utils.ts";
 import { DEFAULT_DESIGN, getSlugError, parseDesign, RESERVED_SLUGS, slugify } from "./design.ts";
 
 test("slugs", () => {
@@ -32,6 +33,30 @@ test("there is no payment QR until a valid UPI ID is set", () => {
   for (const upiId of ["", "nonsense", "a@b&am=1"]) {
     assert.equal(getPayment("x", { upiId, price: "" }), null);
   }
+});
+
+test("prices", () => {
+  for (const [text, price] of [["", null], ["0", 0], ["24.5", 24.5], [" ₹ 1,049.00", 1049], ["Rs. 1,20,000", 120000], ["23.4571", 23.46]]) {
+    assert.equal(parsePrice(text), price, text);
+  }
+  for (const bad of ["12,50", "-5", "abc", "1e9", "10/-", "99999999"]) {
+    assert.ok(Number.isNaN(parsePrice(bad)), bad);
+  }
+});
+
+test("the checklist flags what an inspection would", () => {
+  const medicine = { manufacturer: "Cipla", purchasePrice: 0, salePrice: 5 };
+  const site = {
+    licenceNumber: "1", licenceHolder: "A", licenceValidUntil: "2020-01-01",
+    addressLine1: "1", city: "L", state: "UP", pincode: "",
+    pharmacistName: "B", pharmacistRegistrationNumber: "2", pharmacistPhotoUrl: "",
+    isPublished: true, paused: true, stockUpdatedAt: "2020-01-01T00:00:00Z",
+    medicines: [medicine, { ...medicine, salePrice: null }, { ...medicine, manufacturer: " " }],
+  };
+  assert.deepEqual(getPageChecks(site), {
+    licence: true, licenceExpired: true, address: false, pharmacist: false,
+    stock: false, unpriced: 2, published: false,
+  });
 });
 
 test("stock photos are grouped into Monday weeks", () => {

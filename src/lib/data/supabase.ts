@@ -8,6 +8,7 @@ interface PharmacyRow {
   slug: string;
   name: string;
   licence_type: string;
+  in_hospital: boolean;
   licence_number: string;
   licence_holder: string;
   licence_valid_until: string | null;
@@ -39,6 +40,8 @@ interface MedicineRow {
   category: string;
   status: StockStatus;
   prescription_required: boolean;
+  purchase_price: number | null;
+  sale_price: number | null;
   sort_order: number;
 }
 
@@ -58,6 +61,8 @@ function mapMedicine(row: MedicineRow): Medicine {
     category: row.category ?? "Fever & Pain",
     status: VALID_STATUSES.includes(row.status) ? row.status : "in_stock",
     prescriptionRequired: Boolean(row.prescription_required),
+    purchasePrice: row.purchase_price,
+    salePrice: row.sale_price,
   };
 }
 
@@ -67,6 +72,7 @@ function mapPharmacy(row: PharmacyRow, medicines: Medicine[]): Pharmacy {
     slug: row.slug,
     name: row.name,
     licenceType: row.licence_type ?? "",
+    inHospital: Boolean(row.in_hospital),
     licenceNumber: row.licence_number ?? "",
     licenceHolder: row.licence_holder ?? "",
     licenceValidUntil: row.licence_valid_until ?? "",
@@ -97,7 +103,7 @@ async function hydratePharmacy(
   const { data, error } = await supabase
     .from("medicines")
     .select(
-      "id, pharmacy_id, name, generic_name, manufacturer, pack_size, category, status, prescription_required, sort_order",
+      "id, pharmacy_id, name, generic_name, manufacturer, pack_size, category, status, prescription_required, purchase_price, sale_price, sort_order",
     )
     .eq("pharmacy_id", row.id)
     .order("sort_order", { ascending: true })
@@ -154,6 +160,7 @@ function profilePatchToRow(patch: Partial<Pharmacy>) {
   const map: Array<[keyof Pharmacy, string]> = [
     ["name", "name"],
     ["licenceType", "licence_type"],
+    ["inHospital", "in_hospital"],
     ["licenceNumber", "licence_number"],
     ["licenceHolder", "licence_holder"],
     ["issuingAuthority", "issuing_authority"],
@@ -204,6 +211,8 @@ function medicineFieldsToRow(input: MedicineInput) {
     category: input.category,
     status: input.status,
     prescription_required: input.prescriptionRequired,
+    purchase_price: input.purchasePrice,
+    sale_price: input.salePrice,
   };
 }
 

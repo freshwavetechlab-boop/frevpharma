@@ -34,6 +34,7 @@ type ProfileFormState = Pick<
   Pharmacy,
   | "name"
   | "licenceType"
+  | "inHospital"
   | "licenceNumber"
   | "licenceHolder"
   | "licenceValidUntil"
@@ -67,6 +68,7 @@ function toFormState(pharmacy: Pharmacy): ProfileFormState {
   return {
     name: pharmacy.name,
     licenceType: pharmacy.licenceType || LICENCE_TYPES[0],
+    inHospital: pharmacy.inHospital,
     licenceNumber: pharmacy.licenceNumber,
     licenceHolder: pharmacy.licenceHolder,
     licenceValidUntil: pharmacy.licenceValidUntil,
@@ -635,6 +637,23 @@ function ProfileForm({ pharmacy }: { pharmacy: Pharmacy }) {
               />
             </Field>
           </div>
+          <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl border border-brand-950/10 bg-paper-50/60 p-4">
+            <input
+              type="checkbox"
+              checked={form.inHospital}
+              onChange={(event) => update("inHospital", event.target.checked)}
+              className="mt-0.5 size-5 shrink-0 accent-brand-700"
+            />
+            <span>
+              <span className="block text-sm font-extrabold text-brand-950">
+                This pharmacy is inside a hospital
+              </span>
+              <span className="mt-1 block text-[13px] leading-5 text-brand-950/65">
+                Adds purchase price and sale price to your stock. Both are
+                shown publicly on your website.
+              </span>
+            </span>
+          </label>
           {user ? (
             <div className="mt-5 border-t border-brand-950/8 pt-5">
               <h3 className="text-sm font-extrabold text-brand-950">
