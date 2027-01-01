@@ -281,7 +281,7 @@ export const HINDI: Record<string, string> = {
   Demo: "डेमो",
   "Your website is paused, so visitors can't see it. Your data is safe.":
     "आपकी वेबसाइट रोकी गई है, इसलिए लोग इसे नहीं देख सकते। आपका डेटा सुरक्षित है।",
-  "Message us to bring it back": "इसे फिर चालू कराने के लिए हमें संदेश भेजें",
+  "Email us to bring it back": "इसे फिर चालू कराने के लिए हमें ईमेल करें",
   "Reset demo data?": "डेमो डेटा रीसेट करें?",
   "This restores the sample pharmacy profile, stock list, photo and last-updated date. Changes you made in this browser will be lost.":
     "इससे नमूना फ़ार्मेसी की प्रोफ़ाइल, स्टॉक सूची, फ़ोटो और अपडेट की तारीख पहले जैसी हो जाएगी। इस ब्राउज़र में किए गए आपके बदलाव मिट जाएँगे।",
@@ -294,7 +294,7 @@ export const HINDI: Record<string, string> = {
   "Open team page": "टीम पेज खोलें",
   "Design a website": "वेबसाइट डिज़ाइन करें",
   "Check again": "फिर जाँचें",
-  "Ask us on WhatsApp": "WhatsApp पर हमसे पूछें",
+  "Ask us by email": "ईमेल से हमसे पूछें",
 
   // Design screen
   "Design saved": "डिज़ाइन सेव हो गया",
@@ -494,8 +494,8 @@ export const HINDI: Record<string, string> = {
   "Select the link on this page and copy it manually.":
     "इस पृष्ठ पर लिंक चुनकर खुद कॉपी करें।",
   "Poster downloaded": "पोस्टर डाउनलोड हो गया",
-  "The PNG is ready to print or share on WhatsApp.":
-    "PNG प्रिंट करने या WhatsApp पर भेजने के लिए तैयार है।",
+  "The PNG is ready to print or share.":
+    "PNG प्रिंट करने या भेजने के लिए तैयार है।",
   "Couldn't create the poster": "पोस्टर नहीं बन पाया",
   "Counter display": "काउंटर के लिए",
   "Put this poster at your billing counter. Customers scan it to open your public page with your licence, pharmacist and weekly medicine stock.":
@@ -505,8 +505,8 @@ export const HINDI: Record<string, string> = {
   "Download PNG": "PNG डाउनलोड करें",
   "Poster preview · A4 portrait": "पोस्टर का प्रीव्यू · A4 खड़ा",
   "Loading address…": "पता लोड हो रहा है…",
-  "The printed poster fills an A4 sheet with a 10 mm margin. The PNG download is 1200 × 1600 px, ready for WhatsApp or a local print shop.":
-    "प्रिंट किया पोस्टर 10 mm हाशिये के साथ पूरा A4 पेज भरता है। PNG 1200 × 1600 px का है, WhatsApp या पास की प्रिंट की दुकान के लिए तैयार।",
+  "The printed poster fills an A4 sheet with a 10 mm margin. The PNG download is 1200 × 1600 px, ready to share or take to a print shop.":
+    "प्रिंट किया पोस्टर 10 mm हाशिये के साथ पूरा A4 पेज भरता है। PNG 1200 × 1600 px का है, भेजने या प्रिंट की दुकान पर ले जाने के लिए तैयार।",
   "Your public link": "आपका सार्वजनिक लिंक",
   "The QR code opens this address.": "QR कोड से यह पता खुलता है।",
   "Page address": "पृष्ठ का पता",
@@ -783,8 +783,8 @@ export const HINDI: Record<string, string> = {
   "The email to the owner could not be sent. Try “Email login link” in a few minutes.":
     "मालिक को ईमेल नहीं भेजा जा सका। कुछ मिनट बाद “लॉगिन लिंक ईमेल करें” दबाएँ।",
   "Email login link": "लॉगिन लिंक ईमेल करें",
-  "Approved. Now send the owner their link.":
-    "मंज़ूर हो गया। अब मालिक को उनका लिंक भेजें।",
+  "Approved. Now create the owner's login.":
+    "मंज़ूर हो गया। अब मालिक का लॉगिन बनाएँ।",
   "Decline {name}?": "{name} को अस्वीकार करें?",
   "Request declined": "अनुरोध अस्वीकार किया गया",
   Customers: "ग्राहक",
@@ -812,7 +812,6 @@ export const HINDI: Record<string, string> = {
   "No payment screenshot was sent": "भुगतान का स्क्रीनशॉट नहीं भेजा गया",
   "Couldn't open the screenshot": "स्क्रीनशॉट नहीं खुल पाया",
   Owner: "मालिक",
-  WhatsApp: "WhatsApp",
   Email: "ईमेल",
   "View screenshot": "स्क्रीनशॉट देखें",
   "Payment ID": "भुगतान ID",
@@ -821,14 +820,9 @@ export const HINDI: Record<string, string> = {
   Decline: "अस्वीकार करें",
   "Payment overdue": "भुगतान बाकी है",
   "Paid until": "भुगतान कब तक का है",
-  "Send login link": "लॉगिन लिंक भेजें",
+  "Create owner login": "मालिक का लॉगिन बनाएँ",
   Resume: "फिर चालू करें",
   Pause: "रोकें",
-  "Hello {name}, your website for {pharmacy} is ready.":
-    "नमस्ते {name}, {pharmacy} की वेबसाइट तैयार है।",
-  "Create your login here with {email}: {link}":
-    "{email} से अपना लॉगिन यहाँ बनाएँ: {link}",
-  "Your address: {link}": "आपका पता: {link}",
 
   // Public page and shared pieces
   "Choose language": "भाषा चुनें",

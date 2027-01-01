@@ -16,7 +16,6 @@ export const COMPANY = {
   shortName: "Frevo Technologies",
   url: "https://www.frevotechnologies.in/",
   email: "info@frevo.co.in",
-  whatsapp: "919599377709",
 } as const;
 
 export const DEMO_CREDENTIALS = {

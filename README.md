@@ -36,7 +36,7 @@ is sold, ordered, paid for or delivered online**.
 | --- | --- | --- |
 | Landing page | `/` | What FrevoPharma is, links to the designer and the example site |
 | Designer | `/start` | No account: name, colours, logo, live preview, full preview, "Make it yours" popup that asks for the owner's details before the payment QR |
-| Team | `/team` | Check requests, approve or decline, send the login link on WhatsApp, record "paid until", pause a site |
+| Team | `/team` | Check requests, approve or decline, email the login link, record "paid until", pause a site |
 | Terms | `/terms` | Owner responsibility, pausing, data kept, complaints contact |
 | Owner sign-up | `/signup` | Email + password; the email must match an approved request |
 | Licences and photos | `/<slug>/admin/records` | Licences and documents (shown on the site, can be hidden) and private stock photos by date and week |
@@ -292,7 +292,7 @@ Open **QR poster** from the dashboard:
 - **Print poster** prints only the poster, sized for A4 portrait (10 mm
   margins) via print CSS.
 - **Download PNG** renders a 1200 × 1600 px image named
-  `frevopharma-qr-<slug>.png`, suitable for WhatsApp or a local print shop.
+  `frevopharma-qr-<slug>.png`, ready to share or take to a print shop.
 - **Copy link** copies the public URL (falls back to selecting the link if the
   browser blocks clipboard access).
 - **Open page** opens the pharmacy's site in a new tab.

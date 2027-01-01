@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ExternalLink, Eye, Mail, MessageCircle, RefreshCw } from "lucide-react";
+import Link from "next/link";
+import { ExternalLink, Eye, Mail, RefreshCw } from "lucide-react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { LoginScreen } from "@/components/admin/login-screen";
 import { DesignPreview } from "@/components/design/design-preview";
@@ -31,9 +32,8 @@ import {
 import { todayInIndia } from "@/lib/dates";
 import { getSlugError } from "@/lib/design";
 import { createPreviewPharmacy } from "@/lib/seed";
-import type { Translate } from "@/lib/i18n";
 import type { SiteRequest } from "@/lib/types";
-import { cn, formatDateTime, getPharmacyUrl, getSiteOrigin } from "@/lib/utils";
+import { cn, formatDateTime } from "@/lib/utils";
 
 function siteState(request: SiteRequest) {
   const { site } = request;
@@ -45,21 +45,6 @@ function siteState(request: SiteRequest) {
   return site.claimed
     ? { label: "Not published yet", tone: "bg-amber-50 text-amber-800" }
     : { label: "Waiting for owner", tone: "bg-brand-50 text-brand-700" };
-}
-
-function inviteLink(request: SiteRequest, t: Translate, isDemo: boolean) {
-  const text = [
-    t("Hello {name}, your website for {pharmacy} is ready.", {
-      name: request.ownerName,
-      pharmacy: request.pharmacyName,
-    }),
-    t("Create your login here with {email}: {link}", {
-      email: request.email,
-      link: `${getSiteOrigin()}${isDemo ? "/signup" : "/account"}`,
-    }),
-    t("Your address: {link}", { link: getPharmacyUrl(request.slug) }),
-  ].join("\n");
-  return `https://wa.me/91${request.phone}?text=${encodeURIComponent(text)}`;
 }
 
 export function TeamScreen() {
@@ -124,7 +109,7 @@ export function TeamScreen() {
 
   const approve = async (request: SiteRequest, slug: string) => {
     const approved = await run(
-      isDemo ? "Approved. Now send the owner their link." : "Approved",
+      isDemo ? "Approved. Now create the owner's login." : "Approved",
       () => approveRequest(request, slug),
     );
     if (approved && !isDemo) await sendLogin(request);
@@ -407,12 +392,10 @@ function PendingCard({
       <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[13px] leading-5">
         <dt className="text-brand-950/60">{t("Owner")}</dt>
         <dd className="break-words font-bold text-brand-950">{request.ownerName}</dd>
-        <dt className="text-brand-950/60">{t("WhatsApp")}</dt>
+        <dt className="text-brand-950/60">{t("Phone number")}</dt>
         <dd>
           <a
-            href={`https://wa.me/91${request.phone}`}
-            target="_blank"
-            rel="noreferrer"
+            href={`tel:+91${request.phone}`}
             className="font-bold text-brand-600 underline underline-offset-2"
           >
             {request.phone}
@@ -539,7 +522,11 @@ function CustomerRow({
         />
       </label>
       <div className="flex flex-wrap gap-2.5">
-        {isDemo ? null : (
+        {isDemo ? (
+          <Link href="/signup" className={secondaryButton}>
+            {t("Create owner login")}
+          </Link>
+        ) : (
           <button
             type="button"
             disabled={busy}
@@ -550,15 +537,6 @@ function CustomerRow({
             {t("Email login link")}
           </button>
         )}
-        <a
-          href={inviteLink(request, t, isDemo)}
-          target="_blank"
-          rel="noreferrer"
-          className={secondaryButton}
-        >
-          <MessageCircle className="size-4" />
-          {t("Send login link")}
-        </a>
         <button
           type="button"
           disabled={busy}

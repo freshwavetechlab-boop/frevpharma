@@ -399,12 +399,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
             >
               {t("Your website is paused, so visitors can't see it. Your data is safe.")}{" "}
               <a
-                href={`https://wa.me/${COMPANY.whatsapp}`}
-                target="_blank"
-                rel="noreferrer"
+                href={`mailto:${COMPANY.email}`}
                 className="font-extrabold underline underline-offset-2"
               >
-                {t("Message us to bring it back")}
+                {t("Email us to bring it back")}
               </a>
             </p>
           ) : null}

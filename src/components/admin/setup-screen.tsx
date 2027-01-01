@@ -60,12 +60,10 @@ export function SetupScreen({ onSignOut }: { onSignOut: () => void }) {
           </button>
         </div>
         <a
-          href={`https://wa.me/${COMPANY.whatsapp}`}
-          target="_blank"
-          rel="noreferrer"
+          href={`mailto:${COMPANY.email}`}
           className="mt-6 inline-block text-[13px] font-extrabold text-brand-600 underline underline-offset-2"
         >
-          {t("Ask us on WhatsApp")}
+          {t("Ask us by email")}
         </a>
       </div>
     </div>

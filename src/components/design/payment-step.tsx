@@ -113,9 +113,7 @@ export function PaymentStep({
           </>
         ) : (
           <a
-            href={`https://wa.me/${COMPANY.whatsapp}`}
-            target="_blank"
-            rel="noreferrer"
+            href={`mailto:${COMPANY.email}`}
             className="mt-2 inline-block text-xs font-extrabold text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             {t("Ask us how to pay")}

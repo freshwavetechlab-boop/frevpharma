@@ -128,7 +128,7 @@ function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
       link.remove();
       toast({
         title: "Poster downloaded",
-        description: "The PNG is ready to print or share on WhatsApp.",
+        description: "The PNG is ready to print or share.",
         variant: "success",
       });
     } catch (downloadError) {
@@ -211,7 +211,7 @@ function QrPoster({ pharmacy }: { pharmacy: Pharmacy }) {
             />
 
             <p className="mt-4 max-w-md text-center text-[11.5px] leading-5 text-brand-950/45">
-              {t("The printed poster fills an A4 sheet with a 10 mm margin. The PNG download is 1200 × 1600 px, ready for WhatsApp or a local print shop.")}
+              {t("The printed poster fills an A4 sheet with a 10 mm margin. The PNG download is 1200 × 1600 px, ready to share or take to a print shop.")}
             </p>
           </div>
         </section>
