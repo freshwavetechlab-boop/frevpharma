@@ -300,6 +300,7 @@ function PendingCard({
           </h3>
           <p className="mt-0.5 text-[13px] text-brand-950/65">
             {[
+              request.address,
               request.city,
               request.state,
               request.pincode,

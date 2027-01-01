@@ -33,6 +33,7 @@ is sold, ordered, paid for or delivered online**.
 | Area | Route | Highlights |
 | --- | --- | --- |
 | Landing page | `/` | What FrevoPharma is, links to the designer and the example site |
+| New user | `/start/register` | Name, email, phone and address, then on to the designer. Kept in the browser until the request is sent |
 | Designer | `/start` | No account: name, colours, logo, live preview, full preview, "Make it yours" popup with QR |
 | Team | `/team` | Check requests, approve or decline, send the login link on WhatsApp, record "paid until", pause a site |
 | Terms | `/terms` | Owner responsibility, pausing, data kept, complaints contact |
@@ -150,7 +151,9 @@ In your Supabase project open **SQL Editor** and run, in order:
    stock file at once.
 8. `supabase/migrations/20270104000000_document_types.sql` — the documents an
    owner can upload.
-9. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
+9. `supabase/migrations/20270105000000_request_address.sql` — pharmacy address on
+   requests.
+10. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
    (`Sharma Medical Store (Demo)`, id `00000000-0000-4000-8000-000000000001`,
    slug `demo`) and its 28 sample medicines. Re-running it is safe: existing
    rows are kept.
@@ -328,6 +331,7 @@ supabase/
   migrations/20270102000000_hospital_prices.sql
   migrations/20270103000000_weekly_stock_file.sql
   migrations/20270104000000_document_types.sql
+  migrations/20270105000000_request_address.sql
   seed.sql
 public/
   pharmacist-demo.svg          Placeholder pharmacist photo (demo seed)

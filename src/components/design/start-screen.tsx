@@ -11,42 +11,17 @@ import {
   secondaryButton,
   textInput,
 } from "@/components/ui/styles";
-import { INDIAN_STATES, STORAGE_KEYS } from "@/lib/constants";
-import { DEFAULT_DESIGN, parseDesign, slugify } from "@/lib/design";
+import { INDIAN_STATES } from "@/lib/constants";
+import { slugify } from "@/lib/design";
+import { readDraft, saveDraft, type Draft } from "@/lib/draft";
 import { compressImage } from "@/lib/image";
 import { createPreviewPharmacy } from "@/lib/seed";
-import type { Design } from "@/lib/types";
 import { ClaimModal } from "./claim-modal";
 import { DesignControls } from "./design-controls";
 import { DesignPreview } from "./design-preview";
 
 /** How long a visitor looks at the full preview before the popup opens. */
 const POPUP_DELAY_MS = 6000;
-
-interface Draft {
-  name: string;
-  city: string;
-  state: string;
-  pincode: string;
-  design: Design;
-}
-
-function readDraft(): Draft {
-  try {
-    const raw = JSON.parse(
-      window.localStorage.getItem(STORAGE_KEYS.draft) ?? "{}",
-    ) as Partial<Draft>;
-    return {
-      name: typeof raw.name === "string" ? raw.name : "",
-      city: typeof raw.city === "string" ? raw.city : "",
-      state: typeof raw.state === "string" ? raw.state : "",
-      pincode: typeof raw.pincode === "string" ? raw.pincode : "",
-      design: parseDesign(raw.design),
-    };
-  } catch {
-    return { name: "", city: "", state: "", pincode: "", design: DEFAULT_DESIGN };
-  }
-}
 
 /** Visitors design a site here without an account. */
 export function StartScreen() {
@@ -62,12 +37,7 @@ export function StartScreen() {
   }, []);
 
   useEffect(() => {
-    if (!draft) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.draft, JSON.stringify(draft));
-    } catch {
-      // The design still works until the tab is closed.
-    }
+    if (draft) saveDraft(draft);
   }, [draft]);
 
   useEffect(() => {
@@ -258,12 +228,8 @@ export function StartScreen() {
       <ClaimModal
         open={claiming}
         onClose={() => setClaiming(false)}
-        name={draft.name}
-        city={draft.city}
-        state={draft.state}
-        pincode={draft.pincode}
-        design={draft.design}
-        onNameChange={(name) => update({ name })}
+        draft={draft}
+        onChange={update}
       />
     </>
   );

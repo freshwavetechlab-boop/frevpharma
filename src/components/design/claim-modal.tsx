@@ -17,34 +17,26 @@ import { COMPANY } from "@/lib/constants";
 import { submitRequest } from "@/lib/data/requests";
 import { cleanPhone } from "@/lib/dates";
 import { getSlugError, slugify } from "@/lib/design";
+import { getContactError, type Draft } from "@/lib/draft";
 import { getPayment } from "@/lib/payment";
-import type { Design } from "@/lib/types";
 import { getSiteOrigin } from "@/lib/utils";
+import { ContactFields } from "./contact-fields";
 
 /** "Make it yours": the request form, beside the payment QR once there is one. */
 export function ClaimModal({
   open,
   onClose,
-  name,
-  city,
-  state,
-  pincode,
-  design,
-  onNameChange,
+  draft,
+  onChange,
 }: {
   open: boolean;
   onClose: () => void;
-  name: string;
-  city: string;
-  state: string;
-  pincode: string;
-  design: Design;
-  onNameChange: (name: string) => void;
+  draft: Draft;
+  onChange: (patch: Partial<Draft>) => void;
 }) {
+  const { name, city, state, pincode, design, ownerName, phone, email, address } =
+    draft;
   const { mode } = useApp();
-  const [ownerName, setOwnerName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
   const [customSlug, setCustomSlug] = useState<string | null>(null);
   const [paymentRef, setPaymentRef] = useState("");
   const [accepted, setAccepted] = useState(false);
@@ -75,15 +67,8 @@ export function ClaimModal({
         ? "Close this and fill in your city, state and 6-digit PIN code."
       : slugError
         ? `Website address: ${slugError}`
-        : !ownerName.trim()
-          ? "Enter your name."
-          : !mobile
-            ? "Enter a 10-digit mobile number."
-            : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())
-              ? "Enter a valid email address."
-              : !accepted
-                ? "Please accept the terms to continue."
-                : null;
+        : (getContactError(draft) ??
+          (accepted ? null : "Please accept the terms to continue."));
     if (problem || !mobile) {
       setError(problem);
       return;
@@ -98,6 +83,7 @@ export function ClaimModal({
         city: city.trim(),
         state,
         pincode,
+        address: address.trim().replace(/\s+/g, " "),
         ownerName: ownerName.trim(),
         phone: mobile,
         email: email.trim(),
@@ -201,7 +187,7 @@ export function ClaimModal({
             <input
               id="claim-name"
               value={name}
-              onChange={(event) => onNameChange(event.target.value)}
+              onChange={(event) => onChange({ name: event.target.value })}
               maxLength={120}
               autoComplete="organization"
               className={textInput}
@@ -233,47 +219,7 @@ export function ClaimModal({
               {host}/{slug || "your-name"}
             </p>
           </div>
-          <div>
-            <label htmlFor="claim-owner" className={fieldLabel}>
-              Your name
-            </label>
-            <input
-              id="claim-owner"
-              value={ownerName}
-              onChange={(event) => setOwnerName(event.target.value)}
-              maxLength={120}
-              autoComplete="name"
-              className={textInput}
-            />
-          </div>
-          <div>
-            <label htmlFor="claim-phone" className={fieldLabel}>
-              WhatsApp number
-            </label>
-            <input
-              id="claim-phone"
-              type="tel"
-              value={phone}
-              onChange={(event) => setPhone(event.target.value)}
-              maxLength={20}
-              autoComplete="tel"
-              className={textInput}
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <label htmlFor="claim-email" className={fieldLabel}>
-              Email (you&apos;ll log in with this)
-            </label>
-            <input
-              id="claim-email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              maxLength={200}
-              autoComplete="email"
-              className={textInput}
-            />
-          </div>
+          <ContactFields contact={draft} onChange={onChange} />
           {payment ? (
             <div className="sm:col-span-2">
               <label htmlFor="claim-ref" className={fieldLabel}>

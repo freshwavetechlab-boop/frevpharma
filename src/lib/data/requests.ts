@@ -14,12 +14,13 @@ import {
 // Every function works in both modes: with no Supabase client, requests live
 // in this browser only.
 
-// Requests saved by older versions have no state or PIN code.
+// Requests saved by older versions have no state, PIN code or address.
 const readLocal = () =>
   readLocalList<SiteRequest>(STORAGE_KEYS.requests).map((request) => ({
     ...request,
     state: request.state ?? "",
     pincode: request.pincode ?? "",
+    address: request.address ?? "",
   }));
 
 function patchLocal(id: string, patch: Partial<SiteRequest>) {
@@ -55,6 +56,7 @@ export async function submitRequest(input: SiteRequestInput) {
     p_city: input.city,
     p_state: input.state,
     p_pincode: input.pincode,
+    p_address: input.address,
     p_owner_name: input.ownerName,
     p_phone: input.phone,
     p_email: input.email,
@@ -81,6 +83,7 @@ interface RequestRow {
   city: string;
   state: string;
   pincode: string;
+  address: string;
   owner_name: string;
   phone: string;
   email: string;
@@ -119,7 +122,7 @@ export async function listRequests(): Promise<SiteRequest[]> {
   const { data, error } = await client
     .from("site_requests")
     .select(
-      "id, slug, pharmacy_name, city, state, pincode, owner_name, phone, email, design, payment_ref, status, paid_until, created_at, pharmacies(id, owner_id, is_published, paused)",
+      "id, slug, pharmacy_name, city, state, pincode, address, owner_name, phone, email, design, payment_ref, status, paid_until, created_at, pharmacies(id, owner_id, is_published, paused)",
     )
     .order("created_at", { ascending: false })
     .limit(200);
@@ -132,6 +135,7 @@ export async function listRequests(): Promise<SiteRequest[]> {
     city: row.city,
     state: row.state,
     pincode: row.pincode,
+    address: row.address,
     ownerName: row.owner_name,
     phone: row.phone,
     email: row.email,
@@ -157,6 +161,7 @@ export async function approveRequest(request: SiteRequest, slug: string) {
     // ponytail: demo mode holds one site, so approving replaces the last one.
     const site = {
       ...createBlankPharmacy(slug, request.pharmacyName),
+      addressLine1: request.address,
       city: request.city,
       state: request.state,
       pincode: request.pincode,

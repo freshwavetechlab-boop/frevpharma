@@ -382,7 +382,7 @@ export function createBlankPharmacy(slug: string, name: string): Pharmacy {
 /** A visitor's design filled with the sample stock and labelled as sample. */
 export function createPreviewPharmacy(
   name: string,
-  place: Pick<Pharmacy, "city" | "state" | "pincode">,
+  place: Pick<Pharmacy, "city" | "state" | "pincode"> & { address: string },
   slug: string,
   design: Design,
 ): Pharmacy {
@@ -397,7 +397,7 @@ export function createPreviewPharmacy(
     licenceNumber: "SAMPLE-20-0001",
     issuingAuthority: "Drugs Control Department",
     pharmacistRegistrationNumber: "PH-SAMPLE-12345",
-    addressLine1: "Your shop address",
+    addressLine1: place.address.trim() || "Your shop address",
     addressLine2: "",
     city: place.city.trim() || "Your city",
     state: place.state,

@@ -45,7 +45,8 @@ Run these in the SQL Editor, one at a time, in this order:
 6. `supabase/migrations/20270102000000_hospital_prices.sql`
 7. `supabase/migrations/20270103000000_weekly_stock_file.sql`
 8. `supabase/migrations/20270104000000_document_types.sql`
-9. `supabase/seed.sql` (the sample pharmacy shown at `/demo`)
+9. `supabase/migrations/20270105000000_request_address.sql`
+10. `supabase/seed.sql` (the sample pharmacy shown at `/demo`)
 
 The files create the storage buckets and access rules too. Do not add them by hand.
 

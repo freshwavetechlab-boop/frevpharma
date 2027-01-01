@@ -67,6 +67,7 @@ export interface SiteRequestInput {
   city: string;
   state: string;
   pincode: string;
+  address: string;
   ownerName: string;
   phone: string;
   email: string;
