@@ -14,6 +14,7 @@ import { SamplePreview } from "@/components/design/sample-preview";
 import { T } from "@/components/providers/language-provider";
 import { LanguageToggle } from "@/components/public/language-toggle";
 import { Logo } from "@/components/ui/brand";
+import { MovingBoard } from "@/components/ui/moving-board";
 import { primaryButton, secondaryButton } from "@/components/ui/styles";
 import { COMPANY } from "@/lib/constants";
 
@@ -162,17 +163,7 @@ function Checklist({ items }: { items: { label: string }[] }) {
 }
 
 /** A box with a blue title bar whose contents scroll. */
-function Board({
-  id,
-  title,
-  link,
-  children,
-}: {
-  id: string;
-  title: string;
-  link?: { source: string; url: string };
-  children: ReactNode;
-}) {
+function Board({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section
       aria-labelledby={id}
@@ -189,18 +180,41 @@ function Board({
       >
         {children}
       </div>
-      {link && (
+    </section>
+  );
+}
+
+/** A whole page in the news box. Anywhere on it opens the original. */
+function Embed({
+  title,
+  source,
+  url,
+  children,
+}: {
+  title: string;
+  source: string;
+  url: string;
+  children: ReactNode;
+}) {
+  return (
+    <article className="relative border-b border-brand-950/10">
+      <div className="sticky top-0 z-10 bg-brand-100 px-4 py-2.5">
+        <h4 className="text-sm font-extrabold leading-snug text-brand-950">
+          <T>{title}</T>
+        </h4>
         <a
-          href={link.url}
+          href={url}
           target="_blank"
           rel="noreferrer"
-          className="flex shrink-0 items-center justify-center gap-1.5 border-t border-brand-950/10 bg-white px-5 py-3 text-[13px] font-extrabold text-brand-600 hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-extrabold text-brand-600 hover:underline"
         >
-          {link.source}
-          <ExternalLink className="size-3.5" />
+          {source}
+          <ExternalLink className="size-3" />
         </a>
-      )}
-    </section>
+      </div>
+      <a href={url} target="_blank" rel="noreferrer" tabIndex={-1} aria-hidden className="absolute inset-0" />
+      {children}
+    </article>
   );
 }
 
@@ -351,42 +365,40 @@ export default function Home() {
               <T>Announcements and updates</T>
             </h2>
             <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              <Board
-                id="board-press"
-                title="UP government press release"
-                link={{ source: "information.up.gov.in", url: PRESS_RELEASE }}
-              >
-                {/* Images, because phones don't show a PDF inside a page. */}
-                {pressPages.map((page, index) => (
-                  <Image
-                    key={page}
-                    src={page}
-                    alt={index === 0 ? "उत्तर प्रदेश सरकार की प्रेस विज्ञप्ति, 6 अक्टूबर 2026" : ""}
-                    width={900}
-                    height={1165}
-                    unoptimized
-                    className="h-auto w-full"
-                  />
+              <MovingBoard id="board-news" title="Latest news">
+                {livePages.map((page) => (
+                  <Embed key={page.url} {...page}>
+                    {/* Tall enough for the story, so the box moves and not the page inside it. */}
+                    <iframe
+                      src={page.url}
+                      title={`${page.source}: ${page.title}`}
+                      loading="lazy"
+                      tabIndex={-1}
+                      scrolling="no"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      sandbox="allow-scripts allow-same-origin"
+                      className="pointer-events-none block h-[60rem] w-full border-0 bg-white"
+                    />
+                  </Embed>
                 ))}
-              </Board>
-              {livePages.map((page, index) => (
-                <Board key={page.url} id={`board-live-${index}`} title={page.title} link={page}>
-                  {/* The sandbox stops the page from taking visitors away from ours. */}
-                  <iframe
-                    src={page.url}
-                    title={`${page.source}: ${page.title}`}
-                    loading="lazy"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-                    className="block size-full border-0 bg-white"
-                  />
-                </Board>
-              ))}
+                <Embed title="UP government press release" source="information.up.gov.in" url={PRESS_RELEASE}>
+                  {/* Images, because phones don't show a PDF inside a page. */}
+                  {pressPages.map((page, index) => (
+                    <Image
+                      key={page}
+                      src={page}
+                      alt={index === 0 ? "उत्तर प्रदेश सरकार की प्रेस विज्ञप्ति, 6 अक्टूबर 2026" : ""}
+                      width={901}
+                      height={1165}
+                      unoptimized
+                      className="h-auto w-full"
+                    />
+                  ))}
+                </Embed>
+                <Posts items={news} />
+              </MovingBoard>
               <Board id="board-notifications" title="Notifications">
                 <Posts items={notifications} />
-              </Board>
-              <Board id="board-news" title="More news">
-                <Posts items={news} />
               </Board>
               <Board id="board-figures" title="Key figures">
                 <dl className="divide-y divide-brand-950/10">

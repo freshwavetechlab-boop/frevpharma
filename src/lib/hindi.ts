@@ -167,7 +167,7 @@ export const HINDI: Record<string, string> = {
   "Delete the details of {name}?": "{name} की जानकारी हटाएँ?",
   "Details deleted": "जानकारी हटा दी गई",
   "UP government press release": "उत्तर प्रदेश सरकार की प्रेस विज्ञप्ति",
-  "More news": "और ख़बरें",
+  "Play": "चलाएँ",
   "Pharmacy name": "फ़ार्मेसी का नाम",
   "e.g. Sharma Medical Store": "जैसे Sharma Medical Store",
   City: "शहर",
