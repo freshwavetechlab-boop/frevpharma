@@ -2,7 +2,7 @@ import { STORAGE_KEYS } from "../constants";
 import { DEFAULT_DESIGN, parseDesign } from "../design";
 import { createBlankPharmacy } from "../seed";
 import { getSupabaseClient } from "../supabase/client";
-import type { SiteRequest, SiteRequestInput } from "../types";
+import type { DesignLead, SiteRequest, SiteRequestInput } from "../types";
 import { makeId } from "../utils";
 import {
   readLocalList,
@@ -135,6 +135,54 @@ export async function requestActivation(
   });
   check(error);
   sendAlerts(client);
+}
+
+/** Someone pressed Preview. One entry per mobile number, newest details kept. */
+export async function saveLead({ phone, email, name, city, state, pincode }: Omit<DesignLead, "updatedAt">) {
+  const client = getSupabaseClient();
+  if (!client) {
+    writeLocalList<DesignLead>(STORAGE_KEYS.leads, [
+      { phone, email, name, city, state, pincode, updatedAt: new Date().toISOString() },
+      ...readLocalList<DesignLead>(STORAGE_KEYS.leads).filter((lead) => lead.phone !== phone),
+    ]);
+    return;
+  }
+  // A visitor can always see their preview, so a failure is only logged.
+  const { error } = await client.rpc("save_design_lead", {
+    p_phone: phone,
+    p_email: email,
+    p_pharmacy_name: name,
+    p_city: city,
+    p_state: state,
+    p_pincode: pincode,
+  });
+  if (error) console.error("Preview details not saved:", error.message);
+}
+
+// ponytail: the newest 500; add paging if the team ever needs older ones.
+export async function listLeads(): Promise<DesignLead[]> {
+  const client = getSupabaseClient();
+  if (!client) return readLocalList<DesignLead>(STORAGE_KEYS.leads);
+  const { data, error } = await client
+    .from("design_leads")
+    .select("phone, email, name:pharmacy_name, city, state, pincode, updatedAt:updated_at")
+    .order("updated_at", { ascending: false })
+    .limit(500);
+  check(error);
+  return data ?? [];
+}
+
+export async function deleteLead(phone: string) {
+  const client = getSupabaseClient();
+  if (!client) {
+    writeLocalList(
+      STORAGE_KEYS.leads,
+      readLocalList<DesignLead>(STORAGE_KEYS.leads).filter((lead) => lead.phone !== phone),
+    );
+    return;
+  }
+  const { error } = await client.from("design_leads").delete().eq("phone", phone);
+  check(error);
 }
 
 /** Loaded one at a time, because a design can carry a logo. */

@@ -14,8 +14,10 @@ import {
   textInput,
 } from "@/components/ui/styles";
 import { INDIAN_STATES } from "@/lib/constants";
+import { saveLead } from "@/lib/data/requests";
+import { cleanPhone } from "@/lib/dates";
 import { slugify } from "@/lib/design";
-import { readDraft, saveDraft, type Draft } from "@/lib/draft";
+import { isEmail, readDraft, saveDraft, type Draft } from "@/lib/draft";
 import { compressImage } from "@/lib/image";
 import { lookupPincode } from "@/lib/pincode";
 import { createPreviewPharmacy } from "@/lib/seed";
@@ -34,6 +36,7 @@ export function StartScreen() {
   const [previewing, setPreviewing] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [prompted, setPrompted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Read after hydration, so the server and first browser render match.
   useEffect(() => {
@@ -78,6 +81,22 @@ export function StartScreen() {
     setPrompted(true);
     setClaiming(true);
   };
+  const openPreview = () => {
+    // Someone logged in is already known to the team.
+    if (!user) {
+      const phone = cleanPhone(draft.phone);
+      const email = draft.email.trim();
+      if (!phone || (email && !isEmail(email))) {
+        setError(phone ? "Enter a valid email address." : "Enter a 10-digit mobile number.");
+        document.getElementById(phone ? "start-email" : "start-phone")?.focus();
+        return;
+      }
+      void saveLead({ ...draft, phone, email });
+    }
+    setError(null);
+    setPreviewing(true);
+    window.scrollTo(0, 0);
+  };
   const claimButton = (
     <button type="button" onClick={openClaim} className={primaryButton}>
       <Sparkles className="size-4" />
@@ -87,10 +106,7 @@ export function StartScreen() {
   const previewButton = (
     <button
       type="button"
-      onClick={() => {
-        setPreviewing(true);
-        window.scrollTo(0, 0);
-      }}
+      onClick={openPreview}
       className={secondaryButton}
     >
       <Eye className="size-4" />
@@ -144,7 +160,7 @@ export function StartScreen() {
               {t("Design your website")}
             </h1>
             <p className="mt-2.5 max-w-xl text-sm leading-6 text-brand-950/65">
-              {t("No account needed. Your design is kept in this browser until you send it to us.")}
+              {t("No account needed. When you press Preview, our team receives the details you filled in so we can help you.")}
             </p>
 
             <div className="mt-7 grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
@@ -213,6 +229,40 @@ export function StartScreen() {
                       ))}
                     </select>
                   </div>
+                  {user ? null : (
+                    <>
+                      <div>
+                        <label htmlFor="start-phone" className={fieldLabel}>
+                          {t("Mobile number")}
+                        </label>
+                        <input
+                          id="start-phone"
+                          type="tel"
+                          value={draft.phone}
+                          onChange={(event) => update({ phone: event.target.value })}
+                          required
+                          maxLength={20}
+                          autoComplete="tel"
+                          placeholder={t("10-digit mobile number")}
+                          className={textInput}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="start-email" className={fieldLabel}>
+                          {t("Email (optional)")}
+                        </label>
+                        <input
+                          id="start-email"
+                          type="email"
+                          value={draft.email}
+                          onChange={(event) => update({ email: event.target.value })}
+                          maxLength={200}
+                          autoComplete="email"
+                          className={textInput}
+                        />
+                      </div>
+                    </>
+                  )}
                 </div>
                 <DesignControls
                   design={draft.design}
@@ -228,6 +278,11 @@ export function StartScreen() {
                       .dataUrl
                   }
                 />
+                {error ? (
+                  <p role="alert" className="rounded-lg bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+                    {t(error)}
+                  </p>
+                ) : null}
                 <div className="grid grid-cols-2 gap-2 *:px-3">
                   {previewButton}
                   {claimButton}

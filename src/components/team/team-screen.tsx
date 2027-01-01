@@ -21,9 +21,11 @@ import {
 import {
   approveRequest,
   declineRequest,
+  deleteLead,
   getPaymentProof,
   getRequestDesign,
   isTeamMember,
+  listLeads,
   listRequests,
   sendLogin,
   setPaidUntil,
@@ -31,7 +33,7 @@ import {
 } from "@/lib/data/requests";
 import { todayInIndia } from "@/lib/dates";
 import { createPreviewPharmacy } from "@/lib/seed";
-import type { SiteRequest } from "@/lib/types";
+import type { DesignLead, SiteRequest } from "@/lib/types";
 import { cn, formatDateTime } from "@/lib/utils";
 
 function siteState(request: SiteRequest) {
@@ -51,11 +53,12 @@ function siteState(request: SiteRequest) {
 }
 
 export function TeamScreen() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { mode, ready, user, signOut } = useApp();
   const { toast } = useToast();
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [requests, setRequests] = useState<SiteRequest[]>([]);
+  const [leads, setLeads] = useState<DesignLead[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<SiteRequest | null>(null);
@@ -68,8 +71,11 @@ export function TeamScreen() {
   const load = useCallback(async () => {
     try {
       const member = await isTeamMember();
-      const list = member ? await listRequests() : [];
+      const [list, leadList] = member
+        ? await Promise.all([listRequests(), listLeads()])
+        : [[], []];
       setRequests(list);
+      setLeads(leadList);
       setAllowed(member);
       setError(null);
     } catch (loadError) {
@@ -158,6 +164,16 @@ export function TeamScreen() {
       item.status === "registered" || (item.status === "declined" && item.site),
   );
   const declined = found.filter((item) => item.status === "declined" && !item.site);
+  // Once someone registers, they are in the lists above instead.
+  const registered = new Set(requests.map((item) => item.phone));
+  const enquiries = leads.filter(
+    (lead) =>
+      !registered.has(lead.phone) &&
+      [lead.name, lead.phone, lead.email, lead.city, lead.pincode]
+        .join(" ")
+        .toLowerCase()
+        .includes(needle),
+  );
 
   return (
     <div className="min-h-dvh bg-paper-50">
@@ -181,6 +197,7 @@ export function TeamScreen() {
                   // Nothing may be left on screen for the next login.
                   setAllowed(null);
                   setRequests([]);
+                  setLeads([]);
                   void signOut();
                 }}
                 className={secondaryButton}
@@ -305,6 +322,47 @@ export function TeamScreen() {
                   isDemo={isDemo}
                   onEmail={() => void emailLogin(request)}
                 />
+              ))}
+            </ul>
+
+            <h2 className="mt-12 text-lg font-extrabold text-brand-950">
+              {t("Previewed a design")} ({enquiries.length})
+            </h2>
+            <p className="mt-1 text-sm text-brand-950/65">
+              {t("They tried the designer but have not registered yet.")}
+            </p>
+            <ul className="mt-4 divide-y divide-brand-950/10 rounded-3xl border border-brand-950/10 bg-white empty:hidden">
+              {enquiries.map((lead) => (
+                <li key={lead.phone} className="flex flex-wrap items-center justify-between gap-3 p-5">
+                  <div className="min-w-0">
+                    <h3 className="break-words text-[15px] font-extrabold text-brand-950">
+                      {lead.name || t("No pharmacy name given")}
+                    </h3>
+                    <p className="mt-1 break-words text-[13px] leading-5 text-brand-950/65">
+                      <a
+                        href={`tel:+91${lead.phone}`}
+                        className="font-bold text-brand-600 underline underline-offset-2"
+                      >
+                        {lead.phone}
+                      </a>
+                      {[lead.email, lead.city, lead.state, lead.pincode, formatDateTime(lead.updatedAt, locale)]
+                        .filter(Boolean)
+                        .map((text) => ` · ${text}`)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      if (window.confirm(t("Delete the details of {name}?", { name: lead.name || lead.phone }))) {
+                        void run("Details deleted", () => deleteLead(lead.phone));
+                      }
+                    }}
+                    className={secondaryButton}
+                  >
+                    {t("Delete")}
+                  </button>
+                </li>
               ))}
             </ul>
 

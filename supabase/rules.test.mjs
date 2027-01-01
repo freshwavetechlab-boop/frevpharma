@@ -224,3 +224,19 @@ test("one login can own several websites, each paid for separately", async () =>
   await as(OWNER, "select public.claim_site()");
   assert.equal((await sites(OWNER)).length, 5);
 });
+
+test("preview details reach only the team", async () => {
+  const save = (phone, email = "", pincode = "201301") =>
+    as(null, "select public.save_design_lead($1, $2, 'Shop', 'Noida', 'Uttar Pradesh', $3)", [phone, email, pincode]);
+  await save("9876543210");
+  await save("9876543210", "Lead@x.in", "2013");
+  const rows = await as(TEAM, "select phone, email, pincode from public.design_leads");
+  assert.deepEqual(rows, [{ phone: "9876543210", email: "lead@x.in", pincode: "" }]);
+  await assert.rejects(save("12345"), /check constraint/);
+  await assert.rejects(as(null, "select * from public.design_leads"), /permission denied/);
+  assert.deepEqual(await as(OWNER, "select * from public.design_leads"), []);
+  assert.deepEqual(await as(OWNER, "delete from public.design_leads returning phone"), []);
+  assert.equal((await as(TEAM, "delete from public.design_leads returning phone")).length, 1);
+  await db.exec(`insert into public.design_leads (phone) select '9' || lpad(n::text, 9, '0') from generate_series(1, 100) n`);
+  await assert.rejects(save("9876543210"), /too many requests/);
+});

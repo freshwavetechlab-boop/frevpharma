@@ -80,6 +80,17 @@ export interface SiteRequestInput {
   design: Design;
 }
 
+/** Someone who previewed a design, for the team to follow up. */
+export interface DesignLead {
+  phone: string;
+  email: string;
+  name: string;
+  city: string;
+  state: string;
+  pincode: string;
+  updatedAt: string;
+}
+
 /** The private record of a registered customer. */
 export interface SiteRequest extends SiteRequestInput {
   id: string;

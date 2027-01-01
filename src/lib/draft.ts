@@ -48,12 +48,14 @@ export function saveDraft(draft: Draft) {
   }
 }
 
+export const isEmail = (value: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value);
+
 /** The first problem with someone's contact details, or null. */
 export function getContactError(
   contact: Pick<Draft, "ownerName" | "email" | "phone" | "address">,
 ) {
   if (!contact.ownerName.trim()) return "Enter your full name.";
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact.email.trim())) {
+  if (!isEmail(contact.email.trim())) {
     return "Enter a valid email address.";
   }
   if (!cleanPhone(contact.phone)) return "Enter a 10-digit mobile number.";

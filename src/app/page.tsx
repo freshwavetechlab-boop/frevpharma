@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
+import Image from "next/image";
 import {
   ArrowRight,
   Building2,
@@ -27,19 +29,50 @@ export const metadata: Metadata = {
 const PRESS_RELEASE =
   "https://information.up.gov.in/admin/UploadDocument/OtherPress/compressed_f3d52fa4-da44-44ed-a1ad-1d9c3cb8b0a9.pdf";
 
-/** Every fact below was read in the linked report. Newest first. */
-const STATESMAN =
-  "https://www.thestatesman.com/cities/lucknow/licences-of-nine-hospital-pharmacies-in-lucknow-suspended-by-upfsda-1503667859.html";
-const news = [
+interface Post {
+  label?: string;
+  tone?: string;
+  date: string;
+  title: string;
+  body: string;
+  source?: string;
+  url?: string;
+}
+
+const pressPages = ["/news/press-release-1.webp", "/news/press-release-2.webp"];
+
+/** Real news pages shown inside a box. Only sites that allow it work here; others go in `news`. */
+const livePages = [
   {
-    label: "Notices issued",
-    tone: "bg-amber-100 text-amber-900",
-    date: "22 December 2026",
     title: "32 medical stores in Rampur get notices",
-    body: "Inspectors found no QR code on display. The stores had seven days to reply.",
     source: "Amar Ujala",
     url: "https://www.amarujala.com/uttar-pradesh/rampur/notices-issued-to-32-medical-store-operators-for-failing-to-display-qr-codes-rampur-news-c-282-1-rmp1027-187533-2026-12-22",
   },
+  {
+    title: "34 medical stores in Amroha get notices",
+    source: "Amar Ujala",
+    url: "https://www.amarujala.com/uttar-pradesh/amroha/notices-issued-to-34-private-hospitals-for-failing-to-display-qr-codes-at-their-pharmacies-jpnagar-news-c-284-1-jpn1023-179118-2026-12-02",
+  },
+];
+
+/** To add an update, put it first in `notifications` or `news` and add its Hindi to lib/hindi.ts. */
+const notifications: Post[] = [
+  {
+    date: "1 November 2026",
+    title: "The order comes into force",
+    body: "Medical stores and hospital pharmacies in UP must have a public website and update their stock every week.",
+  },
+  {
+    date: "1 October 2026",
+    title: "FSDA Commissioner issues the order",
+    body: "Circular FSDA/OC/2026-27/3208, as given in news reports.",
+  },
+];
+
+/** Every fact below was read in the linked report. Newest first. */
+const STATESMAN =
+  "https://www.thestatesman.com/cities/lucknow/licences-of-nine-hospital-pharmacies-in-lucknow-suspended-by-upfsda-1503667859.html";
+const news: Post[] = [
   {
     label: "Deadline",
     tone: "bg-brand-100 text-brand-800",
@@ -48,15 +81,6 @@ const news = [
     body: "The drive covers all 75 districts. The state warned of strict action against those who don't comply.",
     source: "Medical Dialogues",
     url: "https://medicaldialogues.in/news/industry/pharma/up-directs-hospital-pharmacies-to-display-medicine-purchase-selling-prices-launches-statewide-drive-185260",
-  },
-  {
-    label: "Notices issued",
-    tone: "bg-amber-100 text-amber-900",
-    date: "2 December 2026",
-    title: "34 medical stores in Amroha get notices",
-    body: "No QR code was found at their counters. They were given one week to reply.",
-    source: "Amar Ujala",
-    url: "https://www.amarujala.com/uttar-pradesh/amroha/notices-issued-to-34-private-hospitals-for-failing-to-display-qr-codes-at-their-pharmacies-jpnagar-news-c-284-1-jpn1023-179118-2026-12-02",
   },
   {
     label: "Licences suspended",
@@ -131,6 +155,87 @@ function Checklist({ items }: { items: { label: string }[] }) {
           <span>
             <T>{item.label}</T>
           </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A box with a blue title bar whose contents scroll. */
+function Board({
+  id,
+  title,
+  link,
+  children,
+}: {
+  id: string;
+  title: string;
+  link?: { source: string; url: string };
+  children: ReactNode;
+}) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="flex h-[27rem] flex-col overflow-hidden rounded-lg border border-brand-950/10 bg-brand-50 shadow-soft"
+    >
+      <h3 id={id} className="shrink-0 bg-brand-600 px-5 py-3 text-center text-base font-bold text-white">
+        <T>{title}</T>
+      </h3>
+      <div
+        role="region"
+        aria-labelledby={id}
+        tabIndex={0}
+        className="flex-1 overflow-y-auto [scrollbar-width:thin] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500"
+      >
+        {children}
+      </div>
+      {link && (
+        <a
+          href={link.url}
+          target="_blank"
+          rel="noreferrer"
+          className="flex shrink-0 items-center justify-center gap-1.5 border-t border-brand-950/10 bg-white px-5 py-3 text-[13px] font-extrabold text-brand-600 hover:underline"
+        >
+          {link.source}
+          <ExternalLink className="size-3.5" />
+        </a>
+      )}
+    </section>
+  );
+}
+
+function Posts({ items }: { items: Post[] }) {
+  return (
+    <ul className="divide-y divide-brand-950/10">
+      {items.map((item) => (
+        <li key={item.title} className={`relative px-5 py-4 ${item.url ? "transition hover:bg-white" : ""}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-brand-950/70">
+              <T>{item.date}</T>
+            </span>
+            {item.label && (
+              <span className={`rounded-md px-2 py-0.5 text-xs font-extrabold ${item.tone}`}>
+                <T>{item.label}</T>
+              </span>
+            )}
+          </div>
+          <h4 className="mt-2 text-[15px] font-extrabold leading-snug text-brand-950">
+            <T>{item.title}</T>
+          </h4>
+          <p className="mt-1 text-sm leading-6 text-brand-950/75">
+            <T>{item.body}</T>
+          </p>
+          {item.url && (
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-brand-600 after:absolute after:inset-0"
+            >
+              {item.source}
+              <ExternalLink className="size-3.5" />
+            </a>
+          )}
         </li>
       ))}
     </ul>
@@ -240,66 +345,67 @@ export default function Home() {
           <SamplePreview />
         </div>
 
-        <section id="news" className="border-y border-brand-950/10 bg-white">
-          <div className="container-page grid gap-10 py-14 lg:grid-cols-[1fr_300px]">
-            <div>
-              <h2 className={heading}>
-                <T>FSDA action and latest news</T>
-              </h2>
-              <ul className="mt-7 grid gap-4 sm:grid-cols-2">
-                {news.map((item) => (
-                  <li
-                    key={item.url}
-                    className="relative flex flex-col rounded-2xl border border-brand-950/10 p-5 transition hover:border-brand-500"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className={`rounded-md px-2.5 py-1 text-xs font-extrabold ${item.tone}`}>
+        <section id="news" aria-labelledby="news-title" className="border-y border-brand-950/10 bg-white">
+          <div className="container-page py-14">
+            <h2 id="news-title" className={`${heading} text-center`}>
+              <T>Announcements and updates</T>
+            </h2>
+            <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <Board
+                id="board-press"
+                title="UP government press release"
+                link={{ source: "information.up.gov.in", url: PRESS_RELEASE }}
+              >
+                {/* Images, because phones don't show a PDF inside a page. */}
+                {pressPages.map((page, index) => (
+                  <Image
+                    key={page}
+                    src={page}
+                    alt={index === 0 ? "उत्तर प्रदेश सरकार की प्रेस विज्ञप्ति, 6 अक्टूबर 2026" : ""}
+                    width={900}
+                    height={1165}
+                    unoptimized
+                    className="h-auto w-full"
+                  />
+                ))}
+              </Board>
+              {livePages.map((page, index) => (
+                <Board key={page.url} id={`board-live-${index}`} title={page.title} link={page}>
+                  {/* The sandbox stops the page from taking visitors away from ours. */}
+                  <iframe
+                    src={page.url}
+                    title={`${page.source}: ${page.title}`}
+                    loading="lazy"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                    className="block size-full border-0 bg-white"
+                  />
+                </Board>
+              ))}
+              <Board id="board-notifications" title="Notifications">
+                <Posts items={notifications} />
+              </Board>
+              <Board id="board-news" title="More news">
+                <Posts items={news} />
+              </Board>
+              <Board id="board-figures" title="Key figures">
+                <dl className="divide-y divide-brand-950/10">
+                  {figures.map((item) => (
+                    <div key={item.label} className="flex flex-col-reverse px-5 py-4">
+                      <dt className="text-sm leading-5 text-brand-950/75">
                         <T>{item.label}</T>
-                      </span>
-                      <span className="text-xs font-semibold text-brand-950/65">
-                        <T>{item.date}</T>
-                      </span>
+                      </dt>
+                      <dd className={`text-[2.1rem] font-extrabold leading-tight tracking-[-0.03em] ${item.tone}`}>
+                        {item.value}
+                      </dd>
                     </div>
-                    <h3 className="mt-4 text-balance text-lg font-extrabold leading-snug tracking-[-0.02em] text-brand-950">
-                      <T>{item.title}</T>
-                    </h3>
-                    <p className="mb-4 mt-2 text-sm leading-6 text-brand-950/70">
-                      <T>{item.body}</T>
-                    </p>
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-auto inline-flex items-center gap-1.5 text-[13px] font-extrabold text-brand-600 after:absolute after:inset-0"
-                    >
-                      {item.source}
-                      <ExternalLink className="size-3.5" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
+                  ))}
+                </dl>
+                <p className="border-t border-brand-950/10 px-5 py-4 text-xs leading-5 text-brand-950/70">
+                  <T>Reported by The Statesman and Amar Ujala, 27 November to 2 December 2026.</T>
+                </p>
+              </Board>
             </div>
-
-            <aside className="self-start rounded-2xl bg-paper-100 p-6">
-              <h2 className="text-lg font-extrabold tracking-[-0.02em] text-brand-950">
-                <T>Key figures</T>
-              </h2>
-              <dl className="mt-2 divide-y divide-brand-950/10">
-                {figures.map((item) => (
-                  <div key={item.label} className="flex flex-col-reverse py-4">
-                    <dt className="text-sm leading-5 text-brand-950/75">
-                      <T>{item.label}</T>
-                    </dt>
-                    <dd className={`text-[2.1rem] font-extrabold leading-tight tracking-[-0.03em] ${item.tone}`}>
-                      {item.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="border-t border-brand-950/10 pt-4 text-xs leading-5 text-brand-950/65">
-                <T>Reported by The Statesman and Amar Ujala, 27 November to 2 December 2026.</T>
-              </p>
-            </aside>
           </div>
         </section>
 
