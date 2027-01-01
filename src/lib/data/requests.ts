@@ -96,6 +96,14 @@ export async function registerSite(input: SiteRequestInput) {
   await sendLogin({ email });
 }
 
+/**
+ * Emails the team about a payment, or the owner that their site is live. Not
+ * waited for: the change is already saved, and a failed email stays due.
+ */
+function sendAlerts(client: NonNullable<ReturnType<typeof getSupabaseClient>>) {
+  void client.functions.invoke("send-alerts");
+}
+
 /** The owner has paid: sends the payment to the team to check. */
 export async function requestActivation(paymentRef: string, paymentProof: string) {
   const client = getSupabaseClient();
@@ -112,6 +120,7 @@ export async function requestActivation(paymentRef: string, paymentProof: string
     p_payment_proof: paymentProof,
   });
   check(error);
+  sendAlerts(client);
 }
 
 /** Loaded one at a time, because a design can carry a logo. */
@@ -245,6 +254,7 @@ export async function approveRequest(request: SiteRequest) {
   if (!client) return settleLocal(request, "approved");
   const { error } = await client.rpc("approve_site_request", { p_id: request.id });
   check(error);
+  sendAlerts(client);
 }
 
 /** The payment isn't there. The owner can send it again. */

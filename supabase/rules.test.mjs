@@ -107,11 +107,20 @@ test("a website is public only after the team confirms the payment", async () =>
     /permission denied/,
   );
   await assert.rejects(approve(TEAM, "pune-care"), /already approved or no longer/);
+  // Whether an email is due; reading it clears it, as the email function does.
+  const alertDue = async () => {
+    const { rows } = await db.query("select alert_due from public.site_requests where slug = 'pune-care'");
+    await db.query("update public.site_requests set alert_due = false");
+    return rows[0].alert_due;
+  };
+  assert.equal(await alertDue(), false);
   await assert.rejects(pay(null), /permission denied/);
   await assert.rejects(as(OWNER, "select public.request_activation('', '')"), /screenshot/);
 
   await pay(OWNER);
   assert.equal((await mySite(OWNER)).activation, "pending");
+  assert.equal(await alertDue(), true);
+  assert.equal(await alertDue(), false);
   assert.equal((await mySite(OTHER)).activation, "registered");
   await assert.rejects(pay(OWNER), /already sent/);
   await assert.rejects(publish(), /public_sites_are_activated/);
@@ -121,11 +130,14 @@ test("a website is public only after the team confirms the payment", async () =>
   // The team declines, the owner sends it again, the team approves.
   await as(TEAM, "update public.site_requests set status = 'declined' where slug = 'pune-care'");
   assert.equal((await mySite(OWNER)).activation, "declined");
+  assert.equal(await alertDue(), false);
   await assert.rejects(register("pune-care", "b@x.in"), /already taken/);
   await pay(OWNER);
   assert.equal(await visible(), 0);
+  assert.equal(await alertDue(), true);
   await approve(TEAM, "pune-care");
   assert.equal(await visible(), 1);
+  assert.equal(await alertDue(), true);
 
   // From here the owner decides.
   await as(OWNER, "update public.pharmacies set is_published = false where id = $1", [id]);

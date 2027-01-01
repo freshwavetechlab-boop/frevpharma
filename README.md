@@ -167,7 +167,9 @@ In your Supabase project open **SQL Editor** and run, in order:
 15. `supabase/migrations/20270111000000_team_emails.sql` — team members by email.
 16. `supabase/migrations/20270112000000_register_then_activate.sql` — login at
     registration, payment at activation. Apply together with the matching code.
-17. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
+17. `supabase/migrations/20270113000000_alerts.sql` — marks which alert emails
+    are due.
+18. `supabase/seed.sql` (optional) — inserts the sample pharmacy shown at `/demo`
    (`Sharma Medical Store (Demo)`, id `00000000-0000-4000-8000-000000000001`,
    slug `demo`) and its 28 sample medicines. Re-running it is safe: existing
    rows are kept.
@@ -215,6 +217,15 @@ one-time button to choose a password at `/account`. In the dashboard:
    into **Invite user** and `recovery.html` into **Reset password**.
 3. **Authentication → Providers → Email**: set the OTP expiry to `86400` so the
    button works for a day.
+
+### Alert emails
+
+The `send-alerts` Edge Function (also deployed with `verify_jwt` off) emails
+everyone in `platform_admin_emails` when a payment arrives, and the owner when
+their website goes live. The database marks what is due, so a failed email goes
+out with the next alert. Under **Edge Functions → Secrets** set `SMTP_USER` (the
+Gmail address), `SMTP_PASS` (its Google app password) and, once the site has its
+own domain, `SITE_URL`.
 
 ### 5. What happens to a request
 
